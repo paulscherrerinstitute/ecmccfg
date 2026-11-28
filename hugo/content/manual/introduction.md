@@ -10,6 +10,14 @@ start with [Quickstart]({{< relref "/manual/quickstart.md" >}}) and
 [Examples]({{< relref "/manual/examples.md" >}}) first. If any naming is
 unclear, see [Terminology]({{< relref "/manual/terminology.md" >}}).
 
+## ECMC engineering ecosystem
+
+[ECMC Engineering Studio](https://github.com/anderssandstrom/ecmc_engineering) brings together IOC configuration, virtual commissioning and online diagnostics in a single engineering environment. It works with the existing ECMC, ECMCCFG and ECMCCOMP framework and uses the same startup scripts and YAML configuration files for real and simulated systems.
+
+![ECMC Engineering Studio connecting engineering, simulation and online tools to the common ECMC framework, real EtherCAT hardware and simulated hardware](/images/ecmc-engineering-architecture.svg)
+
+See also [Simulation backend]({{< relref "/manual/general_cfg/ethercat/simulation.md" >}}) and [ecmc_cfg_tool]({{< relref "/manual/motion_cfg/ecmc_cfg_tool.md" >}}) for the runtime tools.
+
 ## Principle
 For a schematic of the EPICS, realtime-engine and EtherCAT layers, see
 [How the layers fit together]({{< relref "/manual/general_cfg/startup/_index.md#how-the-layers-fit-together" >}}).
