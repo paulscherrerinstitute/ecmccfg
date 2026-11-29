@@ -49,9 +49,9 @@ record(ai,"$(P)MCU-Sampler-Rate") {
   field(EGU, "Hz")
 }
 
-record(aao,"$(P)MCU-Sampler-Source1") {
+record(waveform,"$(P)MCU-Sampler-Source1") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE1")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE1")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -64,9 +64,9 @@ record(waveform,"$(P)MCU-Sampler-Data1") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source2") {
+record(waveform,"$(P)MCU-Sampler-Source2") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE2")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE2")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -79,9 +79,9 @@ record(waveform,"$(P)MCU-Sampler-Data2") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source3") {
+record(waveform,"$(P)MCU-Sampler-Source3") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE3")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE3")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -94,9 +94,9 @@ record(waveform,"$(P)MCU-Sampler-Data3") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source4") {
+record(waveform,"$(P)MCU-Sampler-Source4") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE4")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE4")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -109,9 +109,9 @@ record(waveform,"$(P)MCU-Sampler-Data4") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source5") {
+record(waveform,"$(P)MCU-Sampler-Source5") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE5")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE5")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -124,9 +124,9 @@ record(waveform,"$(P)MCU-Sampler-Data5") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source6") {
+record(waveform,"$(P)MCU-Sampler-Source6") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE6")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE6")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -139,9 +139,9 @@ record(waveform,"$(P)MCU-Sampler-Data6") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source7") {
+record(waveform,"$(P)MCU-Sampler-Source7") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE7")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE7")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -154,9 +154,9 @@ record(waveform,"$(P)MCU-Sampler-Data7") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source8") {
+record(waveform,"$(P)MCU-Sampler-Source8") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE8")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE8")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -169,9 +169,9 @@ record(waveform,"$(P)MCU-Sampler-Data8") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source9") {
+record(waveform,"$(P)MCU-Sampler-Source9") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE9")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE9")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -184,9 +184,9 @@ record(waveform,"$(P)MCU-Sampler-Data9") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source10") {
+record(waveform,"$(P)MCU-Sampler-Source10") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE10")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE10")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -199,9 +199,9 @@ record(waveform,"$(P)MCU-Sampler-Data10") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source11") {
+record(waveform,"$(P)MCU-Sampler-Source11") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE11")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE11")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -214,9 +214,9 @@ record(waveform,"$(P)MCU-Sampler-Data11") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source12") {
+record(waveform,"$(P)MCU-Sampler-Source12") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE12")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE12")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -229,9 +229,9 @@ record(waveform,"$(P)MCU-Sampler-Data12") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source13") {
+record(waveform,"$(P)MCU-Sampler-Source13") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE13")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE13")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -244,9 +244,9 @@ record(waveform,"$(P)MCU-Sampler-Data13") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source14") {
+record(waveform,"$(P)MCU-Sampler-Source14") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE14")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE14")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -259,9 +259,9 @@ record(waveform,"$(P)MCU-Sampler-Data14") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source15") {
+record(waveform,"$(P)MCU-Sampler-Source15") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE15")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE15")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -274,9 +274,9 @@ record(waveform,"$(P)MCU-Sampler-Data15") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source16") {
+record(waveform,"$(P)MCU-Sampler-Source16") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE16")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE16")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -289,9 +289,9 @@ record(waveform,"$(P)MCU-Sampler-Data16") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source17") {
+record(waveform,"$(P)MCU-Sampler-Source17") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE17")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE17")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -304,9 +304,9 @@ record(waveform,"$(P)MCU-Sampler-Data17") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source18") {
+record(waveform,"$(P)MCU-Sampler-Source18") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE18")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE18")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -319,9 +319,9 @@ record(waveform,"$(P)MCU-Sampler-Data18") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source19") {
+record(waveform,"$(P)MCU-Sampler-Source19") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE19")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE19")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -334,9 +334,9 @@ record(waveform,"$(P)MCU-Sampler-Data19") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source20") {
+record(waveform,"$(P)MCU-Sampler-Source20") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE20")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE20")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -349,9 +349,9 @@ record(waveform,"$(P)MCU-Sampler-Data20") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source21") {
+record(waveform,"$(P)MCU-Sampler-Source21") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE21")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE21")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -364,9 +364,9 @@ record(waveform,"$(P)MCU-Sampler-Data21") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source22") {
+record(waveform,"$(P)MCU-Sampler-Source22") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE22")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE22")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -379,9 +379,9 @@ record(waveform,"$(P)MCU-Sampler-Data22") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source23") {
+record(waveform,"$(P)MCU-Sampler-Source23") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE23")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE23")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -394,9 +394,9 @@ record(waveform,"$(P)MCU-Sampler-Data23") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source24") {
+record(waveform,"$(P)MCU-Sampler-Source24") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE24")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE24")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -409,9 +409,9 @@ record(waveform,"$(P)MCU-Sampler-Data24") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source25") {
+record(waveform,"$(P)MCU-Sampler-Source25") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE25")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE25")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -424,9 +424,9 @@ record(waveform,"$(P)MCU-Sampler-Data25") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source26") {
+record(waveform,"$(P)MCU-Sampler-Source26") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE26")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE26")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -439,9 +439,9 @@ record(waveform,"$(P)MCU-Sampler-Data26") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source27") {
+record(waveform,"$(P)MCU-Sampler-Source27") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE27")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE27")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -454,9 +454,9 @@ record(waveform,"$(P)MCU-Sampler-Data27") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source28") {
+record(waveform,"$(P)MCU-Sampler-Source28") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE28")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE28")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -469,9 +469,9 @@ record(waveform,"$(P)MCU-Sampler-Data28") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source29") {
+record(waveform,"$(P)MCU-Sampler-Source29") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE29")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE29")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -484,9 +484,9 @@ record(waveform,"$(P)MCU-Sampler-Data29") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source30") {
+record(waveform,"$(P)MCU-Sampler-Source30") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE30")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE30")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -499,9 +499,9 @@ record(waveform,"$(P)MCU-Sampler-Data30") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source31") {
+record(waveform,"$(P)MCU-Sampler-Source31") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE31")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE31")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
@@ -514,9 +514,9 @@ record(waveform,"$(P)MCU-Sampler-Data31") {
   field(SCAN, "Passive")
 }
 
-record(aao,"$(P)MCU-Sampler-Source32") {
+record(waveform,"$(P)MCU-Sampler-Source32") {
   field(DTYP, "asynOctetWrite")
-  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE32")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_SOURCE32")
   field(FTVL, "CHAR")
   field(NELM, "96")
 }
