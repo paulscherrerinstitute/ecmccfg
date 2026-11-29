@@ -1,6 +1,6 @@
 #-d /**
 #-d   \brief hardware script for EL7211-9014
-#-d   \details EL7211-0010 Servo terminal with OCT feedback and STO
+#-d   \details EL7211-9014 Servo terminal with OCT feedback and STO
 #-d   \author Anders Sandstroem
 #-d   \file
 #-d   \note SDOS
@@ -9,7 +9,7 @@
 
 #- ###########################################################
 #- ############ Information:
-#-  Description: EL7211-0010 Servo terminal with OCT feedback
+#-  Description: EL7211-9014 Servo terminal with OCT feedback
 #-
 #-  Note: The sync mode can not be written to in newer firmwares:
 #-        (0x1C32,0x1,0x1C33,0x1). So then these lines below needs
@@ -21,7 +21,7 @@
 #-
 #- ###########################################################
 
-epicsEnvSet("ECMC_EC_HWTYPE"             "EL7211-0010")
+epicsEnvSet("ECMC_EC_HWTYPE"             "EL7211-9014")
 epicsEnvSet("ECMC_EC_VENDOR_ID"          "0x2")
 epicsEnvSet("ECMC_EC_PRODUCT_ID"         "0x1c2b3052")
 epicsEnvSet("ECMC_EC_COMP_TYPE"          "EL7211_OCT")
