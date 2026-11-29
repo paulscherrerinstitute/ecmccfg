@@ -31,12 +31,12 @@ def reject(fn):
 s = el7041.Settings(enable_delay=0)
 a = Adapter(config(), "slide", el7041, s, 0)
 assert a.feedback().position == 0
-f = a.step(1, 1000, .002)
+f = a.step(1, 10000, .002)
 assert f.drive_status & 2
 assert a.model.state.drive_position > 0
 assert a.native.position_counts == 0
 v = a.model.state.drive_velocity
-a.step(0, 1000, .002)
+a.step(0, 10000, .002)
 assert 0 < a.model.state.drive_velocity < v
 assert not a.feedback().drive_status & 2
 a.trip()
