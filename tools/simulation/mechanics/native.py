@@ -16,8 +16,6 @@ def validate_target(axis, module, settings):
     """Reject unsupported hardware, inconsistent native scaling and mode."""
     target = axis["target"]
     hw = target["hardware"]
-    if "OPT" in hw.upper().split("_") and "7062" in hw:
-        raise ValueError("EL7062_OPT is deferred")
     encoder = axis["encoder"]
     conversion = axis["conversion"]["output_units_per_motor_rev"]
     if encoder["signed"]:

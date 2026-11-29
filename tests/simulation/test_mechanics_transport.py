@@ -31,3 +31,15 @@ reject(lambda: plan(cfg,[slave],{"ec0.s99":{}}))
 reject(lambda: plan(cfg,[slave],{"ec0.s14":{"initial_position_revs":0}}))
 reject(lambda: plan(cfg,[slave],{"ec0.s14":{"channel":2}}))
 print("mechanics transport selection checks passed")
+
+# Option-driven 7062 uses the existing native CSV/CSP capability checks.
+for hw in ("EL7062", "EL7062_OPT", "MO7062-0100_OPT"):
+    data = copy.deepcopy(fixture)
+    a = data["axes"]["slide"]
+    a["target"].update(hardware=hw, channel="02")
+    a["encoder"].update(counter_bits=32, counts_per_output_unit=200000.)
+    native = {"ec0.s14.ch02": {"encoder_counts_per_rev": 1000}}
+    resolved = plan(parse(data), [Slave(0,14,hw)], native)
+    assert resolved[0][2] == "02"
+    a["target"]["hardware"] = "EL7062_CST_OPT"
+    reject(lambda: plan(parse(data), [Slave(0,14,"EL7062_CST_OPT")], native))

@@ -48,7 +48,6 @@ for path, value in [
     (("axes", "slide", "mechanics", "equivalent_inertia"), float("nan")),
     (("axes", "slide", "encoder", "signed"), 1),
     (("axes", "slide", "initial", "load_position"), .001),
-    (("axes", "slide", "target", "hardware"), "EL7062_OPT_CSP"),
     (("axes", "slide", "encoder", "noise", "unknown"), 0),
 ]:
     bad = copy.deepcopy(fixture)

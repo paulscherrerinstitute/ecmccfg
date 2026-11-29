@@ -73,8 +73,6 @@ def _axis(a, p, dt):
     hw = t["hardware"]
     if not isinstance(hw, str) or not hw or hw != hw.strip():
         _fail(p+".target.hardware", "expected hardware descriptor")
-    if "EL7062_OPT" in hw.upper():
-        _fail(p+".target.hardware", "EL7062_OPT is deferred")
     _choice(a["kind"], p+".kind", ("linear", "rotary"))
     c = obj("conversion", ("output_units_per_motor_rev",))
     num(c, "conversion", "output_units_per_motor_rev", positive=True)

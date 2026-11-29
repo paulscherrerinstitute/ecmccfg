@@ -31,8 +31,6 @@ def plan(config, slaves, settings):
             raise ValueError(f"{key}: exact hardware target not found")
         s = matches[0]
         hw, channel = s.hardware, t["channel"]
-        if "7062" in hw and "OPT" in hw.upper():
-            raise ValueError("EL7062_OPT is deferred")
         module = ds402 if ("72" in hw or "7062" in hw) else el7041
         if channel != "01" and "7062" not in hw:
             raise ValueError("single-channel target requires channel 01")
