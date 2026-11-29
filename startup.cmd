@@ -209,6 +209,9 @@ ${SCRIPTEXEC} ${ECMC_CONFIG_ROOT}setDiagnostics.cmd
 dbLoadRecords("ecmcMcuInfo.db","P=${SM_PREFIX},ECMC_VER=${ECMC_VER}, M_ID=${ECMC_EC_MASTER_ID}, ,MCU_NAME=${ECMC_P_SCRIPT}, HOSTNAME=${HOSTNAME=${IOC}}, M_RATE=${ECMC_EC_SAMPLE_RATE}, M_TIME=${ECMC_EC_SAMPLE_RATE_MS},PV_TIME=${ECMC_SAMPLE_RATE_MS}, MCU_MODE=${ECMC_MODE},MCU_SIM=${ECMC_SIM=0},MCU_PVA=${PVA=No},MCU_ENG=${ECMC_ENG_MODE=0},PNL_COLOR_ID=${PNL_COLOR_ID=0}")
 
 #-------------------------------------------------------------------------------
+#- Optional sampler: detect the registered independent asyn port.
+ecmccfgLoadSampler("ecmcFastSampler.db","${SM_PREFIX}")
+
 #- Initialize links to first objects to -1
 ecmcFileExist(ecmcAxFirstAxis.db,1,1)
 dbLoadRecords(ecmcAxFirstAxis.db,"P=${ECMC_PREFIX}")
