@@ -84,7 +84,7 @@ class EL7041:
         counter = math.floor(self.position_counts) % (1 << s.counter_bits)
         return Feedback(status, 0, counter)
 
-    def step(self, control, velocity, seconds):
+    def step(self, control, velocity, seconds, *, integrate=True):
         control, velocity = word16(control), word16(velocity)
         if not math.isfinite(seconds) or seconds < 0:
             raise ValueError('elapsed seconds must be finite and nonnegative')
@@ -106,6 +106,8 @@ class EL7041:
         s = self.settings
         counts_per_second = (signed_velocity / 32768.0 * s.full_steps_per_second
                              * s.encoder_counts_per_rev / s.motor_steps_per_rev)
+        if not integrate:
+            return self.feedback()
         position = self.position_counts + counts_per_second * moving_seconds
         if s.lower_limit_revs is not None:
             position = max(position, s.lower_limit_revs * s.encoder_counts_per_rev)
