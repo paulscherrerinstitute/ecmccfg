@@ -21,14 +21,20 @@ def require_isolation(prefix, env=None):
         raise ValueError("CA name servers not supported in isolated mode")
 
 
+def compatible_hardware(requested, discovered):
+    # Legacy EL7211-9014 scripts reported EL7211-0010. Both share the
+    # identical CSV PDO contract; native record validation remains mandatory.
+    return requested == discovered or {requested, discovered} == {"EL7211-9014", "EL7211-0010"}
+
+
 def plan(config, slaves, settings):
     result, used = [], set()
     for key, axis in config.axes.items():
         t = axis["target"]
         matches = [s for s in slaves if s.master == t["master"] and
-                   s.position == t["slave"] and s.hardware == t["hardware"]]
+                   s.position == t["slave"] and compatible_hardware(t["hardware"], s.hardware)]
         if len(matches) != 1:
-            raise ValueError(f"{key}: exact hardware target not found")
+            raise ValueError(f"{key}: target {t['hardware']} at ec{t['master']}.s{t['slave']} not found; discovered: " + ", ".join(f"{s.base_path}={s.hardware}" for s in slaves))
         s = matches[0]
         hw, channel = s.hardware, t["channel"]
         module = ds402 if ("72" in hw or "7062" in hw) else el7041
@@ -94,6 +100,7 @@ def run_mechanics(config, slaves, prefix, settings, pv_factory, thread_factory,
             io.connect()
             adapter = Adapter(config, key, module, options, io.initial_position())
             command = io.read()
+            logging.info("%s: native records verified (%s, channel %s, %s); initial counter %s", key, slave.hardware, channel, getattr(options, "mode", "csv"), adapter.raw)
             with box.lock:
                 box.adapter = adapter
                 box.command = (time.monotonic(), command)
@@ -140,7 +147,10 @@ def run_mechanics(config, slaves, prefix, settings, pv_factory, thread_factory,
         for box in boxes.values():
             if not box.ready.wait(max(0., deadline-time.monotonic())) or box.error:
                 raise RuntimeError(box.error or "native capability check timed out")
+        if check_only:
+            logging.info("Mechanical native record check passed; no feedback written")
         if not check_only:
+            logging.info("Mechanical plant active: %d axis/axes; waiting for IOC drive commands", len(targets))
             # Refresh commands after the complete read-only preflight.
             start.set()
             epoch = time.monotonic()

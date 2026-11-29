@@ -43,3 +43,13 @@ for hw in ("EL7062", "EL7062_OPT", "MO7062-0100_OPT"):
     assert resolved[0][2] == "02"
     a["target"]["hardware"] = "EL7062_CST_OPT"
     reject(lambda: plan(parse(data), [Slave(0,14,"EL7062_CST_OPT")], native))
+
+# Both names describe the same legacy CSV PDO configuration; no broad aliasing.
+for requested, discovered in (("EL7211-9014", "EL7211-0010"), ("EL7211-0010", "EL7211-9014")):
+    data = copy.deepcopy(fixture)
+    a = data["axes"]["slide"]
+    a["target"].update(hardware=requested)
+    a["encoder"].update(counter_bits=32, counts_per_output_unit=200000.)
+    native = {"ec0.s14.ch01": {"encoder_counts_per_rev": 1000}}
+    assert plan(parse(data), [Slave(0,14,discovered)], native)[0][1].hardware == discovered
+    reject(lambda: plan(parse(data), [Slave(0,14,"EL7211-9014_STD")], native))
