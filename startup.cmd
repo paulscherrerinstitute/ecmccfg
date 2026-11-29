@@ -210,7 +210,7 @@ dbLoadRecords("ecmcMcuInfo.db","P=${SM_PREFIX},ECMC_VER=${ECMC_VER}, M_ID=${ECMC
 
 #-------------------------------------------------------------------------------
 #- Optional sampler: detect the registered independent asyn port.
-ecmccfgLoadSampler("ecmcFastSampler.db","${SM_PREFIX}")
+${ECMC_FAST_SAMPLER_LOAD=#-}dbLoadRecords("ecmcFastSampler.db","P=${SM_PREFIX}")
 
 #- Initialize links to first objects to -1
 ecmcFileExist(ecmcAxFirstAxis.db,1,1)
