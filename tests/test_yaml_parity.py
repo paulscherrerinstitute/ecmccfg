@@ -153,6 +153,18 @@ class YamlParityTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0, name)
                     self.assertIn('stall', result.stdout + result.stderr)
 
+    def test_omitted_lag_time_defaults_to_100_cycles(self):
+        document = self.yaml.safe_load((FIXTURES / 'virtual_monitoring.yaml').read_text())
+        document.pop('softlimits', None)
+        lag = document['monitoring']['lag']
+        lag['enable'] = True
+        lag.pop('time')
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'lag.yaml'
+            source.write_text(self.yaml.safe_dump(document))
+            self.assertIn('ecmcConfigOrDie "Cfg.SetAxisMonPosLagTime(${ECMC_AXIS_NO},100)"',
+                          self.compare(source))
+
     def test_monitoring_timing_accepts_milliseconds_and_cycles(self):
         base = self.yaml.safe_load((FIXTURES / 'virtual_monitoring.yaml').read_text())
         base.pop('softlimits', None)
@@ -184,6 +196,17 @@ class YamlParityTests(unittest.TestCase):
             self.assertIn('Specify only one of monitoring.target.time and monitoring.target.timeMs', generated)
             self.assertIn('ecmcExit', generated)
             self.assertNotIn('Cfg.SetAxisMonAtTargetTime(', generated)
+
+    def test_omitted_pid_gains_default_to_zero(self):
+        document = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
+        document['controller'] = dict(Kp=10, inner=dict(Kp=5, tol=.125))
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'pid.yaml'
+            source.write_text(self.yaml.safe_dump(document))
+            generated = self.compare(source)
+            self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlKi(${ECMC_AXIS_NO},0)"', generated)
+            self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlKd(${ECMC_AXIS_NO},0)"', generated)
+            self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlInnerParams(${ECMC_AXIS_NO},5,0,0,0.125)"', generated)
 
     def test_pid_time_constants(self):
         base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
