@@ -133,6 +133,19 @@ class HomingTests(SlitCase):
         self.assertEqual(self.rig.get(self.axis, '.SEVR'), 0)
 
     def success(self, sequence, trigger):
+        if self.loop == 'open' and sequence in EDGES:
+            # Open loop cannot correct residual position error from the
+            # asynchronous plant/IOC velocity and feedback exchange.
+            rig = self.rig
+            axis_id = rig.profile['axes'][self.axis]
+            transport = rig.open_text_commands()
+            self.addCleanup(rig.close_text_commands, transport)
+            query = f'GetAxisMonAtTargetTol({axis_id})'
+            saved = rig.text_command(query, query=True)
+            tolerance = max(saved, .02)
+            self.addCleanup(rig.text_command, f'Cfg.SetAxisMonAtTargetTol({axis_id},{saved:.12g})')
+            rig.text_command(f'Cfg.SetAxisMonAtTargetTol({axis_id},{tolerance:.12g})')
+            self.assertAlmostEqual(rig.text_command(query, query=True), tolerance)
         return self.trace_home(self._success, sequence, trigger)
 
     def trace_home(self, operation, sequence, trigger):
