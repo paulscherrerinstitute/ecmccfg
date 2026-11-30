@@ -153,7 +153,7 @@ class YamlParityTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0, name)
                     self.assertIn('stall', result.stdout + result.stderr)
 
-    def test_millisecond_monitoring_and_legacy_warnings(self):
+    def test_monitoring_timing_accepts_milliseconds_and_cycles(self):
         base = self.yaml.safe_load((FIXTURES / 'virtual_monitoring.yaml').read_text())
         base.pop('softlimits', None)
         for modern in (False, True):
@@ -169,10 +169,9 @@ class YamlParityTests(unittest.TestCase):
                 if modern:
                     self.assertIn('ceil(100*${ECMC_EC_SAMPLE_RATE}/1000)', generated)
                     self.assertIn('Cfg.SetAxisMonAtTargetTime(${ECMC_AXIS_NO},${ECMC_TMP_TIME_CYCLES})', generated)
-                    self.assertNotIn('monitoring.target.time uses cycles', generated)
                 else:
                     self.assertIn('Cfg.SetAxisMonAtTargetTime(${ECMC_AXIS_NO},100)', generated)
-                    self.assertIn('monitoring.target.time uses cycles', generated)
+                self.assertNotIn('uses cycles; prefer', generated)
 
     def test_millisecond_timing_conflict(self):
         document = self.yaml.safe_load((FIXTURES / 'virtual_monitoring.yaml').read_text())

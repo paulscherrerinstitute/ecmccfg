@@ -28,8 +28,7 @@ accept integer `1`/`0` for these fields for backward compatibility.
 
 Timing examples use milliseconds for settings that historically used cycles.
 At 1 kHz these values match the previous examples; at other rates the loader
-converts them to cycles. Existing cycle-based keys remain supported with a
-startup warning. Do not specify both forms for the same parameter. Defaults
+converts them to cycles. Existing cycle-based keys remain supported. Do not specify both forms for the same parameter. Defaults
 that were historically expressed in cycles remain in cycles.
 
 ## All YAML settings

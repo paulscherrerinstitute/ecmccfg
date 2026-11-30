@@ -142,7 +142,6 @@ ecmcConfigOrDie "Cfg.SetAxisCntrlFreezeIAtRmp(${ECMC_AXIS_NO},{{ controller.free
         {%- endif %}
     {%- else %}
     {%- if (controller.deadband is defined) and (controller.deadband.time is defined) %}
-        ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: controller.deadband.time uses cycles; prefer controller.deadband.timeMs in milliseconds (legacy syntax remains supported).")
         ecmcConfigOrDie "Cfg.SetAxisCntrlDeadbandTime(${ECMC_AXIS_NO},{{ controller.deadband.time }})"
     {%- else %}
         ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify controller.deadband.timeMs (milliseconds) or controller.deadband.time (cycles).")

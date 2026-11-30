@@ -947,7 +947,7 @@ For `velocity` and `velocityDifference`, include `enable`, `max` and
 `enable` is false. An empty `monitoring: {}` does not enable monitoring.
 
 Prefer `timeMs` for monitoring durations in milliseconds. Existing `time`
-values still mean EtherCAT cycles and generate a startup warning. At 1 kHz,
+values still mean EtherCAT cycles. At 1 kHz,
 100 cycles is 100 ms; at 500 Hz it is 200 ms. Do not supply both forms for
 the same parameter.
 

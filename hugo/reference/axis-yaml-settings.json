@@ -704,7 +704,7 @@
           "entries": [
             {
               "key": "drive.brake.openDelay",
-              "summary": "Brake timing parameter in cycles (default 1kHz) — Legacy cycle/sample value; prefer drive.brake.openDelayMs. Explicit use logs a warning.",
+              "summary": "Brake timing parameter in cycles (default 1kHz) — Legacy cycle/sample value; prefer drive.brake.openDelayMs.",
               "default": "0"
             },
             {
@@ -723,7 +723,7 @@
           "entries": [
             {
               "key": "drive.brake.closeAhead",
-              "summary": "Brake timing parameter in cycles (default 1kHz) — Legacy cycle/sample value; prefer drive.brake.closeAheadMs. Explicit use logs a warning.",
+              "summary": "Brake timing parameter in cycles (default 1kHz) — Legacy cycle/sample value; prefer drive.brake.closeAheadMs.",
               "default": "0"
             },
             {
@@ -1049,7 +1049,7 @@
           "entries": [
             {
               "key": "encoder.filter.velocity.size",
-              "summary": "Legacy cycle/sample value; prefer encoder.filter.velocity.timeMs. Explicit use logs a warning.",
+              "summary": "Legacy cycle/sample value; prefer encoder.filter.velocity.timeMs.",
               "default": "100"
             },
             {
@@ -1082,7 +1082,7 @@
           "entries": [
             {
               "key": "encoder.filter.position.size",
-              "summary": "Legacy cycle/sample value; prefer encoder.filter.position.timeMs. Explicit use logs a warning.",
+              "summary": "Legacy cycle/sample value; prefer encoder.filter.position.timeMs.",
               "default": "10"
             },
             {
@@ -1565,7 +1565,7 @@
           "entries": [
             {
               "key": "encoder.delayComp.time",
-              "summary": "Delay time between set and act [cycles] — Legacy cycle/sample value; prefer encoder.delayComp.timeMs. Explicit use logs a warning."
+              "summary": "Delay time between set and act [cycles] — Legacy cycle/sample value; prefer encoder.delayComp.timeMs."
             },
             {
               "key": "encoder.delayComp.timeMs",
@@ -1935,7 +1935,7 @@
           "entries": [
             {
               "key": "controller.deadband.time",
-              "summary": "Legacy cycle/sample value; prefer controller.deadband.timeMs. Explicit use logs a warning."
+              "summary": "Legacy cycle/sample value; prefer controller.deadband.timeMs."
             },
             {
               "key": "controller.deadband.timeMs",
@@ -2702,7 +2702,7 @@
             },
             {
               "key": "monitoring.lag.time",
-              "summary": "Allowed time outside tolerance (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.lag.timeMs. Explicit use logs a warning.",
+              "summary": "Allowed time outside tolerance (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.lag.timeMs.",
               "default": "100 when lag block omitted"
             },
             {
@@ -2732,7 +2732,7 @@
             },
             {
               "key": "monitoring.target.time",
-              "summary": "Filter time inside tolerance to be at target (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.target.timeMs. Explicit use logs a warning."
+              "summary": "Filter time inside tolerance to be at target (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.target.timeMs."
             },
             {
               "key": "monitoring.target.timeMs",
@@ -2756,7 +2756,7 @@
             },
             {
               "key": "monitoring.target.slaveControlDeadband.time",
-              "summary": "Filter time inside slave-control deadband; defaults to AtTarget time (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.target.slaveControlDeadband.timeMs. Explicit use logs a warning.",
+              "summary": "Filter time inside slave-control deadband; defaults to AtTarget time (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.target.slaveControlDeadband.timeMs.",
               "default": "monitoring.target.time (ecmc)"
             },
             {
@@ -2788,11 +2788,11 @@
             },
             {
               "key": "monitoring.velocity.time.trajectory",
-              "summary": "Time allowed outside max velocity before system init halt (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocity.timeMs.trajectory. Explicit use logs a warning."
+              "summary": "Time allowed outside max velocity before system init halt (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocity.timeMs.trajectory."
             },
             {
               "key": "monitoring.velocity.time.drive",
-              "summary": "Time allowed outside max velocity before system disables drive (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocity.timeMs.drive. Explicit use logs a warning."
+              "summary": "Time allowed outside max velocity before system disables drive (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocity.timeMs.drive."
             },
             {
               "key": "monitoring.velocity.timeMs.trajectory",
@@ -2827,11 +2827,11 @@
             },
             {
               "key": "monitoring.velocityDifference.time.trajectory",
-              "summary": "Time allowed outside max diff velo before system init halt (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocityDifference.timeMs.trajectory. Explicit use logs a warning."
+              "summary": "Time allowed outside max diff velo before system init halt (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocityDifference.timeMs.trajectory."
             },
             {
               "key": "monitoring.velocityDifference.time.drive",
-              "summary": "Time allowed outside max diff velo before system disables drive (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocityDifference.timeMs.drive. Explicit use logs a warning."
+              "summary": "Time allowed outside max diff velo before system disables drive (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocityDifference.timeMs.drive."
             },
             {
               "key": "monitoring.velocityDifference.timeMs.trajectory",
@@ -2859,7 +2859,7 @@
             },
             {
               "key": "monitoring.stall.time.timeout",
-              "summary": "If not at target after \"timeout\" cycles after trajectory generator is ready then drive will disable — Legacy cycle/sample value; prefer monitoring.stall.time.timeoutMs. Explicit use logs a warning."
+              "summary": "If not at target after \"timeout\" cycles after trajectory generator is ready then drive will disable — Legacy cycle/sample value; prefer monitoring.stall.time.timeoutMs."
             },
             {
               "key": "monitoring.stall.time.factor",
@@ -2957,7 +2957,7 @@
             },
             {
               "key": "plc.velocity_filter.encoder.size",
-              "summary": "Filter size — Legacy cycle/sample value; prefer plc.velocity_filter.encoder.timeMs. Explicit use logs a warning.",
+              "summary": "Filter size — Legacy cycle/sample value; prefer plc.velocity_filter.encoder.timeMs.",
               "default": "1"
             },
             {
@@ -2982,7 +2982,7 @@
             },
             {
               "key": "plc.velocity_filter.trajectory.size",
-              "summary": "Filter size — Legacy cycle/sample value; prefer plc.velocity_filter.trajectory.timeMs. Explicit use logs a warning.",
+              "summary": "Filter size — Legacy cycle/sample value; prefer plc.velocity_filter.trajectory.timeMs.",
               "default": "1"
             },
             {

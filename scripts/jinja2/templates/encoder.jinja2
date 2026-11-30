@@ -96,7 +96,6 @@ ecmcConfigOrDie "Cfg.SetAxisEncOffset(${ECMC_AXIS_NO},{{ encoder.absOffset }})"
             {%- endif %}
         {%- else %}
         {%- if (encoder.filter is defined) and (encoder.filter.velocity is defined) and (encoder.filter.velocity.size is defined) %}
-            ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.filter.velocity.size uses cycles; prefer encoder.filter.velocity.timeMs in milliseconds (legacy syntax remains supported).")
             ecmcConfigOrDie "Cfg.SetAxisEncVelFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.velocity.size }})"
         {%- else %}
             ecmcConfigOrDie "Cfg.SetAxisEncVelFilterSize(${ECMC_AXIS_NO},100)"
@@ -120,7 +119,6 @@ ecmcConfigOrDie "Cfg.SetAxisEncOffset(${ECMC_AXIS_NO},{{ encoder.absOffset }})"
             {%- endif %}
         {%- else %}
         {%- if (encoder.filter is defined) and (encoder.filter.trajectory is defined) and (encoder.filter.trajectory.size is defined) %}
-            ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.filter.trajectory.size uses cycles; prefer encoder.filter.trajectory.timeMs in milliseconds (legacy syntax remains supported).")
             ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.trajectory.size }})"
         {%- else %}
             ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},10)"
@@ -142,7 +140,6 @@ ecmcConfigOrDie "Cfg.SetAxisEncOffset(${ECMC_AXIS_NO},{{ encoder.absOffset }})"
             {%- endif %}
         {%- else %}
         {%- if (encoder.filter is defined) and (encoder.filter.position is defined) and (encoder.filter.position.size is defined) %}
-            ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.filter.position.size uses cycles; prefer encoder.filter.position.timeMs in milliseconds (legacy syntax remains supported).")
             ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.position.size }})"
         {%- else %}
             ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},10)"
@@ -280,7 +277,6 @@ epicsEnvSet(ENC_EGU,'{{ encoderUnit }}')
         {%- endif %}
     {%- else %}
     {%- if (encoder.delayComp is defined) and (encoder.delayComp.time is defined) %}
-        ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.delayComp.time uses cycles; prefer encoder.delayComp.timeMs in milliseconds (legacy syntax remains supported).")
         ecmcConfigOrDie "Cfg.SetAxisEncDelayCyclesAndEnable(${ECMC_AXIS_NO},{{ encoder.delayComp.time }},{{ encoder.delayComp.enable|default(1)|int }})"
     {%- else %}
         ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify encoder.delayComp.timeMs (milliseconds) or encoder.delayComp.time (cycles).")
