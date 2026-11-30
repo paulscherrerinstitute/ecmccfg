@@ -3,7 +3,10 @@
 # One BiSS encoder: TR_LO on EL5042 channel 1; TR_HI uses its internal counter.
 # EL2794 slave 25, channel 1 switches TR_LO encoder power (active high).
 epicsEnvSet("IOC", "${HARDWARE_IOC=HWSLIT}")
-require ecmccfg ${ECMCCFG_HW_VER=sandst_a} "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=${ECMC_HW_VER=sandst_a},SIM=0"
+#require ecmccfg ${ECMCCFG_HW_VER=v11.2.0_RC2} "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=${ECMC_HW_VER=v11.2.0_RC2},SIM=0"
+#require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0"
+require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0,ECMC_VER=sandst_a"
+
 on error halt
 # Assert the physical backend; fail if this master was initialized for simulation.
 ecmcConfigOrDie "Cfg.SetIoBackend(0,0)"
