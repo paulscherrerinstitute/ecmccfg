@@ -62,6 +62,14 @@ Run only the generator comparisons with:
 python3 -m unittest discover -s tests -p test_yaml_parity.py -v
 ```
 
+The repository YAML smoke test renders the axis, encoder and PLC configurations
+listed in `tests/fixtures/yaml_smoke.txt` through both loaders without starting an
+IOC. Each loader must succeed, produce commands and emit no `ecmcExit` command.
+The manifest lists examples that work with both loaders as checked in, without
+IOC macro substitution or external PLC files. Add compatible examples to the
+manifest as they are introduced. The focused parity tests also compare generated
+commands for representative configurations.
+
 Without `--strict`, checks with missing external tools are reported as skipped.
 With `--strict`, any skip fails the run, so missing dependencies cannot silently
 reduce CI coverage.

@@ -29,6 +29,9 @@ def commands(text):
                 r'epicsEnvSet\(\w+,\s*[-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?\s*\)', line):
             line = re.sub(r'(?<=[,(])\s*([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)\s*(?=[,)])',
                           lambda m: format(Decimal(m[1]).normalize(), 'f'), line)
+        if 'dbLoadRecords("ecmcAxisCtrlParams.db",' in line:
+            line = re.sub(r'(,(?:KP|KI|KD|KFF)=)([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?=,)',
+                          lambda m: m[1] + format(Decimal(m[2]).normalize(), 'f'), line)
         result.append(line)
     return result
 
@@ -47,7 +50,8 @@ class YamlParityTests(unittest.TestCase):
 
     def render(self, source, directory, schema='axis'):
         script, template = {'axis': ('axisYamlJinja2.py', 'axis_main.jinja2'),
-                            'encoder': ('encYamlJinja2.py', 'add_encoder.jinja2')}[schema]
+                            'encoder': ('encYamlJinja2.py', 'add_encoder.jinja2'),
+                            'plc': ('plcYamlJinja2.py', 'plc.jinja2')}[schema]
         outputs = []
         for name, argv in [
             ('python', [sys.executable, str(SCRIPTS / script), '-D', str(source),
@@ -78,6 +82,22 @@ class YamlParityTests(unittest.TestCase):
         for source in sorted(FIXTURES.glob('*.yaml')):
             with self.subTest(fixture=source.name):
                 self.compare(source)
+
+    def test_repository_yaml_smoke(self):
+        manifest = ROOT / 'tests/fixtures/yaml_smoke.txt'
+        for line in manifest.read_text().splitlines():
+            if not line or line.startswith('#'):
+                continue
+            schema, relative_path = line.split(maxsplit=1)
+            source = ROOT / relative_path
+            with tempfile.TemporaryDirectory() as tmp:
+                for name, result, output in self.render(source, Path(tmp), schema):
+                    with self.subTest(file=relative_path, loader=name):
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        generated = commands(output)
+                        self.assertTrue(generated, 'generated no IOC commands')
+                        self.assertFalse(any(command.startswith('ecmcExit') for command in generated),
+                                         'generated an IOC exit command:\n' + output)
 
     def test_defaults_and_explicit_homing(self):
         base = self.yaml.safe_load((FIXTURES / 'virtual_monitoring.yaml').read_text())
@@ -209,7 +229,7 @@ class YamlParityTests(unittest.TestCase):
             self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlKd(${ECMC_AXIS_NO},0)"', generated)
             self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlInnerParams(${ECMC_AXIS_NO},5,0,0,0.125)"', generated)
             output = '\n'.join(generated)
-            self.assertRegex(output, r'ecmcAxisCtrlParams\.db.*KP=1(?:\.0)?,KI=0\.0,KD=0\.0,KFF=1(?:\.0)?,')
+            self.assertRegex(output, r'ecmcAxisCtrlParams\.db.*KP=1,KI=0,KD=0,KFF=1,')
             self.assertIn("ECMC_MR_PCOF,'clamp(0.0,1.0/100.0,1.0)'", output)
             self.assertIn("ECMC_MR_ICOF,'clamp(0,0.0/100.0,1.0)'", output)
             self.assertIn("ECMC_MR_DCOF,'clamp(0,0.0/100.0,1.0)'", output)

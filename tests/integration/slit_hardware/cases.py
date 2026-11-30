@@ -393,11 +393,11 @@ class ConcurrentTests(unittest.TestCase):
 
 
 GROUPS = {
+    'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'command_burst': (CommandBurstTests, ('test_all_axes_command_burst_recovers',)),
     'softlimits': (SoftLimitModeTests, SOFT_LIMIT_NAMES),
     'homing': (HomingTests, HOMING_NAMES),
     'status': (StatusTests, ('test_idle_status_and_kinematics',)),
-    'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'motion': (MotionTests, ('test_physical_lo_both_directions', 'test_physical_hi_both_directions',
                             'test_repeated_motor_targets', 'test_motor_stop_during_move')),
     'dmov': (DmovLifecycleTests, ('test_motor_and_native_dmov_lifecycle', 'test_repeated_short_motor_moves')),

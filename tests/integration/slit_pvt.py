@@ -252,19 +252,28 @@ def interrupt_and_verify(rig, axis, method, phase, geometry, validate):
     travel_bound = geometry['peak_velocity']**2/(2*acceleration)+.5*geometry['peak_velocity']+3*tolerance
     stop_timeout = min(10., 2.+geometry['peak_velocity']/acceleration)
     client.put(command, 0 if method == 'disable' else 1, wait=False, notify=False)
-    def stopped():
+    def standstill_blocker():
         for name in axes:
             if rig.get(name, '-ErrId'): raise AssertionError(name+': unexpected native error during PVT interruption')
         position_now = rig.get(axis, '-PosAct')
         validate(axis, position_now)
         if abs(position_now-request['position']) > travel_bound:
             raise AssertionError('PVT exceeded allowed travel after interruption request')
-        return (client.get(prefix+'PVT-ExecuteState') == 0
-                and client.get(prefix+TRIGGER_READBACK) == 0
-                and all(rig.get(name, '-Busy') == 0 and rig.get(name, '.DMOV') == 1
-                        and rig.get(name, '.MOVN') == 0 for name in axes)
-                and abs(rig.get(axis, '-VelAct')) < .005)
-    rig.wait(stopped, axis+' PVT '+method+' reaches standstill and lowers trigger', stop_timeout)
+        for suffix in ('PVT-ExecuteState', TRIGGER_READBACK):
+            value = client.get(prefix+suffix)
+            if value != 0:
+                return f'{suffix}={value}, expected 0'
+        for name in axes:
+            for suffix, expected in (('-Busy', 0), ('.DMOV', 1), ('.MOVN', 0)):
+                value = rig.get(name, suffix)
+                if value != expected:
+                    return f'{name}{suffix}={value}, expected {expected}'
+        velocity = rig.get(axis, '-VelAct')
+        if not abs(velocity) < .005:
+            return f'{axis}-VelAct={velocity}, expected magnitude below 0.005'
+        return None
+    rig.wait(lambda: standstill_blocker() is None,
+             axis+' PVT '+method+' reaches standstill and lowers trigger', stop_timeout)
     status = client.get(prefix+'PVT-ExecuteStatus')
     if status == 1: raise AssertionError('interrupted PVT was incorrectly reported as successful completion')
     if method == 'abort' and status != 3: raise AssertionError('PVT Abort did not report aborted status')
@@ -282,7 +291,10 @@ def interrupt_and_verify(rig, axis, method, phase, geometry, validate):
     held_pulses = client.get(prefix+'PVT-SftTrg')
     hold = max(.6, min(2., geometry['interval']+.2))
     def no_replay():
-        if not stopped(): raise AssertionError('interrupted PVT restarted or reasserted its trigger')
+        blocker = standstill_blocker()
+        if blocker is not None:
+            stage = 'after re-enable' if reenable else 'after interruption'
+            raise AssertionError(f'{axis} PVT {method} {phase}: lost standstill {stage}: {blocker}')
         if abs(rig.get(axis, '-PosAct')-position) > tolerance:
             raise AssertionError('interrupted PVT moved after standstill')
         if client.get(prefix+'PVT-SftTrg') != held_pulses:

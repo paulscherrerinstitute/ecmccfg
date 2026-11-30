@@ -60,7 +60,7 @@ ecmcConfigOrDie "Cfg.SetAxisCntrlFreezeIAtRmp(${ECMC_AXIS_NO},{{ controller.free
 {%- if (controller is defined) and (controller.inner is defined) %}
     {%- if controller.inner.tol is defined %}
         {%- if (controller.inner.TiMs is defined) or (controller.inner.TdMs is defined) %}
-            {%- if ((controller.inner.TiMs is defined) and (controller.inner.Ki is defined)) or ((controller.inner.TdMs is defined) and (controller.inner.Kd is defined)) %}
+            {%- if (controller.inner.TiMs is defined) and (controller.inner.Ki is defined) or (controller.inner.TdMs is defined) and (controller.inner.Kd is defined) %}
                 ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of controller.inner.Ki and TiMs, and only one of controller.inner.Kd and TdMs.")
                 ecmcExit
             {%- else %}
@@ -129,7 +129,7 @@ ecmcConfigOrDie "Cfg.SetAxisCntrlFreezeIAtRmp(${ECMC_AXIS_NO},{{ controller.free
 {%- if (controller is defined) and (controller.deadband is defined) %}
     ecmcConfigOrDie "Cfg.SetAxisCntrlDeadband(${ECMC_AXIS_NO},{{ controller.deadband.tol }})"
     {%- if (controller.deadband is defined) and (controller.deadband.timeMs is defined) %}
-        {%- if (controller.deadband is defined) and (controller.deadband.time is defined) %}
+        {%- if (controller.deadband is defined) and (controller.deadband.time|default("missing") != "missing") %}
             ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of controller.deadband.time and controller.deadband.timeMs.")
             ecmcExit
         {%- else %}
@@ -139,7 +139,7 @@ ecmcConfigOrDie "Cfg.SetAxisCntrlFreezeIAtRmp(${ECMC_AXIS_NO},{{ controller.free
             epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
         {%- endif %}
     {%- else %}
-    {%- if (controller.deadband is defined) and (controller.deadband.time is defined) %}
+    {%- if (controller.deadband is defined) and (controller.deadband.time|default("missing") != "missing") %}
         ecmcConfigOrDie "Cfg.SetAxisCntrlDeadbandTime(${ECMC_AXIS_NO},{{ controller.deadband.time }})"
     {%- else %}
         ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify controller.deadband.timeMs (milliseconds) or controller.deadband.time (cycles).")

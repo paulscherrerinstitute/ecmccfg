@@ -8,7 +8,7 @@
         ecmcConfigOrDie "Cfg.SetAxisMonEnableLagMon(${ECMC_AXIS_NO},1)"
         ecmcConfigOrDie "Cfg.SetAxisMonPosLagTol(${ECMC_AXIS_NO},{{ monitoring.lag.tolerance }})"
         {%- if (monitoring.lag is defined) and (monitoring.lag.timeMs is defined) %}
-            {%- if (monitoring.lag is defined) and (monitoring.lag.time is defined) %}
+            {%- if (monitoring.lag is defined) and (monitoring.lag.time|default("missing") != "missing") %}
                 ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of monitoring.lag.time and monitoring.lag.timeMs.")
                 ecmcExit
             {%- else %}
@@ -18,14 +18,14 @@
                 epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
             {%- endif %}
         {%- else %}
-        {%- if (monitoring.lag is defined) and (monitoring.lag.time is defined) %}
+        {%- if (monitoring.lag is defined) and (monitoring.lag.time|default("missing") != "missing") %}
             ecmcConfigOrDie "Cfg.SetAxisMonPosLagTime(${ECMC_AXIS_NO},{{ monitoring.lag.time }})"
         {%- else %}
             ecmcConfigOrDie "Cfg.SetAxisMonPosLagTime(${ECMC_AXIS_NO},100)"
         {%- endif %}
         {%- endif %}
     {%- else  %}
-        {%- if (monitoring.lag is defined) and (monitoring.lag.time is defined) %}
+        {%- if (monitoring.lag is defined) and (monitoring.lag.time|default("missing") != "missing") %}
             {%- if (monitoring.lag is defined) and (monitoring.lag.timeMs is defined) %}
                 ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of monitoring.lag.time and monitoring.lag.timeMs.")
                 ecmcExit
@@ -40,7 +40,7 @@
         ecmcConfigOrDie "Cfg.SetAxisMonEnableAtTargetMon(${ECMC_AXIS_NO},{{ monitoring.target.enable|int }})"
         ecmcConfigOrDie "Cfg.SetAxisMonAtTargetTol(${ECMC_AXIS_NO},{{ monitoring.target.tolerance }})"
         {%- if (monitoring.target is defined) and (monitoring.target.timeMs is defined) %}
-            {%- if (monitoring.target is defined) and (monitoring.target.time is defined) %}
+            {%- if (monitoring.target is defined) and (monitoring.target.time|default("missing") != "missing") %}
                 ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of monitoring.target.time and monitoring.target.timeMs.")
                 ecmcExit
             {%- else %}
@@ -50,7 +50,7 @@
                 epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
             {%- endif %}
         {%- else %}
-        {%- if (monitoring.target is defined) and (monitoring.target.time is defined) %}
+        {%- if (monitoring.target is defined) and (monitoring.target.time|default("missing") != "missing") %}
             ecmcConfigOrDie "Cfg.SetAxisMonAtTargetTime(${ECMC_AXIS_NO},{{ monitoring.target.time }})"
         {%- else %}
             ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify monitoring.target.timeMs (milliseconds) or monitoring.target.time (cycles).")
@@ -61,7 +61,7 @@
             #- Tight, live master-axis band forwarded to slaves for reduced torque.
             ecmcConfigOrDie "Cfg.SetAxisMonSlvCtrlDbTol(${ECMC_AXIS_NO},{{ monitoring.target.slaveControlDeadband.tolerance }})"
             {%- if (monitoring.target is defined) and (monitoring.target.slaveControlDeadband is defined) and (monitoring.target.slaveControlDeadband.timeMs is defined) %}
-                {%- if (monitoring.target is defined) and (monitoring.target.slaveControlDeadband is defined) and (monitoring.target.slaveControlDeadband.time is defined) %}
+                {%- if (monitoring.target is defined) and (monitoring.target.slaveControlDeadband is defined) and (monitoring.target.slaveControlDeadband.time|default("missing") != "missing") %}
                     ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of monitoring.target.slaveControlDeadband.time and monitoring.target.slaveControlDeadband.timeMs.")
                     ecmcExit
                 {%- else %}
@@ -71,7 +71,7 @@
                     epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
                 {%- endif %}
             {%- else %}
-            {%- if (monitoring.target is defined) and (monitoring.target.slaveControlDeadband is defined) and (monitoring.target.slaveControlDeadband.time is defined) %}
+            {%- if (monitoring.target is defined) and (monitoring.target.slaveControlDeadband is defined) and (monitoring.target.slaveControlDeadband.time|default("missing") != "missing") %}
                 ecmcConfigOrDie "Cfg.SetAxisMonSlvCtrlDbTime(${ECMC_AXIS_NO},{{ monitoring.target.slaveControlDeadband.time }})"
             {%- else %}
                 ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify monitoring.target.slaveControlDeadband.timeMs (milliseconds) or monitoring.target.slaveControlDeadband.time (cycles).")
@@ -166,7 +166,7 @@
     {%- if (monitoring.stall is defined) and (monitoring.stall.enable is defined) %}
         ecmcConfigOrDie "Cfg.SetAxisMonEnableStallMon(${ECMC_AXIS_NO},{{ monitoring.stall.enable|int }})"
         {%- if (monitoring.stall is defined) and (monitoring.stall.time is defined) and (monitoring.stall.time.timeoutMs is defined) %}
-            {%- if (monitoring.stall is defined) and (monitoring.stall.time is defined) and (monitoring.stall.time.timeout is defined) %}
+            {%- if (monitoring.stall is defined) and (monitoring.stall.time is defined) and (monitoring.stall.time.timeout|default("missing") != "missing") %}
                 ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of monitoring.stall.time.timeout and monitoring.stall.time.timeoutMs.")
                 ecmcExit
             {%- else %}
@@ -176,7 +176,7 @@
                 epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
             {%- endif %}
         {%- else %}
-        {%- if (monitoring.stall is defined) and (monitoring.stall.time is defined) and (monitoring.stall.time.timeout is defined) %}
+        {%- if (monitoring.stall is defined) and (monitoring.stall.time is defined) and (monitoring.stall.time.timeout|default("missing") != "missing") %}
             ecmcConfigOrDie "Cfg.SetAxisMonStallMinTimeOut(${ECMC_AXIS_NO},{{ monitoring.stall.time.timeout }})"
         {%- endif %}
         {%- endif %}

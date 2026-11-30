@@ -75,7 +75,7 @@ def main(argv=None):
     parser.add_argument('--prefix', help='hardware IOC prefix, normally HWSLIT:')
     parser.add_argument('--profile', type=Path, default=DEFAULT_PROFILE)
     parser.add_argument('--case', choices=GROUPS, action='append',
-                        help='repeat to select groups; homing, softlimits and motor_current are opt-in')
+                        help='repeat to select groups; homing and softlimits are opt-in')
     parser.add_argument('--test', action='append', default=[], help='test-name substring, repeatable')
     parser.add_argument('--run', action='store_true', help='connect and execute selected hardware tests')
     parser.add_argument('--report', type=Path, default=DEFAULT_REPORT)
@@ -84,7 +84,7 @@ def main(argv=None):
     if args.startat < 1: parser.error('--startat must be at least 1')
     profile = json.loads(args.profile.read_text())
     validate_profile(profile)
-    opt_in = ('homing', 'softlimits', 'motor_current')
+    opt_in = ('homing', 'softlimits')
     groups = list(dict.fromkeys(args.case or [g for g in GROUPS if g not in opt_in]))
     if 'homing' in groups and len(groups) != 1:
         parser.error('full-stroke homing must run alone with --case homing')

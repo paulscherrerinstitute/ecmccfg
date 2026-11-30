@@ -266,7 +266,7 @@ epicsEnvSet(ENC_EGU,'{{ encoderUnit }}')
 
 {%- if encoder.delayComp is defined %}
     {%- if (encoder.delayComp is defined) and (encoder.delayComp.timeMs is defined) %}
-        {%- if (encoder.delayComp is defined) and (encoder.delayComp.time is defined) %}
+        {%- if (encoder.delayComp is defined) and (encoder.delayComp.time|default("missing") != "missing") %}
             ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of encoder.delayComp.time and encoder.delayComp.timeMs.")
             ecmcExit
         {%- else %}
@@ -276,7 +276,7 @@ epicsEnvSet(ENC_EGU,'{{ encoderUnit }}')
             epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
         {%- endif %}
     {%- else %}
-    {%- if (encoder.delayComp is defined) and (encoder.delayComp.time is defined) %}
+    {%- if (encoder.delayComp is defined) and (encoder.delayComp.time|default("missing") != "missing") %}
         ecmcConfigOrDie "Cfg.SetAxisEncDelayCyclesAndEnable(${ECMC_AXIS_NO},{{ encoder.delayComp.time }},{{ encoder.delayComp.enable|default(1)|int }})"
     {%- else %}
         ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify encoder.delayComp.timeMs (milliseconds) or encoder.delayComp.time (cycles).")

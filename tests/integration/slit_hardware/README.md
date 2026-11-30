@@ -44,14 +44,14 @@ Start with read-only status checks:
 python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --case status
 ```
 
-After starting the updated hardware IOC, run the motor-current check with both
-drives stopped and disabled:
+The default run starts with the SDO readback check. Start the updated hardware
+IOC with both drives stopped and disabled. To run just this check:
 
 ```sh
 python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --case motor_current
 ```
 
-This opt-in check compares fresh SdoRT uploads against four component settings.
+The check compares fresh SdoRT uploads against four component settings.
 The runner issues only uploads and EPICS readback processing. Update the test
 expectations if you intentionally change these fixture settings.
 
@@ -106,7 +106,9 @@ the profile's physical envelope. Native soft limits must be enabled. The state
 machine must already be enabled. Zero-reference preparation and the encoder-power group require Auto power
 mode with Force ON released and encoder power control enabled.
 
-The default run contains 93 live hardware cases (53 with state-machine management and 40 standalone repeats). Six full-stroke homing cases are available separately, for 99 selectable cases excluding the opt-in soft-limit reconfiguration group. Select the added groups independently:
+The default run contains 99 live hardware cases, including the SDO readback.
+Full-stroke homing and soft-limit reconfiguration remain opt-in. To select
+individual groups:
 
 ```sh
 python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --case native --case target_write --case motor

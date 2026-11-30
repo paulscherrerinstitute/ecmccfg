@@ -90,7 +90,7 @@ ecmcConfigOrDie "Cfg.SetAxisDrvScaleDenom(${ECMC_AXIS_NO},{{ drive.denominator }
     ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.brake.output }}","ax${ECMC_AXIS_NO}.drv.brake")"
     ecmcConfigOrDie "Cfg.SetAxisDrvBrakeEnable(${ECMC_AXIS_NO}, {{ drive.brake.enable|int }})"
     {%- if (drive.brake is defined) and (drive.brake.openDelayMs is defined) %}
-        {%- if (drive.brake is defined) and (drive.brake.openDelay is defined) %}
+        {%- if (drive.brake is defined) and (drive.brake.openDelay|default("missing") != "missing") %}
             ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of drive.brake.openDelay and drive.brake.openDelayMs.")
             ecmcExit
         {%- else %}
@@ -100,14 +100,14 @@ ecmcConfigOrDie "Cfg.SetAxisDrvScaleDenom(${ECMC_AXIS_NO},{{ drive.denominator }
             epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
         {%- endif %}
     {%- else %}
-    {%- if (drive.brake is defined) and (drive.brake.openDelay is defined) %}
+    {%- if (drive.brake is defined) and (drive.brake.openDelay|default("missing") != "missing") %}
         ecmcConfigOrDie "Cfg.SetAxisDrvBrakeOpenDelayTime(${ECMC_AXIS_NO},{{ drive.brake.openDelay }})"
     {%- else %}
         ecmcConfigOrDie "Cfg.SetAxisDrvBrakeOpenDelayTime(${ECMC_AXIS_NO},0)"
     {%- endif %}
     {%- endif %}
     {%- if (drive.brake is defined) and (drive.brake.closeAheadMs is defined) %}
-        {%- if (drive.brake is defined) and (drive.brake.closeAhead is defined) %}
+        {%- if (drive.brake is defined) and (drive.brake.closeAhead|default("missing") != "missing") %}
             ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of drive.brake.closeAhead and drive.brake.closeAheadMs.")
             ecmcExit
         {%- else %}
@@ -117,7 +117,7 @@ ecmcConfigOrDie "Cfg.SetAxisDrvScaleDenom(${ECMC_AXIS_NO},{{ drive.denominator }
             epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
         {%- endif %}
     {%- else %}
-    {%- if (drive.brake is defined) and (drive.brake.closeAhead is defined) %}
+    {%- if (drive.brake is defined) and (drive.brake.closeAhead|default("missing") != "missing") %}
         ecmcConfigOrDie "Cfg.SetAxisDrvBrakeCloseAheadTime(${ECMC_AXIS_NO},{{ drive.brake.closeAhead }})"
     {%- else %}
         ecmcConfigOrDie "Cfg.SetAxisDrvBrakeCloseAheadTime(${ECMC_AXIS_NO},0)"
