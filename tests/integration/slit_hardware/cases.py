@@ -18,6 +18,43 @@ class StatusTests(unittest.TestCase):
         self.rig.kinematics()
 
 
+class MotorCurrentTests(unittest.TestCase):
+    def test_el7031_motor_current_readback(self):
+        self.rig.require_disabled_for_reference()
+        # Use the component values from the fixture, independently of the upload.
+        for slave, name, address, datatype, expected in (
+                (12, 'MotorCurrent', '0x8010:01', 'U16', 1000),
+                (12, 'StandbyCurrent', '0x8010:02', 'U16', 500),
+                (12, 'SpeedRange', '0x8012:05', 'U8', 1),
+                (9, 'BissCrcPolynomial', '0x8008:11', 'U32', 67)):
+            self.check_sdo(slave, name, address, datatype, expected)
+
+    def check_sdo(self, slave, name, address, datatype, expected):
+        rig = self.rig
+        base = f'm0s{slave:03d}-SDO-{name}-'
+        label = f'slave {slave} {name} ({address}, {datatype})'
+
+        def refresh(field):
+            rig.client.put(rig.prefix + base + field + '.PROC', 1)
+            if rig.read(base + field + '.SEVR'):
+                raise AssertionError(base + field + ' record alarm')
+            return rig.read(base + field)
+
+        self.assertEqual(refresh('Bsy'), 0, label + ' SDO already active')
+        rig.client.put(rig.prefix + base + 'RdCmd', 1)
+        self.assertEqual(rig.read(base + 'RdCmd.SEVR'), 0, label + ' SDO read request failed')
+        # Process the busy record on demand. A short transfer can complete
+        # between polls, and a CA get alone could return its cached idle value.
+        rig.wait(lambda: refresh('Bsy') == 0, label + ' SDO upload completes', 5)
+        error = int(refresh('ErrId'))
+        self.assertEqual(error, 0, f'{label} SDO upload failed with 0x{error:x}')
+        actual = refresh('Val-RB')
+        rig.trace.append({'action': 'startup SDO readback', 'setting': name,
+                          'slave': slave, 'address': address, 'datatype': datatype,
+                          'expected': expected, 'actual': actual})
+        self.assertEqual(actual, expected, label + ' startup readback')
+
+
 class MotionTests(unittest.TestCase):
     def round_trip(self, axis):
         origin, step = self.rig.origins[axis], self.rig.profile['step']
@@ -360,6 +397,7 @@ GROUPS = {
     'softlimits': (SoftLimitModeTests, SOFT_LIMIT_NAMES),
     'homing': (HomingTests, HOMING_NAMES),
     'status': (StatusTests, ('test_idle_status_and_kinematics',)),
+    'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'motion': (MotionTests, ('test_physical_lo_both_directions', 'test_physical_hi_both_directions',
                             'test_repeated_motor_targets', 'test_motor_stop_during_move')),
     'dmov': (DmovLifecycleTests, ('test_motor_and_native_dmov_lifecycle', 'test_repeated_short_motor_moves')),

@@ -4,6 +4,7 @@
 #-d            timestamp PDOs for both channels.
 #-d   \author Anders Sandstroem
 #-d   \file
+#-d   \param FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 #-d */
 
 epicsEnvSet("ECMC_EC_HWTYPE"             "ED7062")
@@ -86,3 +87,5 @@ epicsEnvUnset(ECMC_TEMP_WHATCHDOG_2)
 
 #- Default panel.
 epicsEnvSet("ECMC_HW_PANEL"              "EL7062")
+
+${SCRIPTEXEC} ${ecmccfg_DIR}ecmcEL7062_CurrentLimits.cmd "FAN=${FAN=0}"

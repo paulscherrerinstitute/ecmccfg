@@ -35,6 +35,37 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd "COMP=Motor-Generic-2Phase-Steppe
 
 ## Options
 
+The EL7062 and ED7062 descriptors, including their CSP, OPT and ED TPDC
+variants, default to 5000 mA per channel and 6000 mA combined. With the
+ZB8610 fan cartridge installed, pass `FAN=1` to select 6000 mA per
+channel and 10000 mA combined. ED7062 requires ZB8610 version 03 or
+later. The flag selects the startup check and component current limits.
+At startup, the descriptor also writes the fan setting to `F800:18` once
+per terminal. Set `FAN=1` when a compatible fan is installed. The default
+writes `0`.
+
+```iocsh
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd "SLAVE_ID=3,HW_DESC=EL7062_OPT,OPT='FAN=1'"
+```
+
+`MO7062-0100` and `MO7062-0100_OPT` use a 5000 mA per-channel
+cap and the ESI's 10000 mA amplifier sum limit. The fan option applies
+to EL7062 and ED7062.
+
+Use versions of ECMC and ecmccomp that support this option. ECMC checks the
+final startup values for `0x8011:34` and `0x8111:34` before EtherCAT
+activation. It reads the device value for any channel without a startup
+write. An unreadable current or an exceeded limit exits the IOC with an error
+before EtherCAT activation, including when EPICS starts first. Motor
+current settings still come from the component configuration.
+
+If startup reports a current sum violation, use the logged slave position
+and SDO addresses to locate the final channel values in mA. Check the
+`I_MAX_MA` values in the motor components and any later SDO overrides or
+autosave restores. A channel marked `Generic-Ch-Not-Used` still contributes
+its stored current unless its startup setting explicitly changes it.
+Select `FAN=1` only for an EL7062 or ED7062 with the compatible fan installed.
+
 Pass options in `OPT='...'`. A `_1` or `_2` suffix overrides the common option
 on that channel, for example `MODE=CSP,MODE_2=CSV,TP_2=0`. Options are resolved
 and validated on both channels before resetting or configuring the device.

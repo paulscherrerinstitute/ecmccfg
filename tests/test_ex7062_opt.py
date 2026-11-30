@@ -23,6 +23,31 @@ class Ex7062OptTests(unittest.TestCase):
     def check(self, startup):
         return self.helper.check_records_and_panels(startup)
 
+    def test_el_and_ed_current_limits_follow_fan_option(self):
+        for model in ('EL7062', 'ED7062'):
+            for options, fan, limits in (
+                    ({}, '0', '5000,6000'), ({'FAN': '0'}, '0', '5000,6000'),
+                    ({'FAN': '1'}, '1', '6000,10000')):
+                with self.subTest(model=model, options=options):
+                    startup = Startup(model, options)
+                    fan_writes = [command for command in startup.commands
+                                  if command.startswith('Cfg.EcAddSdo(1,0xf800,0x18,')]
+                    self.assertEqual(fan_writes, [f'Cfg.EcAddSdo(1,0xf800,0x18,{fan},1)'])
+                    checks = [command for command in startup.commands
+                              if command.startswith('Cfg.EcAddStartupSdoU32SumCheck')]
+                    self.assertEqual(checks, [
+                        f'Cfg.EcAddStartupSdoU32SumCheck(1,0x8011,0x34,0x8111,0x34,{limits})'])
+                    self.assertEqual(startup.env['ECMC_S1_EL7062_FAN'], fan)
+
+    def test_mo7062_current_limits_use_module_ratings(self):
+        startup = Startup('MO7062-0100')
+        self.assertFalse(any(command.startswith('Cfg.EcAddSdo(1,0xf800,0x18,')
+                             for command in startup.commands))
+        checks = [command for command in startup.commands
+                  if command.startswith('Cfg.EcAddStartupSdoU32SumCheck')]
+        self.assertEqual(checks, [
+            'Cfg.EcAddStartupSdoU32SumCheck(1,0x8011,0x34,0x8111,0x34,5000,10000)'])
+
     def test_defaults_match_legacy_process_image(self):
         # Ignore commented-out entries when extracting the legacy baseline.
         source = (HW / 'EL/ecmcEX7062.cmd').read_text()

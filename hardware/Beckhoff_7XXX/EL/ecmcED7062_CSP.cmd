@@ -5,6 +5,7 @@
 #-d   \file
 #-d   \note SDOS
 #-d   \param [out] SDO 0x1011:01 --> 1684107116 \b reset
+#-d   \param FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 #-d */
 
 epicsEnvSet("ECMC_EC_HWTYPE"             "ED7062_CSP")
@@ -15,3 +16,5 @@ epicsEnvSet("ECMC_EC_COMP_TYPE"          "EL7062")
 #- Load standard cfg
 ecmcFileExist(${ecmccfg_DIR}ecmcEX7062_CSP.cmd,1)
 ${SCRIPTEXEC} ${ecmccfg_DIR}ecmcEX7062_CSP.cmd
+
+${SCRIPTEXEC} ${ecmccfg_DIR}ecmcEL7062_CurrentLimits.cmd "FAN=${FAN=0}"

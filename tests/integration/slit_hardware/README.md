@@ -44,6 +44,24 @@ Start with read-only status checks:
 python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --case status
 ```
 
+After starting the updated hardware IOC, run the motor-current check with both
+drives stopped and disabled:
+
+```sh
+python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --case motor_current
+```
+
+This opt-in check compares fresh SdoRT uploads against four component settings.
+The runner issues only uploads and EPICS readback processing. Update the test
+expectations if you intentionally change these fixture settings.
+
+| Setting | Slave | SDO | Transfer type | Expected |
+| --- | --- | --- | --- | --- |
+| EL7031 maximum current | 12 | `0x8010:01` | U16 | 1000 mA |
+| EL7031 standby current | 12 | `0x8010:02` | U16 | 500 mA |
+| EL7031 speed range | 12 | `0x8012:05` | U8 | 1 |
+| EL5042 channel 1 BiSS CRC polynomial | 9 | `0x8008:11` | U32 | 67 |
+
 Then run physical moves, or all groups:
 
 ```sh

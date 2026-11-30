@@ -574,7 +574,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 112)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 113)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)
@@ -1314,6 +1314,55 @@ class HardwareRunnerTests(unittest.TestCase):
         code, report, _ = self.run_live_boundary(('--case', 'status'))
         self.assertEqual(code, 0, report)
         self.assertEqual(self.client.writes, [])
+
+    def test_motor_current_requires_successful_upload_and_matching_value(self):
+        base = 'HW:m0s012-SDO-MotorCurrent-'
+        other_settings = {
+            'HW:m0s012-SDO-StandbyCurrent-': 500,
+            'HW:m0s012-SDO-SpeedRange-': 1,
+            'HW:m0s009-SDO-BissCrcPolynomial-': 67,
+        }
+        put = self.client.put
+        for actual, error, expected_detail in (
+                (1000, 0, ''), (750, 0, 'MotorCurrent (0x8010:01, U16) startup readback'),
+                (1000, 0x20001, 'SDO upload failed')):
+            with self.subTest(actual=actual, error=error):
+                self.client.writes.clear()
+                for endpoint in (base, *other_settings):
+                    for field in ('Bsy', 'ErrId', 'Val-RB', 'RdCmd'):
+                        self.client.values[endpoint+field+'.SEVR'] = 0
+                    self.client.values.update({endpoint+'Bsy': 0, endpoint+'ErrId': 0,
+                                               endpoint+'Val-RB': 1000 if endpoint == base else 0})
+                busy_polls = 0
+
+                def upload(name, value, **kwargs):
+                    nonlocal busy_polls
+                    result = put(name, value, **kwargs)
+                    if name == base+'RdCmd':
+                        self.client.values[base+'Bsy'] = 1
+                    elif name.endswith('-RdCmd') and name[:-len('RdCmd')] in other_settings:
+                        endpoint = name[:-len('RdCmd')]
+                        self.client.values[endpoint+'Val-RB'] = other_settings[endpoint]
+                    if name == base+'Bsy.PROC' and self.client.values[base+'Bsy']:
+                        busy_polls += 1
+                        if busy_polls == 2:
+                            self.client.values.update({base+'Bsy': 0, base+'ErrId': error})
+                            if not error:
+                                self.client.values[base+'Val-RB'] = actual
+                    return result
+
+                with patch.object(self.client, 'put', side_effect=upload):
+                    code, report, _ = self.run_live_boundary(('--case', 'motor_current'))
+                self.assertEqual(code, int(bool(expected_detail)))
+                self.assertIn(expected_detail, report['tests'][0]['detail'])
+                self.assertEqual(busy_polls, 2)
+                self.assertTrue(all(name.startswith((base, *other_settings)) and name.endswith(('.PROC', '-RdCmd'))
+                                    for name, _ in self.client.writes))
+                self.assertEqual((base+'Val-RB.PROC', 1) in self.client.writes, not error)
+                if not expected_detail:
+                    self.assertEqual({item['datatype'] for item in report['trace']},
+                                     {'U8', 'U16', 'U32'})
+                    self.assertEqual(len(report['trace']), 4)
 
     def test_guard_failure_is_reported_without_cleanup_writes(self):
         self.client.values['HW:MCU-Cfg-Sim-Mode'] = 1

@@ -14,3 +14,6 @@ epicsEnvSet(ECMC_EC_VENDOR_ID,0x2)
 epicsEnvSet(ECMC_EC_PRODUCT_ID,0x8154f18b)
 epicsEnvSet(ECMC_EC_COMP_TYPE,EL7062)
 ${SCRIPTEXEC} ${ecmccfg_DIR}ecmcEX7062_OPT.cmd "CAP_TP_DC=0,CAP_INPUTS=0,FIXED_PDOS=1"
+
+#- Use the published 5 A output rating and the ESI's 10 A amplifier sum rating.
+ecmcConfigOrDie "Cfg.EcAddStartupSdoU32SumCheck(${ECMC_EC_SLAVE_NUM},0x8011,0x34,0x8111,0x34,5000,10000)"

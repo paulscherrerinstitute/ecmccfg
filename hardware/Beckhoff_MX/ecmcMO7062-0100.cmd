@@ -11,3 +11,6 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}slaveVerify.cmd
 #- Load standard cfg
 ecmcFileExist(${ecmccfg_DIR}ecmcEX7062.cmd,1)
 ${SCRIPTEXEC} ${ecmccfg_DIR}ecmcEX7062.cmd
+
+#- Use the published 5 A output rating and the ESI's 10 A amplifier sum rating.
+ecmcConfigOrDie "Cfg.EcAddStartupSdoU32SumCheck(${ECMC_EC_SLAVE_NUM},0x8011,0x34,0x8111,0x34,5000,10000)"
