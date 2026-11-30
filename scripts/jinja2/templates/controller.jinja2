@@ -3,10 +3,10 @@
 #- =============================================================================
 
 {%- if controller is defined %}
-    {%- set controllerKp  = controller.Kp %}
+    {%- set controllerKp  = controller.Kp|default(1.0) %}
     {%- set controllerKi  = controller.Ki|default(0) %}
     {%- set controllerKd  = controller.Kd|default(0) %}
-    {%- set controllerKff = controller.Kff %}
+    {%- set controllerKff = controller.Kff|default(1.0) %}
 {%- else %}
     {%- set controllerKp  = 1.0 %}
     {%- set controllerKi  = 0.0 %}

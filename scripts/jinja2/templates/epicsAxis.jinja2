@@ -105,10 +105,10 @@ ecmcFileExist("ecmcAxisType.db",1,1)
 {%- if axis.type == 1 %}
     #- Physical axis
     {%- if controller is defined %}
-        {%- set controllerKp = controller.Kp %}
-        {%- set controllerKi = controller.Ki %}
-        {%- set controllerKd = controller.Kd %}
-        {%- set controllerKff = controller.Kff %}
+        {%- set controllerKp = controller.Kp|default(1.0) %}
+        {%- set controllerKi = controller.Ki|default(0.0) %}
+        {%- set controllerKd = controller.Kd|default(0.0) %}
+        {%- set controllerKff = controller.Kff|default(1.0) %}
     {%- else %}
         {%- set controllerKp = 1.0 %}
         {%- set controllerKi = 0.0 %}

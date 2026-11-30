@@ -197,16 +197,22 @@ class YamlParityTests(unittest.TestCase):
             self.assertIn('ecmcExit', generated)
             self.assertNotIn('Cfg.SetAxisMonAtTargetTime(', generated)
 
-    def test_omitted_pid_gains_default_to_zero(self):
+    def test_omitted_pid_gains_use_defaults(self):
         document = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
-        document['controller'] = dict(Kp=10, inner=dict(Kp=5, tol=.125))
+        document['controller'] = dict(inner=dict(Kp=5, tol=.125))
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / 'pid.yaml'
             source.write_text(self.yaml.safe_dump(document))
             generated = self.compare(source)
+            self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlKp(${ECMC_AXIS_NO},1)"', generated)
             self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlKi(${ECMC_AXIS_NO},0)"', generated)
             self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlKd(${ECMC_AXIS_NO},0)"', generated)
             self.assertIn('ecmcConfigOrDie "Cfg.SetAxisCntrlInnerParams(${ECMC_AXIS_NO},5,0,0,0.125)"', generated)
+            output = '\n'.join(generated)
+            self.assertRegex(output, r'ecmcAxisCtrlParams\.db.*KP=1(?:\.0)?,KI=0\.0,KD=0\.0,KFF=1(?:\.0)?,')
+            self.assertIn("ECMC_MR_PCOF,'clamp(0.0,1.0/100.0,1.0)'", output)
+            self.assertIn("ECMC_MR_ICOF,'clamp(0,0.0/100.0,1.0)'", output)
+            self.assertIn("ECMC_MR_DCOF,'clamp(0,0.0/100.0,1.0)'", output)
 
     def test_pid_time_constants(self):
         base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())

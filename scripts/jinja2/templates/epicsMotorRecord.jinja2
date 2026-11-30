@@ -112,9 +112,9 @@ epicsEnvSet(ECMC_MR_ICOF,0)
 epicsEnvSet(ECMC_MR_DCOF,0)
 
 {%- if controller is defined %}
-    {%- set controllerKp = controller.Kp|float %}
-    {%- set controllerKi = controller.Ki|float %}
-    {%- set controllerKd = controller.Kd|float %}
+    {%- set controllerKp = controller.Kp|default(1.0)|float %}
+    {%- set controllerKi = controller.Ki|default(0.0)|float %}
+    {%- set controllerKd = controller.Kd|default(0.0)|float %}
 {% else %}
     {%- set controllerKp = 1.0 %}
     {%- set controllerKi = 0.0 %}
