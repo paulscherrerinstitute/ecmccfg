@@ -1,6 +1,6 @@
 #-d /**
 #-d   \brief hardware script for EL7211-9014
-#-d   \details EL7211-0010 Servo terminal with OCT feedback and STO
+#-d   \details EL7211-9014 Servo terminal with OCT feedback and STO
 #-d   \author Anders Sandstroem
 #-d   \file
 #-d   \note SDOS
@@ -9,7 +9,7 @@
 
 #- ###########################################################
 #- ############ Information:
-#-  Description: EL7211-0010 Servo terminal with OCT feedback
+#-  Description: EL7211-9014 Servo terminal with OCT feedback
 #-
 #-  Note: The sync mode can not be written to in newer firmwares:
 #-        (0x1C32,0x1,0x1C33,0x1). So then these lines below needs
@@ -21,7 +21,7 @@
 #-
 #- ###########################################################
 
-epicsEnvSet("ECMC_EC_HWTYPE"             "EL7211-0010")
+epicsEnvSet("ECMC_EC_HWTYPE"             "EL7211-9014")
 epicsEnvSet("ECMC_EC_VENDOR_ID"          "0x2")
 epicsEnvSet("ECMC_EC_PRODUCT_ID"         "0x1c2b3052")
 epicsEnvSet("ECMC_EC_COMP_TYPE"          "EL7211_OCT")
@@ -55,10 +55,8 @@ ecmcConfigOrDie "Cfg.EcSlaveConfigDC(${ECMC_EC_SLAVE_NUM},0x700,${ECMC_TEMP_PERI
 # Peak current (to be overwritten by motor config)
 ecmcConfigOrDie "Cfg.EcAddSdo(${ECMC_EC_SLAVE_NUM},0x8011,0x11,1000,4)"
 
-ecmcEpicsEnvSetCalc("ECMC_TEMP_WHATCHDOG_1",1000/${ECMC_EC_SAMPLE_RATE=1000}*1000)
-ecmcEpicsEnvSetCalc("ECMC_TEMP_WHATCHDOG_2",${ECMC_TEMP_WHATCHDOG_1}*10)
 
-ecmcConfigOrDie "Cfg.EcSlaveConfigWatchDog(${ECMC_EC_SLAVE_NUM},${ECMC_TEMP_WHATCHDOG_1},${ECMC_TEMP_WHATCHDOG_2})"
+${SCRIPTEXEC} ${ecmccfg_DIR}ecmcWatchDog.cmd
 
 # NOTE: Sometimes the EL7211-0010 will not go to op with the following error in /var/log/messages:
 # Sep  8 09:54:21 mcag-epics4 kernel: EtherCAT ERROR 0-40: SDO download 0x1C32:01 (2 bytes) aborted.
@@ -79,8 +77,6 @@ ecmcConfigOrDie "Cfg.EcAddSdo(${ECMC_EC_SLAVE_NUM},0x1C33,0x2,${ECMC_TEMP_PERIOD
 
 epicsEnvUnset(ECMC_TEMP_PERIOD_NANO_SECS)
 epicsEnvUnset(ECMC_TEMP_PERIOD_NANO_SECS_HALF)
-epicsEnvUnset(ECMC_TEMP_WHATCHDOG_1)
-epicsEnvUnset(ECMC_TEMP_WHATCHDOG_2)
 
 #- Set 4000 ms delay of the EtherCAT bus at startup:
 #- Sometimes the Ex72xx-xxxx will not report a correct encoder signal when transitioning from PREOP to OP. This is not reflected in any status word or bit.

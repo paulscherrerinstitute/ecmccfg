@@ -16,6 +16,19 @@ supportedAxisTypes = {
 }
 
 
+def normalize_boolean(value):
+    """Accept binary integers as booleans, matching ECB's boolean schema."""
+    if type(value) is int and value in (0, 1):
+        return bool(value)
+    # Leave other values to Cerberus' boolean type validation.
+    return value
+
+
+_scale_macro_body = r'\w+(?:=[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)?'
+scale_macro = {'type': 'string',
+               'regex': rf'^\$(?:\{{{_scale_macro_body}\}}|\({_scale_macro_body}\))$'}
+
+
 class Schema:
     axisSchemaDict = {
         0: None,
@@ -90,15 +103,17 @@ class Schema:
             'trajectory': {
                 'type': 'dict',                    
                 'schema': {
-                    'enable': {'required': False, 'type': 'boolean'},
-                    'size': {'required': False, 'type': 'integer'}
+                    'enable': {'required': False, 'type': 'boolean', 'coerce': normalize_boolean},
+                    'size': {'required': False, 'type': 'integer'},
+                    'timeMs': {'type': 'float', 'min': 0}
                 }                
             },
             'encoder': {
                 'type': 'dict',                    
                 'schema': {
-                    'enable': {'required': False, 'type': 'boolean'},
-                    'size': {'required': False, 'type': 'integer'}
+                    'enable': {'required': False, 'type': 'boolean', 'coerce': normalize_boolean},
+                    'size': {'required': False, 'type': 'integer'},
+                    'timeMs': {'type': 'float', 'min': 0}
                 }                
             }
         }
@@ -111,22 +126,25 @@ class Schema:
             'velocity': {
                 'type': 'dict',
                 'schema': {
-                    'enable': {'required': False, 'type': 'boolean'},
-                    'size': {'required': False, 'type': 'integer'}
+                    'enable': {'required': False, 'type': 'boolean', 'coerce': normalize_boolean},
+                    'size': {'required': False, 'type': 'integer'},
+                    'timeMs': {'type': 'float', 'min': 0}
                 }
             },
             'trajectory': {
                 'type': 'dict',
                 'schema': {
-                    'enable': {'required': False, 'type': 'boolean'},
-                    'size': {'required': False, 'type': 'integer'}
+                    'enable': {'required': False, 'type': 'boolean', 'coerce': normalize_boolean},
+                    'size': {'required': False, 'type': 'integer'},
+                    'timeMs': {'type': 'float', 'min': 0}
                 }
             },
             'position': {
                 'type': 'dict',
                 'schema': {
-                    'enable': {'required': False, 'type': 'boolean'},
-                    'size': {'required': False, 'type': 'integer'}
+                    'enable': {'required': False, 'type': 'boolean', 'coerce': normalize_boolean},
+                    'size': {'required': False, 'type': 'integer'},
+                    'timeMs': {'type': 'float', 'min': 0}
                 }
             }
         }
@@ -142,7 +160,7 @@ class Schema:
                 {'type': 'string', 'regex': r'^\$(\{|\()\w*(=\d*(\.\d*)?)?(\}|\))$'}
             ]
             },
-            'postMoveEnable': {'type': 'boolean'},
+            'postMoveEnable': {'type': 'boolean', 'coerce': normalize_boolean},
             'postMovePosition': {'oneof': [
                 {'type': 'float'},
                 {'type': 'string', 'regex': r'^\$(\{|\()\w*(=\d*(\.\d*)?)?(\}|\))$'}
@@ -188,8 +206,8 @@ class Schema:
             'autoEnable': {'type': 'dict', 'schema': {
                 'enableTimeout': {'type': 'float','default': -1.0},
                 'disableTimeout': {'type': 'float','default': -1.0},
-                'autoDisableLatchAtTarget': {'type': 'boolean','default': False},
-                'atStartup': {'type': 'boolean','default': False},
+                'autoDisableLatchAtTarget': {'type': 'boolean', 'coerce': normalize_boolean,'default': False},
+                'atStartup': {'type': 'boolean', 'coerce': normalize_boolean,'default': False},
             }},
             'autoMode': {'type': 'dict', 'schema': {
                 'modeSet': {'type': 'string'},
@@ -198,14 +216,14 @@ class Schema:
                 'modeCmdHome': {'type': 'integer'},
             }},
             'features': {'type': 'dict', 'schema': {
-                'disableOnReset': {'type': 'boolean'},
-                'alarmAtHardLimits': {'type': 'boolean'},
-                'blockCom': {'type': 'boolean'},
-                'allowSrcChangeWhenEnabled': {'type': 'boolean'},
+                'disableOnReset': {'type': 'boolean', 'coerce': normalize_boolean},
+                'alarmAtHardLimits': {'type': 'boolean', 'coerce': normalize_boolean},
+                'blockCom': {'type': 'boolean', 'coerce': normalize_boolean},
+                'allowSrcChangeWhenEnabled': {'type': 'boolean', 'coerce': normalize_boolean},
                 'allowedFunctions': {'type': 'dict', 'schema': {
-                    'positioning': {'type': 'boolean'},
-                    'constantVelocity': {'type': 'boolean'},
-                    'homing': {'type': 'boolean'}
+                    'positioning': {'type': 'boolean', 'coerce': normalize_boolean},
+                    'constantVelocity': {'type': 'boolean', 'coerce': normalize_boolean},
+                    'homing': {'type': 'boolean', 'coerce': normalize_boolean}
                 }}
             }}            
         }
@@ -227,7 +245,7 @@ class Schema:
             'motorRecord': {
                 'type': 'dict',
                 'schema': {
-                    'enable': {'type': 'boolean', 'default': True},
+                    'enable': {'type': 'boolean', 'coerce': normalize_boolean, 'default': True},
                     'fieldInit': {'type': 'string'},
                     'description': {'type': 'string'},
                     'pvt': {
@@ -237,8 +255,8 @@ class Schema:
                         'nreadback': {'default': 0},
                         }                    
                     },
-                    'syncSoftLimits': {'type': 'boolean', 'default': False},
-                    'restoreSoftLimits': {'type': 'boolean', 'default': False},
+                    'syncSoftLimits': {'type': 'boolean', 'coerce': normalize_boolean, 'default': False},
+                    'restoreSoftLimits': {'type': 'boolean', 'coerce': normalize_boolean, 'default': False},
                 }
             }
         }
@@ -248,23 +266,27 @@ class Schema:
         'type': 'dict',
         'required': True,
         'schema': {
-            'numerator': {'type': 'float', 'default': 0},
-            'denominator': {'type': 'integer', 'default': 1, 'min': 1},
+            'numerator': {'anyof': [
+                {'anyof_type': ['integer', 'float']}, scale_macro,
+            ], 'default': 0},
+            'denominator': {'anyof_type': ['integer', 'float'], 'default': 1, 'min': 1},
             'type': {'type': 'integer', 'default': 0, 'allowed': [0, 1]},
             'setpoint': {'required': True, 'type': 'string'},
             'control': {'required': True, 'type': 'string'},
             'status': {'type': 'string'},
-            'reduceTorqueEnable': {'type': 'boolean', 'dependencies': ['control', 'reduceTorque']},
+            'reduceTorqueEnable': {'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['control', 'reduceTorque']},
             'reduceTorque': {'type': 'integer', 'min': 0, 'dependencies': ['control', 'reduceTorqueEnable']},
             'enable': {'type': 'integer', 'min': 0, 'dependencies': ['control']},
             'enabled': {'type': 'integer', 'min': 0, 'dependencies': ['status']},
             'brake': {
                 'type': 'dict',
                 'schema': {
-                    'enable': {'required': True, 'type': 'boolean'},
+                    'enable': {'required': True, 'type': 'boolean', 'coerce': normalize_boolean},
                     'output': {'required': True, 'type': 'string'},
-                    'openDelay': {'type': 'integer', 'min': 0, 'default': 0},
-                    'closeAhead': {'type': 'integer', 'min': 0, 'default': 0}
+                    'openDelay': {'type': 'integer', 'min': 0},
+                    'openDelayMs': {'type': 'float', 'min': 0},
+                    'closeAhead': {'type': 'integer', 'min': 0},
+                    'closeAheadMs': {'type': 'float', 'min': 0}
                 }
             },
             'warning': {'type': 'integer', 'min': 0, 'dependencies': ['status']},
@@ -276,7 +298,7 @@ class Schema:
                     'filename': {'required': True, 'type': 'string'},
                     'range': {'type': 'float', 'min': 0},
                     'scale': {'type': 'float'},
-                    'enable': {'type': 'boolean'},
+                    'enable': {'type': 'boolean', 'coerce': normalize_boolean},
                 }
             },
         }
@@ -300,9 +322,9 @@ class Schema:
     encoderPowerSchema = {
         'type': 'dict',
         'schema': {
-            'enable': {'type': 'boolean', 'default': False},
+            'enable': {'type': 'boolean', 'coerce': normalize_boolean, 'default': False},
             'output': {'type': 'string'},
-            'activeHigh': {'type': 'boolean', 'default': True},
+            'activeHigh': {'type': 'boolean', 'coerce': normalize_boolean, 'default': True},
             'startupDelay': {'type': 'float', 'min': 0, 'default': 0.1},
             'startupTimeout': {'type': 'float', 'min': 0, 'default': 5.0},
             'idleDelay': {'type': 'float', 'min': 0, 'default': 2.0},
@@ -322,11 +344,13 @@ class Schema:
         'schema': {
             'source': {'type': 'integer', 'allowed': [0, 1], 'default': 0},
             'numerator': {'oneof': [
-                {'type': 'float'},
+                {'anyof_type': ['integer', 'float']},
                 {'type': 'string', 'regex': r'^\$(\{|\()\w*(=\d*(\.\d*)?)?(\}|\))$'}
                 ], 'default': 0.0
             },
-            'denominator': {'type': 'integer', 'default': 1, 'min': 1},
+            'denominator': {'anyof': [
+                {'anyof_type': ['integer', 'float'], 'min': 1}, scale_macro,
+            ], 'default': 1},
             'type': {'type': 'integer', 'allowed': [0, 1], 'default': 0},
             'mask': {'type': 'string'},
             'bits': {'type': 'integer', 'min': 0, 'max': 64, 'default': 16},
@@ -342,18 +366,19 @@ class Schema:
                     'filename': {'required': True, 'type': 'string'},
                     'range': {'type': 'float'},
                     'scale': {'type': 'float'},
-                    'enable': {'type': 'boolean'},
+                    'enable': {'type': 'boolean', 'coerce': normalize_boolean},
                 }
             },
             'unit': {'type': 'string'},
             'delayComp': {
                 'type': 'dict',
                 'schema': {
-                    'time': {'required': True, 'type': 'float'},
-                    'enable': {'type': 'boolean'},
+                    'time': {'type': 'float'},
+                    'timeMs': {'type': 'float'},
+                    'enable': {'type': 'boolean', 'coerce': normalize_boolean},
                 }
             },
-            'allowOverUnderFlow': {'type': 'boolean'},
+            'allowOverUnderFlow': {'type': 'boolean', 'coerce': normalize_boolean},
             'desc': {'type': 'string'},
             'position': {'type': 'string'},
             'control': {'type': 'string'},
@@ -387,18 +412,22 @@ class Schema:
         'required': False,
         'schema': {
             'Kp': {'type': 'float', 'default': 1., 'min': 0},
-            'Ki': {'type': 'float', 'default': 0., 'min': 0},
-            'Kd': {'type': 'float', 'default': 0., 'min': 0},
+            'Ki': {'type': 'float', 'min': 0},
+            'TiMs': {'type': 'float', 'min': 0},
+            'Kd': {'type': 'float', 'min': 0},
+            'TdMs': {'type': 'float', 'min': 0},
             'Kff': {'type': 'float', 'default': 1., 'min': 0},
-            'resetIAtRmp': {'type': 'boolean', 'required': False},
-            'freezeIAtRmp': {'type': 'boolean', 'required': False},
+            'resetIAtRmp': {'type': 'boolean', 'coerce': normalize_boolean, 'required': False},
+            'freezeIAtRmp': {'type': 'boolean', 'coerce': normalize_boolean, 'required': False},
             'inner': {
                 'type': 'dict',
                 'required': False,
                 'schema': {
                     'Kp': {'type': 'float', 'default': 1., 'min': 0},
-                    'Ki': {'type': 'float', 'default': 0., 'min': 0},
-                    'Kd': {'type': 'float', 'default': 0., 'min': 0},
+                    'Ki': {'type': 'float', 'min': 0},
+                    'TiMs': {'type': 'float', 'min': 0},
+                    'Kd': {'type': 'float', 'min': 0},
+                    'TdMs': {'type': 'float', 'min': 0},
                     'tol': {'type': 'float', 'default': 0., 'min': 0},
                 }
             },
@@ -418,6 +447,7 @@ class Schema:
                 'schema': {
                     'tol': {'type': 'float', 'min': 0},
                     'time': {'type': 'integer', 'min': 0},
+                    'timeMs': {'type': 'float', 'min': 0},
                 }
             },
         }
@@ -485,7 +515,7 @@ class Schema:
                     'forwardPolarity': {'type': 'integer', 'allowed': [0, 1]},
                     'backward': {'required': True, 'type': 'string'},
                     'backwardPolarity': {'type': 'integer', 'allowed': [0, 1]},
-                    'latchInput': {'type': 'boolean'}
+                    'latchInput': {'type': 'boolean', 'coerce': normalize_boolean}
                 }
             },
             'home': {'required': False, 'type': 'string'},
@@ -499,7 +529,7 @@ class Schema:
                     'interlock': {'required': False, 'type': 'string'},
                     'rawLimit': {'required': False, 'type': 'float'},
                     'interlockPolarity': {'required': False, 'type': 'integer', 'allowed': [0, 1]},
-                    'enable': {'required': False, 'type': 'boolean'},
+                    'enable': {'required': False, 'type': 'boolean', 'coerce': normalize_boolean},
                 }
             },
         }
@@ -509,8 +539,8 @@ class Schema:
         'type': 'dict',
         'required': False,
         'schema': {
-            'enable': {'required': True, 'type': 'boolean'},
-            'externalCommands': {'type': 'boolean'},
+            'enable': {'required': True, 'type': 'boolean', 'coerce': normalize_boolean},
+            'externalCommands': {'type': 'boolean', 'coerce': normalize_boolean},
             'filter': filterSchema,
             'velocity_filter': plcVeloFilterSchema,
             'file': {'type': 'string'},
@@ -524,7 +554,7 @@ class Schema:
         'required': True,
         'schema': {
             'id': {'required': True, 'type': 'integer'},
-            'enable': {'type': 'boolean'},
+            'enable': {'type': 'boolean', 'coerce': normalize_boolean},
             'rateMilliseconds': {'type': 'integer'},
             'file': {'type': 'string'},
             'macros': {'type': 'string'},
@@ -536,10 +566,10 @@ class Schema:
         'type': 'dict',
         'required': False,
         'schema': {
-            'enable': {'required': False, 'type': 'boolean'},
-            'forwardEnable': {'type': 'boolean', 'dependencies': ['forward', 'enable']},
+            'enable': {'required': False, 'type': 'boolean', 'coerce': normalize_boolean},
+            'forwardEnable': {'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['forward', 'enable']},
             'forward': {'type': 'float', 'dependencies': ['forwardEnable']},
-            'backwardEnable': {'type': 'boolean', 'dependencies': ['backward', 'enable']},
+            'backwardEnable': {'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['backward', 'enable']},
             'backward': {'type': 'float', 'dependencies': ['backwardEnable']},
         }
     }
@@ -551,26 +581,29 @@ class Schema:
             'lag': {
                 'type': 'dict',
                 'required': False,
-                'default': {'enable': False, 'tolerance': 0.0, 'time': 100},
+                'default': {'enable': False, 'tolerance': 0.0},
                 'schema': {
-                    'enable': {'required': True, 'type': 'boolean', 'dependencies': ['tolerance', 'time']},
+                    'enable': {'required': True, 'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['tolerance']},
                     'tolerance': {'type': 'float', 'min': 0.0},
                     'time': {'type': 'integer', 'min': 0},
+                    'timeMs': {'type': 'float', 'min': 0},
                 }
             },
             'target': {
                 'type': 'dict',
                 'required': False,
                 'schema': {
-                    'enable': {'required': True, 'type': 'boolean', 'dependencies': ['tolerance', 'time']},
+                    'enable': {'required': True, 'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['tolerance']},
                     'tolerance': {'type': 'float', 'min': 0.0},
                     'time': {'type': 'integer', 'min': 0},
+                    'timeMs': {'type': 'float', 'min': 0},
                     'slaveControlDeadband': {
                         'type': 'dict',
                         'required': False,
                         'schema': {
                             'tolerance': {'required': True, 'type': 'float', 'min': 0.0},
-                            'time': {'required': True, 'type': 'integer', 'min': 0},
+                            'time': {'type': 'integer', 'min': 0},
+                            'timeMs': {'type': 'float', 'min': 0},
                         }
                     },
                 }
@@ -579,13 +612,20 @@ class Schema:
                 'type': 'dict',
                 'required': False,
                 'schema': {
-                    'enable': {'required': True, 'type': 'boolean', 'dependencies': ['max', 'time']},
+                    'enable': {'required': True, 'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['max']},
                     'max': {'type': 'float', 'min': 0.0},
                     'time': {
                         'type': 'dict',
                         'schema': {
-                            'trajectory': {'required': True, 'type': 'integer', 'min': 0},
+                            'trajectory': {'type': 'integer', 'min': 0},
                             'drive': {'type': 'integer', 'min': 0},
+                        }
+                    },
+                    'timeMs': {
+                        'type': 'dict',
+                        'schema': {
+                            'trajectory': {'type': 'float', 'min': 0},
+                            'drive': {'type': 'float', 'min': 0},
                         }
                     },
                 }
@@ -594,13 +634,20 @@ class Schema:
                 'type': 'dict',
                 'required': False,
                 'schema': {
-                    'enable': {'required': True, 'type': 'boolean', 'dependencies': ['max', 'time']},
+                    'enable': {'required': True, 'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['max']},
                     'max': {'type': 'float', 'min': 0.0},
                     'time': {
                         'type': 'dict',
                         'schema': {
-                            'trajectory': {'required': True, 'type': 'integer', 'min': 0},
+                            'trajectory': {'type': 'integer', 'min': 0},
                             'drive': {'type': 'integer', 'min': 0},
+                        }
+                    },
+                    'timeMs': {
+                        'type': 'dict',
+                        'schema': {
+                            'trajectory': {'type': 'float', 'min': 0},
+                            'drive': {'type': 'float', 'min': 0},
                         }
                     },
                 }
@@ -609,11 +656,12 @@ class Schema:
                 'type': 'dict',
                 'required': False,
                 'schema': {
-                    'enable': {'type': 'boolean'},
+                    'enable': {'type': 'boolean', 'coerce': normalize_boolean},
                     'time': {
                         'type': 'dict',
                         'schema': {
                             'timeout': {'type': 'integer', 'min': 0},
+                            'timeoutMs': {'type': 'float', 'min': 0},
                             'factor': {'type': 'float', 'min': 0},
                         }
                     },

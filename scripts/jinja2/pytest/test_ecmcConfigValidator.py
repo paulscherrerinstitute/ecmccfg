@@ -71,3 +71,72 @@ def test_slave_control_deadband_belongs_to_target(myValidator):
         },
     }
     assert validator.validate(valid), validator.errors
+
+
+@pytest.mark.parametrize('value', [True, False, 0, 1])
+def test_stall_enable_accepts_boolean_and_binary_integer(value):
+    validator = cerberus.Validator({'monitoring': ecmcYamlSchema.Schema.monitoringSchema})
+    assert validator.validate({'monitoring': {'stall': {'enable': value}}}), validator.errors
+
+
+@pytest.mark.parametrize('value', [-1, 2, '1', 'true', 0.5])
+def test_stall_enable_rejects_invalid_values(value):
+    validator = cerberus.Validator({'monitoring': ecmcYamlSchema.Schema.monitoringSchema})
+    assert not validator.validate({'monitoring': {'stall': {'enable': value}}})
+
+
+def boolean_rules(schema, prefix=''):
+    for key, rule in schema.items():
+        path = f'{prefix}.{key}' if prefix else key
+        if rule.get('type') == 'boolean':
+            yield path, rule
+        if rule.get('type') == 'dict':
+            yield from boolean_rules(rule.get('schema', {}), path)
+
+
+@pytest.mark.parametrize('path,rule', list(boolean_rules(ecmcYamlSchema.Schema.grandSchema)))
+def test_all_boolean_schema_fields_accept_binary_integers(path, rule):
+    # Dependencies are checked by the full-document tests; isolate each type rule.
+    validator = cerberus.Validator({'flag': {
+        key: value for key, value in rule.items() if key != 'dependencies'
+    }})
+    for value in (True, False, 0, 1):
+        assert validator.validate({'flag': value}), (path, validator.errors)
+        assert validator.document['flag'] is bool(value), path
+    for value in (-1, 2, 0.5, '1', 'false'):
+        assert not validator.validate({'flag': value}), (path, value)
+
+
+def test_binary_integer_normalization_preserves_numeric_fields(myValidator):
+    schema = {
+        'nested': {'type': 'dict', 'schema': {
+            'enabled': {'type': 'boolean', 'coerce': ecmcYamlSchema.normalize_boolean},
+            'bit': {'type': 'integer'},
+        }},
+    }
+    result = myValidator.validate(
+        document={'nested': {'enabled': 0, 'bit': 1}}, schema=schema, strict=True)
+    assert result['nested']['enabled'] is False
+    assert type(result['nested']['bit']) is int
+    assert result['nested']['bit'] == 1
+
+
+@pytest.mark.parametrize('section', ['drive', 'encoder'])
+@pytest.mark.parametrize('numerator,denominator', [
+    (1, 2),
+    (1.5, 2),
+    (1, 2.5),
+    (1.5, 2.5),
+])
+def test_axis_scaling_accepts_integer_and_float_values(section, numerator, denominator):
+    schema = getattr(ecmcYamlSchema.Schema, f'{section}Schema')
+    scaling_schema = {
+        key: schema['schema'][key]
+        for key in ('numerator', 'denominator')
+    }
+    validator = cerberus.Validator(scaling_schema)
+
+    assert validator.validate({
+        'numerator': numerator,
+        'denominator': denominator,
+    }), validator.errors

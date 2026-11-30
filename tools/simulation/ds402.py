@@ -59,7 +59,7 @@ class Model:
                   'enabled': 0x27, 'quickstop': 0x07, 'fault': 0x08}[self.state]
         return Feedback(status, math.floor(self.position_counts) % (1 << 32), self.velocity)
 
-    def step(self, control, setpoint, seconds):
+    def step(self, control, setpoint, seconds, *, integrate=True):
         control, setpoint = word16(control), signed32(setpoint)
         if not math.isfinite(seconds) or seconds < 0:
             raise ValueError('elapsed seconds must be finite and nonnegative')
@@ -108,7 +108,7 @@ class Model:
             self.pending_enable = None
             self.enable_seconds = 0.0
         self.velocity = 0
-        if self.state == 'enabled':
+        if integrate and self.state == 'enabled':
             s = self.settings
             if s.mode == 'csv':
                 self.velocity = setpoint

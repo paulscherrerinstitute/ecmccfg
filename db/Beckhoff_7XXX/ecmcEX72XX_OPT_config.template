@@ -53,3 +53,4 @@ record(bi,"${ECMC_P}CfgEncoderStatus${CFG_SUFFIX=}") {
   field(ZNAM,"Not mapped")
   field(ONAM,"Mapped")
 }
+

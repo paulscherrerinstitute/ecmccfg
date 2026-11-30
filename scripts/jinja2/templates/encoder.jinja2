@@ -34,7 +34,7 @@ epicsEnvSet(ECMC_ENC_CFG_ID,${ECMC_CONFIG_RETURN_VAL})
 {# #-     ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ encoder.control }}","ax${ECMC_AXIS_NO}.enc.control")" #}
 {# #- {%- endif %} #}
 {#- scaling #}
-ecmcConfigOrDie "Cfg.SetAxisEncScaleDenom(${ECMC_AXIS_NO},{{ encoder.denominator|float }})"
+ecmcConfigOrDie "Cfg.SetAxisEncScaleDenom(${ECMC_AXIS_NO},{% if encoder.denominator is string %}{{ encoder.denominator }}{% else %}{{ encoder.denominator|float }}{% endif %})"
 ecmcConfigOrDie "Cfg.SetAxisEncScaleNum(${ECMC_AXIS_NO},{{ encoder.numerator }})"
 
 {#- source #}
@@ -84,19 +84,70 @@ ecmcConfigOrDie "Cfg.SetAxisEncOffset(${ECMC_AXIS_NO},{{ encoder.absOffset }})"
 
 {%- if encoder.filter is defined %}
     {%- if encoder.filter.velocity is defined %}
-        ecmcConfigOrDie "Cfg.SetAxisEncVelFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.velocity.size|default(100) }})"
+        {%- if (encoder.filter is defined) and (encoder.filter.velocity is defined) and (encoder.filter.velocity.timeMs is defined) %}
+            {%- if (encoder.filter is defined) and (encoder.filter.velocity is defined) and (encoder.filter.velocity.size is defined) %}
+                ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of encoder.filter.velocity.size and encoder.filter.velocity.timeMs.")
+                ecmcExit
+            {%- else %}
+                epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+                ecmcEpicsEnvSetCalc("ECMC_TMP_TIME_CYCLES", "max(1,ceil({{ encoder.filter.velocity.timeMs }}*${ECMC_EC_SAMPLE_RATE}/1000))", "%d")
+                ecmcConfigOrDie "Cfg.SetAxisEncVelFilterSize(${ECMC_AXIS_NO},${ECMC_TMP_TIME_CYCLES})"
+                epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+            {%- endif %}
+        {%- else %}
+        {%- if (encoder.filter is defined) and (encoder.filter.velocity is defined) and (encoder.filter.velocity.size is defined) %}
+            ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.filter.velocity.size uses cycles; prefer encoder.filter.velocity.timeMs in milliseconds (legacy syntax remains supported).")
+            ecmcConfigOrDie "Cfg.SetAxisEncVelFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.velocity.size }})"
+        {%- else %}
+            ecmcConfigOrDie "Cfg.SetAxisEncVelFilterSize(${ECMC_AXIS_NO},100)"
+        {%- endif %}
+        {%- endif %}
         ecmcConfigOrDie "Cfg.SetAxisEncVelFilterEnable(${ECMC_AXIS_NO},{{ encoder.filter.velocity.enable|default(1)|int }})"
     {%- endif %}
     {%- if encoder.filter.trajectory is defined %}
         # WARNING:  Use "encoder.filter.position" instead of "encoder.filter.trajectory"
         ecmcLogBufferWrite("WARNING","Use encoder.filter.position instead of encoder.filter.trajectory.")
         ecmcConfigOrDie "Cfg.SetAxisEncPosFilterEnable(${ECMC_AXIS_NO},{{ encoder.filter.trajectory.enable|default(1)|int }})"
-        ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.trajectory.size|default(10) }})"
+        {%- if (encoder.filter is defined) and (encoder.filter.trajectory is defined) and (encoder.filter.trajectory.timeMs is defined) %}
+            {%- if (encoder.filter is defined) and (encoder.filter.trajectory is defined) and (encoder.filter.trajectory.size is defined) %}
+                ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of encoder.filter.trajectory.size and encoder.filter.trajectory.timeMs.")
+                ecmcExit
+            {%- else %}
+                epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+                ecmcEpicsEnvSetCalc("ECMC_TMP_TIME_CYCLES", "max(1,ceil({{ encoder.filter.trajectory.timeMs }}*${ECMC_EC_SAMPLE_RATE}/1000))", "%d")
+                ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},${ECMC_TMP_TIME_CYCLES})"
+                epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+            {%- endif %}
+        {%- else %}
+        {%- if (encoder.filter is defined) and (encoder.filter.trajectory is defined) and (encoder.filter.trajectory.size is defined) %}
+            ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.filter.trajectory.size uses cycles; prefer encoder.filter.trajectory.timeMs in milliseconds (legacy syntax remains supported).")
+            ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.trajectory.size }})"
+        {%- else %}
+            ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},10)"
+        {%- endif %}
+        {%- endif %}
     {%- endif %}
     #- "encoder.filter.position" is a duplicate to "encoder.filter.trajectory" but better name
     {%- if encoder.filter.position is defined %}
         ecmcConfigOrDie "Cfg.SetAxisEncPosFilterEnable(${ECMC_AXIS_NO},{{ encoder.filter.position.enable|default(1)|int }})"
-        ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.position.size|default(10) }})"
+        {%- if (encoder.filter is defined) and (encoder.filter.position is defined) and (encoder.filter.position.timeMs is defined) %}
+            {%- if (encoder.filter is defined) and (encoder.filter.position is defined) and (encoder.filter.position.size is defined) %}
+                ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of encoder.filter.position.size and encoder.filter.position.timeMs.")
+                ecmcExit
+            {%- else %}
+                epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+                ecmcEpicsEnvSetCalc("ECMC_TMP_TIME_CYCLES", "max(1,ceil({{ encoder.filter.position.timeMs }}*${ECMC_EC_SAMPLE_RATE}/1000))", "%d")
+                ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},${ECMC_TMP_TIME_CYCLES})"
+                epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+            {%- endif %}
+        {%- else %}
+        {%- if (encoder.filter is defined) and (encoder.filter.position is defined) and (encoder.filter.position.size is defined) %}
+            ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.filter.position.size uses cycles; prefer encoder.filter.position.timeMs in milliseconds (legacy syntax remains supported).")
+            ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},{{ encoder.filter.position.size }})"
+        {%- else %}
+            ecmcConfigOrDie "Cfg.SetAxisEncPosFilterSize(${ECMC_AXIS_NO},10)"
+        {%- endif %}
+        {%- endif %}
     {%- endif %}
 {%- endif %}
 
@@ -217,11 +268,24 @@ epicsEnvSet(ENC_EGU,'{{ encoderUnit }}')
 {%- endif %}
 
 {%- if encoder.delayComp is defined %}
-    {%- if encoder.delayComp.enable is defined %}
-        ecmcConfigOrDie "Cfg.SetAxisEncDelayCyclesAndEnable(${ECMC_AXIS_NO},{{ encoder.delayComp.time }},{{encoder.delayComp.enable|int }})"
-    {%- else  %}
-        #- Auto enable if only delay is set.
-        ecmcConfigOrDie "Cfg.SetAxisEncDelayCyclesAndEnable(${ECMC_AXIS_NO},{{ encoder.delayComp.time }},1)"
+    {%- if (encoder.delayComp is defined) and (encoder.delayComp.timeMs is defined) %}
+        {%- if (encoder.delayComp is defined) and (encoder.delayComp.time is defined) %}
+            ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify only one of encoder.delayComp.time and encoder.delayComp.timeMs.")
+            ecmcExit
+        {%- else %}
+            epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+            ecmcEpicsEnvSetCalc("ECMC_TMP_TIME_CYCLES", "({{ encoder.delayComp.timeMs }}*${ECMC_EC_SAMPLE_RATE}/1000)", "%.15g")
+            ecmcConfigOrDie "Cfg.SetAxisEncDelayCyclesAndEnable(${ECMC_AXIS_NO},${ECMC_TMP_TIME_CYCLES},{{ encoder.delayComp.enable|default(1)|int }})"
+            epicsEnvUnset(ECMC_TMP_TIME_CYCLES)
+        {%- endif %}
+    {%- else %}
+    {%- if (encoder.delayComp is defined) and (encoder.delayComp.time is defined) %}
+        ecmcLogBufferWrite("WARNING","Axis ${ECMC_AXIS_NO}: encoder.delayComp.time uses cycles; prefer encoder.delayComp.timeMs in milliseconds (legacy syntax remains supported).")
+        ecmcConfigOrDie "Cfg.SetAxisEncDelayCyclesAndEnable(${ECMC_AXIS_NO},{{ encoder.delayComp.time }},{{ encoder.delayComp.enable|default(1)|int }})"
+    {%- else %}
+        ecmcLogBufferWrite("ERROR","Axis ${ECMC_AXIS_NO}: Specify encoder.delayComp.timeMs (milliseconds) or encoder.delayComp.time (cycles).")
+        ecmcExit
+    {%- endif %}
     {%- endif %}
 {%- endif %}
 

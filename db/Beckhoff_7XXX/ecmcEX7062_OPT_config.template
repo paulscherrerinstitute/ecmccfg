@@ -48,3 +48,4 @@ record(bi,"${ECMC_P}CfgFollowingError${CFG_SUFFIX=}") {
   field(ZNAM,"Not mapped")
   field(ONAM,"Mapped")
 }
+

@@ -113,9 +113,7 @@ input:
 
 - [Complete axis YAML example]({{< relref "/manual/motion_cfg/axisYamlExample.md" >}}) contains the full annotated configuration.
 
-Use this page as the configuration guide, and use the two pages below as fast references:
-- [Axis YAML settings table](../axisyaml-table/) for compact key-by-key lookup.
-- [Axis YAML settings (heading view)](../axisyaml-headings/) for grouped section overview.
+Use the [Axis YAML settings reference](../axisyaml-table/) for grouped key-by-key lookup, types, requirements and defaults.
 
 Related motion docs:
 - [Drive modes CSV, CSP, CSP-PC]({{< relref "/manual/motion_cfg/modes_CSV_CSP_CSP_PC.md" >}})
@@ -167,8 +165,10 @@ therefore be silently ignored by Python. The loaders also differ for some
 optional monitoring blocks; supply `enable` and its dependent values together
 when configuring a monitor. See the reference table for conditional requirements.
 
-One current type mismatch is `monitoring.stall.enable`: Python accepts a YAML
-boolean (`true`/`false`), while the ECB schema requires an integer (`1`/`0`).
+For boolean schema fields, prefer YAML `true`/`false` with either backend.
+Binary integers `1`/`0` are also accepted and normalized to booleans in both
+backends for backward compatibility. Numeric settings such as bit indices
+remain integers.
 Use the form appropriate to the selected loader. The other monitoring enables
 use booleans in both schemas.
 
@@ -311,8 +311,8 @@ optional
 - `brake`
   * `enable`: required boolean when `brake` is present
   * `output`: required EtherCAT output entry when `brake` is present
-  * `openDelay`: number of cycles to wait after enable to disengage the brake
-  * `closeAhead`: number of cycles to wait after the brake was engaged
+  * `openDelayMs`: milliseconds (legacy `openDelay`: cycles) to wait after enable to disengage the brake
+  * `closeAheadMs`: milliseconds (legacy `closeAhead`: cycles) to wait after the brake was engaged
 - `reset`: control word _bit_ to set in order to reset the drive
 - `warning`: status word _bit_ for drive warning
 - `error`: list of status _bits_ for drive errors
@@ -330,8 +330,8 @@ drive:
   # brake:
   #   enable: true
   #   output: ec0.s$(BRAKE_SLAVE).binaryOutput01.0
-  #   openDelay: 0  # Brake timing parameter in EtherCAT cycles
-  #   closeAhead: 0 # Brake timing parameter in EtherCAT cycles
+  #   openDelayMs: 0 # Brake timing [ms]
+  #   closeAheadMs: 0 # Brake timing [ms]
   # reset: 1        # Reset bit in control word
   # warning: 2      # Warning bit of status word
   # error:          # max 3
@@ -369,8 +369,8 @@ optional
 - `reset`: control word _bit_ to set in order to reset the encoder
 - `warning`: status word _bit_ for encoder warning
 - `error`: list of status _bits_ for encoder errors
-- `filter.velocity`: `size` (default 100 cycles), `enable` (default true)
-- `filter.position`: `size` (default 10 cycles), `enable` (default true)
+- `filter.velocity`: `timeMs` (legacy `size`, default 100 cycles), `enable` (default true)
+- `filter.position`: `timeMs` (legacy `size`, default 10 cycles), `enable` (default true)
   These defaults apply when the corresponding filter block is supplied.
 - `latch`:
   * `position`: required latched position entry when `latch` is present
@@ -437,10 +437,10 @@ encoder:
   #   - 11          # Error 2
   # filter:
   #   velocity:
-  #     size: 100       # Samples: 100 ms at 1 kHz, 200 ms at 500 Hz
+  #     timeMs: 100   # Filter window [ms]
   #     enable: true
   #   position:
-  #     size: 1
+  #     timeMs: 1
   #     enable: false
   # latch:
   #   position: ''
@@ -480,15 +480,15 @@ Configure encoder velocity and position filters under `encoder.filter`:
 encoder:
   filter:
     velocity:
-      size: 100
+      timeMs: 100
       enable: true
     position:
-      size: 10
+      timeMs: 10
       enable: true
 ```
 
 Merge this into the existing `encoder` section; either filter can be configured
-independently. `size` is the window length in EtherCAT samples/cycles. For example,
+independently. Prefer `timeMs` for the window in milliseconds; legacy `size` is in samples/cycles. For example,
 100 samples correspond to 100 ms at 1 kHz and 200 ms at 500 Hz.
 
 When a filter block is supplied, its default `enable` is true. The default
@@ -521,8 +521,10 @@ The `controller` section is optional. Defaults are `Kp: 1`, `Ki: 0`,
 
 optional
 - `Kp`: proportional; default 1
-- `Ki`: integral; default 0
-- `Kd`: differential; default 0
+- `Ki`: discrete integral gain; default 0; alternatively specify `TiMs`
+- `Kd`: discrete derivative gain; default 0; alternatively specify `TdMs`
+- `TiMs`: integral time in milliseconds; 0 disables integral action
+- `TdMs`: derivative time in milliseconds; 0 disables derivative action
 - `Kff`: feed forward; default 1
 - `resetIAtRmp`: Reset the integral part to zero while the internal trajectory is busy; default false
 - `freezeIAtRmp`: Keep the current integral part unchanged while the internal trajectory is busy; default false
@@ -539,6 +541,65 @@ optional
   - `Kp`: Kp for when close to target
   - `Ki`: Ki for when close to target
   - `Kd`: Kd for when close to target
+  - `TiMs`, `TdMs`: alternative time constants using `inner.Kp`
+
+### PID time constants and sample-rate conversion
+
+The ECMC controller uses discrete gains directly. With error \(e[n]\) at
+sample \(n\), its unconstrained PID contributions are:
+
+\[
+P[n] = K_p e[n], \qquad
+I[n] = I[n-1] + K_i e[n], \qquad
+D[n] = K_d(e[n]-e[n-1]).
+\]
+
+For the ideal PID form, \(K_p(e + (1/T_i)\int e\,dt + T_d\,de/dt)\),
+rectangular integration and backward differentiation with sampling period
+\(T_s=1/f_s\) give the ECMC gains:
+
+\[
+K_i = K_p\frac{T_s}{T_i}, \qquad
+K_d = K_p\frac{T_d}{T_s}.
+\]
+
+For the YAML time constants in milliseconds and the ECMC sample rate
+\(f_s\) in Hz, the conversion is therefore:
+
+\[
+K_i = \frac{1000K_p}{f_s T_{i,\mathrm{ms}}}, \qquad
+K_d = \frac{K_p T_{d,\mathrm{ms}} f_s}{1000}.
+\]
+
+For clarity, in plain text: Ki = Kp * 1000 / (sampleRateHz * TiMs);
+Kd = Kp * TdMs * sampleRateHz / 1000.
+
+The IOC computes these gains once at configuration time using
+`ecmcEpicsEnvSetCalc` and `${ECMC_EC_SAMPLE_RATE}`.
+The inner controller uses its own proportional gain in exactly the same
+equations. Runtime changes to Kp or the gains do not recalculate the
+time constants automatically. This preserves the nominal continuous-time
+PID tuning across sampling rates, but does not guarantee identical closed-loop
+behavior: sampling, delay, saturation, and integral reset/freeze still matter.
+
+Use either Ki or TiMs, and either Kd or TdMs, not both for the same term.
+Negative time constants are invalid. By convention TiMs: 0 disables the
+integrator rather than dividing by zero; TdMs: 0 disables the derivative.
+Omitting both forms of either gain retains its previous zero default.
+Direct Ki and Kd settings are supported without a warning. With Kp = 0,
+the time-constant form yields zero integral and derivative gains; use
+direct gains for independent I or D action.
+
+Example: Kp = 10, TiMs = 200 and TdMs = 5.
+
+| ECMC sample rate | Sample period | Ki | Kd |
+| --- | --- | --- | --- |
+| 500 Hz | 2 ms | 0.1 | 25 |
+| 1000 Hz | 1 ms | 0.05 | 50 |
+| 2000 Hz | 0.5 ms | 0.025 | 100 |
+
+The conversion follows the discrete implementation in
+[ecmcPIDController.cpp (v11.2.0)](https://github.com/epics-modules/ecmc/blob/v11.2.0/devEcmcSup/motion/ecmcPIDController.cpp).
 
 Limit handling for `controller.limits`:
 
@@ -554,14 +615,16 @@ both `resetIAtRmp` and `freezeIAtRmp` are enabled, reset takes precedence.
 ```yaml
 controller:
   Kp:  90
-  #Ki:  0.1
-  #Kd:  0
+  #TiMs: 900  # Integral time [ms]; alternative to Ki
+  #TdMs: 0    # Derivative time [ms]; alternative to Kd
+  #Ki:  0.1   # Alternative direct gain (do not combine with TiMs)
+  #Kd:  0     # Alternative direct gain (do not combine with TdMs)
   #Kff: 1
   #resetIAtRmp: false
   #freezeIAtRmp: false
   #deadband:
   #  tol: 0.01
-  #  time: 100
+  #  timeMs: 100
   #limits:
   #  minOutput: -100
   #  maxOutput: 100
@@ -569,8 +632,10 @@ controller:
   #  maxIntegral: 100
   #inner:
   #  Kp: 0.1
-  #  Ki: 0.1
-  #  Kd: 0.1
+  #  TiMs: 1  # Alternative to inner.Ki
+  #  TdMs: 1  # Alternative to inner.Kd
+  #  Ki: 0.1  # Direct discrete gain alternative
+  #  Kd: 0.1  # Direct discrete gain alternative
   #  tol: 0.1
 ```
 
@@ -878,11 +943,13 @@ and following-error monitoring is recommended for closed-loop axes.
 
 When supplying `lag` or `target`, include `enable`, `tolerance` and `time`.
 For `velocity` and `velocityDifference`, include `enable`, `max` and
-`time.trajectory`; `time.drive` is optional. Dependencies still apply when
+`timeMs.trajectory` (or legacy `time.trajectory`); `timeMs.drive` or legacy `time.drive` is optional. Dependencies still apply when
 `enable` is false. An empty `monitoring: {}` does not enable monitoring.
 
-The monitoring `time` values below are **EtherCAT cycles**, not milliseconds.
-At 1 kHz, 100 cycles is 100 ms; at 500 Hz it is 200 ms.
+Prefer `timeMs` for monitoring durations in milliseconds. Existing `time`
+values still mean EtherCAT cycles and generate a startup warning. At 1 kHz,
+100 cycles is 100 ms; at 500 Hz it is 200 ms. Do not supply both forms for
+the same parameter.
 
 The trajectory and drive delays for `velocityDifference` are independent of
 the corresponding maximum-velocity monitor delays. Either monitor can be
@@ -893,25 +960,24 @@ optional
 - `lag`
   * `enable`: enable lag monitoring
   * `tolerance`: tolerance in engineering units
-  * `time`: time for the condition to be true in EtherCAT cycles
+  * `timeMs`: time for the condition to be true in milliseconds (legacy `time`: cycles)
 - `target`
   * `enable`: enable target monitoring. This is mandatory for use with motor record.
   * `tolerance`: tolerance in engineering units
-  * `time`: time for the condition to be true in EtherCAT cycles
+  * `timeMs`: time for the condition to be true in milliseconds (legacy `time`: cycles)
   * `slaveControlDeadband`: optional independent band evaluated on a master axis
     and forwarded to its slaves for control decisions such as reduced torque
     * `tolerance`: master-axis error tolerance in engineering units
-    * `time`: qualification time inside that tolerance in EtherCAT cycles
+    * `timeMs`: qualification time inside that tolerance in milliseconds (legacy `time`: cycles)
 - `velocity`
   * `enable`: enable velocity monitoring
   * `max`: upper limit for velocity
   * `time`
-    * `trajectory`: violation delay in EtherCAT cycles
-    * `drive`: drive-interlock delay in EtherCAT cycles
+    * `trajectory`: violation delay in milliseconds under `timeMs`
+    * `drive`: drive-interlock delay in milliseconds under `timeMs`
 - `velocityDifference`: same `enable`, `max` and `time` structure as `velocity`;
   compares actual velocity with the trajectory velocity
-- `stall`: optional `enable` and `time.timeout` (minimum timeout in EtherCAT
-  cycles), `time.factor` (dimensionless motion-time multiplier); requires target
+- `stall`: optional `enable` and `time.timeoutMs` (minimum timeout in milliseconds; legacy `time.timeout`: cycles), `time.factor` (dimensionless motion-time multiplier); requires target
   monitoring for target detection
 
 ```yaml
@@ -919,19 +985,19 @@ monitoring:
   # lag:
   #   enable: false
   #   tolerance: 5
-  #   time: 100
+  #   timeMs: 100
   target:
     enable: true
     tolerance: 0.125
-    time: 100  # EtherCAT cycles
+    timeMs: 100 # milliseconds
     # Optional on a master axis. If omitted, ecmc uses target tolerance/time.
     slaveControlDeadband:
       tolerance: 0.01
-      time: 100  # EtherCAT cycles
+      timeMs: 100 # milliseconds
   # velocity:
   #   enable: false
   #   max: 100
-  #   time:
+  #   timeMs:
   #     trajectory: 100
   #     drive: 200
 ```

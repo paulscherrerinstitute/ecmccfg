@@ -236,6 +236,8 @@ def main(argv=None):
     parser.add_argument('--timeout', type=float, default=1)
     parser.add_argument('--duration', type=float, help='stop models after this many seconds')
     parser.add_argument('--settings', help='JSON object: ec0.s14 -> model settings overrides')
+    parser.add_argument('--mechanics', help='opt-in mechanical JSON; mechanical-only CLI')
+    parser.add_argument('--mechanics-check', action='store_true', help='read-only native capability check')
     args = parser.parse_args(argv)
     if args.master < 0 or not args.prefix:
         parser.error('master must be nonnegative and prefix must not be empty')
@@ -249,6 +251,20 @@ def main(argv=None):
                 settings = json.load(source)
             if not isinstance(settings, dict) or any(not isinstance(v,dict) for v in settings.values()):
                 raise ValueError('expected an object mapping ecN.sM to setting objects')
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+    mechanics = None
+    if args.mechanics_check and not args.mechanics:
+        parser.error('--mechanics-check requires --mechanics')
+    if args.mechanics:
+        from mechanics.config import loads
+        from mechanics.transport import require_isolation
+        try:
+            if args.gui or args.list:
+                raise ValueError('mechanics uses a separate CLI; GUI/list not supported')
+            require_isolation(args.prefix)
+            with open(args.mechanics) as source:
+                mechanics = loads(source.read())
         except (OSError, ValueError) as error:
             parser.error(str(error))
     try:
@@ -269,6 +285,11 @@ def main(argv=None):
             return 0
         selected = [slave for slave in slaves if model_module(slave.hardware) is not None
                     and (args.slave is None or slave.position in args.slave)]
+        if mechanics is not None:
+            from mechanics.transport import run_mechanics
+            return run_mechanics(mechanics, selected, args.prefix, settings, PV,
+                                 CAThread, args.timeout, args.duration,
+                                 check_only=args.mechanics_check)
         if not selected:
             logging.error('no supported slaves selected; no feedback was written')
             return 1
