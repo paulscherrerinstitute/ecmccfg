@@ -71,7 +71,8 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 508
+assert len(tests) == 516
+assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
 independent = list(make_suite(None, ('closed',), ('no_sm',)))
 assert len(independent) == 40
 assert all('.no_sm.Independent' in test.id() for test in independent)

@@ -1,0 +1,26 @@
+# REAL values are already scaled by the terminal. The unit depends on its range.
+file "ecmc_analogInputFloat-chX.template"
+{
+  pattern {CH_ID, ESLO, EGU, EOFF, PREC}
+          {01, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+          {02, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+          {03, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+          {04, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+          {05, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+          {06, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+          {07, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+          {08, "${_ESLO=1}", "${_EGU=}", "${_EOFF=0}", "${_PREC=4}"}
+}
+
+file "ecmc_status_analog-chX.template"
+{
+  pattern {CH_ID, STATUS_MASK, UNDER_RANGE_BIT, OVER_RANGE_BIT, ERROR_BIT}
+          {01,    0xFF,        B1,              B2,             B0}
+          {02,    0xFF,        B1,              B2,             B0}
+          {03,    0xFF,        B1,              B2,             B0}
+          {04,    0xFF,        B1,              B2,             B0}
+          {05,    0xFF,        B1,              B2,             B0}
+          {06,    0xFF,        B1,              B2,             B0}
+          {07,    0xFF,        B1,              B2,             B0}
+          {08,    0xFF,        B1,              B2,             B0}
+}

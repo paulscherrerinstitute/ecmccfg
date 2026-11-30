@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import time
 from slit.rig import Rig as SimulationTransport
 from slit_motion_checks import MotionExpectation
+from slit_virtual_motion import VIRTUAL_AXES
 
 
 class Operations:
@@ -21,12 +22,12 @@ class Operations:
     def stop_and_disable_axes(self):
         self.touched.update(self.profile['physical'])
         self.stop_all(retry=True)
-        self.wait_configuration(self.idle, 'axes stopped before state-machine change')
+        self.wait_configuration(self.idle, 'axes stopped before disabling drives')
         for axis in self.profile['axes']:
             self.client.put(self.prefix+axis+'-EnaCmd', 0)
         self.wait_configuration(lambda: all(self.get(a, '-EnaAct') == 0
             and self.get(a, '-EnaCmd-RB') == 0 for a in self.profile['axes']),
-            'all drives disabled before state-machine change')
+            'all drives disabled')
 
     def restore_state_machine(self):
         if self.saved_state_machine is None: return
@@ -89,7 +90,9 @@ class Operations:
 
     def native_put(self, axis, field, value, expected=None):
         fields = ('-EnaCmd', '-ExeCmd', '-MtnCmd', '-MtnCmdData', '-TgtVelCmd', '-TgtPosCmd')
-        if not self.authorized or axis not in self.profile['physical'] or field not in fields:
+        if (not self.authorized or axis not in self.profile['axes'] or field not in fields
+                or (axis not in self.profile['physical'] and
+                    (axis not in VIRTUAL_AXES or self.standalone_axis is not None))):
             raise RuntimeError('unsupported native test write')
         if ((field == '-TgtPosCmd' and self.get(axis, '-AutoExecuteOnTargetPos-RB'))
                 or (field == '-ExeCmd' and value == 1)):
@@ -128,7 +131,7 @@ class Operations:
             self.native_put(axis, '-ExeCmd', 0)
             # A previous virtual move may have left physical trajectories in
             # external mode. Acquire physical ownership without executing a move.
-            if self.get(axis, '-TrjSrcTyp-RB') != 0:
+            if axis in self.profile['physical'] and self.get(axis, '-TrjSrcTyp-RB') != 0:
                 before = self.get(axis, '-PosAct')
                 self.native_put(axis, '-EnaCmd', 1)
                 self.wait(lambda: self.get(axis, '-EnaAct') == 1

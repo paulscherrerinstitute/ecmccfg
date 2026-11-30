@@ -18,7 +18,7 @@ from slit.plant import Plant, PlantThread
 from slit.rig import Client, Rig
 
 MODULES = ('motion', 'limits', 'enable', 'feedback', 'noise', 'sync', 'brake', 'torque', 'native', 'softlimit_sync', 'softlimit_modes', 'homing', 'interfaces', 'motor', 'isolation', 'target_write', 'encoder_power', 'encoder_handover', 'pvt', 'stall', 'coupled_stop', 'concurrent', 'disturbance', 'backlash', 'filters', 'controller', 'monitoring', 'touch_probe', 'position_compare')
-MODULES += ('no_sm',)
+MODULES += ('no_sm', 'virtual')
 DEFAULT_REPORT = ROOT / 'test-results/slit/slit-report.json'
 DEFAULT_CONFIG = Path(__file__).resolve().parent / 'ioc'
 
@@ -175,6 +175,8 @@ def main(argv=None):
             plant.clear_faults()
             document['cleanup_errors'] = rig.stop_all()
         plant.close()
+        if plant.failure_details is not None:
+            document['plant_failure'] = plant.failure_details
         client.close()
         signal.signal(signal.SIGTERM, old_handler)
         if args.run:

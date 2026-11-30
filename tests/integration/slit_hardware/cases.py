@@ -1,12 +1,14 @@
 """Hardware motion, controlled stall recovery and opt-in limit homing checks."""
 import time
 import unittest
+from contextlib import ExitStack, contextmanager
 from .command_burst import CommandBurstTests
 from .homing import HomingTests, HOMING_NAMES
 from .softlimits import SoftLimitModeTests, SOFT_LIMIT_NAMES
 from slit_recovery import concurrent_physical_moves
 from slit_recovery import StallCases, CoupledStopCases, STALL_NAMES, COUPLED_STOP_NAMES, stall_alarm, stop_blade_during_virtual
 from slit_pvt import PVTInterruptions, PVT_INTERRUPTION_NAMES, run_interrupted_profile
+from slit_virtual_motion import VIRTUAL_AXES, VIRTUAL_MOTION_NAMES, VirtualMotionCases
 
 
 class StatusTests(unittest.TestCase):
@@ -79,7 +81,7 @@ class DmovLifecycleTests(unittest.TestCase):
         self.motor_lifecycle('TR_LO')
         self.motor_lifecycle('CENTERY')
 
-        # Native writes remain restricted to physical axes by Operations.
+        # Exercise the native path on a physical axis in this lifecycle test.
         axis = 'TR_HI'
         origin, target = self.rig.origins[axis], self.rig.origins[axis] + self.rig.profile['step']
         with self.rig.native_configuration(axis):
@@ -103,10 +105,64 @@ class DmovLifecycleTests(unittest.TestCase):
                 rig.finish(axis, target, complete)
 
 
-class VirtualTests(MotionTests):
-    # Load only the two virtual cases through the explicit runner group below.
+class VirtualTests(VirtualMotionCases, MotionTests):
     def test_center_both_directions(self): self.round_trip('CENTERY')
     def test_gap_both_directions(self): self.round_trip('GAPY')
+
+    @property
+    def virtual_step(self):
+        return self.rig.profile['step'] / 2
+
+    @property
+    def dual_virtual_step(self):
+        # Center and half-gap add on one blade. Keep that excursion below
+        # the center-only test excursion, with room for the hardware switch.
+        return self.virtual_step / 2
+
+    @property
+    def virtual_velocity(self):
+        # A blade can see center velocity plus half the gap velocity.
+        return self.rig.profile['velocity'] / 1.5
+
+    @property
+    def virtual_tolerance(self):
+        return self.rig.profile['tolerance']
+
+    @contextmanager
+    def virtual_motion_session(self, axes, native):
+        rig = self.rig
+        with ExitStack() as session:
+            session.callback(rig.stop_and_disable_axes)
+            rig.stop_and_disable_axes()
+            rig.healthy()
+            for axis in axes:
+                rig.sync_motor(axis)
+                if native:
+                    session.enter_context(rig.native_configuration(axis))
+                else:
+                    if axis not in rig.saved_velocity:
+                        rig.saved_velocity[axis] = rig.get(axis, '.VELO')
+                    rig.put(axis, '.VELO', self.virtual_velocity)
+            yield
+            if native:
+                for axis in axes:
+                    rig.sync_motor(axis)
+
+    def validate_virtual_blades(self, center, gap):
+        self.rig.validate_target('TR_LO', center-gap/2)
+        self.rig.validate_target('TR_HI', center+gap/2)
+
+    def validate_virtual_target(self, axis, target):
+        self.rig.validate_target(axis, target)
+
+    def virtual_native_put(self, axis, field, value, expected=None):
+        self.rig.native_put(axis, field, value, expected)
+
+    def send_virtual_motor_target(self, axis, position):
+        return self.rig.put(axis, '.VAL', self.virtual_motor_position(axis, position))
+
+    def virtual_motor_position(self, axis, position):
+        return self.rig.user_position(axis, position)
 
 
 class EncoderPowerTests(unittest.TestCase):
@@ -310,7 +366,7 @@ GROUPS = {
     'stall': (StallTests, STALL_NAMES),
     'coupled_stop': (CoupledStopTests, COUPLED_STOP_NAMES),
     'concurrent': (ConcurrentTests, ('test_lo_moves_while_hi_is_nudged', 'test_hi_moves_while_lo_is_nudged')),
-    'virtual': (VirtualTests, ('test_center_both_directions', 'test_gap_both_directions')),
+    'virtual': (VirtualTests, ('test_center_both_directions', 'test_gap_both_directions') + VIRTUAL_MOTION_NAMES),
     'encoder_power': (EncoderPowerTests, ('test_real_encoder_sleep_wake_and_backup',)),
     'native': (NativeTests, ('test_native_lo_absolute_and_relative', 'test_native_hi_absolute_and_relative')),
     'target_write': (NativeTests, ('test_target_write_lo_absolute_and_repeated_relative',
@@ -368,6 +424,7 @@ def make_suite(rig, groups, patterns=()):
                 'test_real_encoder_sleep_wake_and_backup': ((rig.profile['encoder_power']['axis'],) if rig else ('TR_LO', 'TR_HI')),
             }.get(original, ('TR_LO',) if '_lo_' in name else ('TR_HI',) if '_hi_' in name else ())
             if group == 'concurrent': test.motion_axes = ('TR_LO', 'TR_HI')
+            if group == 'virtual' and name in VIRTUAL_MOTION_NAMES: test.motion_axes = VIRTUAL_AXES
             if group == 'command_burst': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
             if group == 'dmov':
                 test.motion_axes = (('TR_LO',) if name == 'test_repeated_short_motor_moves'

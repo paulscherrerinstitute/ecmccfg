@@ -329,11 +329,14 @@ class HardwareBoundary:
         if name == 'HW:MCU-Cmd.AOUT':
             match = re.fullmatch(r'Cfg.SetAxisAutoExec\((\d+),(\d+)\)', value)
             if match:
-                axis = 'TR_LO' if int(match[1]) == 5 else 'TR_HI'
+                axis = next(a for a in ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
+                            if self.values['HW:'+a+'-Id'] == int(match[1]))
                 self.values['HW:'+axis+'-AutoExecuteOnTargetPos-RB'] = int(match[2])
                 reply = 'OK'
             elif value.startswith('GetAxisAutoExec'):
-                axis = 'TR_LO' if '(5)' in value else 'TR_HI'
+                number = int(re.search(r'\((\d+)\)', value)[1])
+                axis = next(a for a in ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
+                            if self.values['HW:'+a+'-Id'] == number)
                 reply = str(self.values['HW:'+axis+'-AutoExecuteOnTargetPos-RB'])
             elif value.startswith('GetAxisEnableAutoEnable'): reply = '1'
             elif value.startswith('Cfg.SelectAxisEncConfig'):
@@ -374,7 +377,11 @@ class HardwareBoundary:
                     self.values['HW:'+axis+'-EnaAct'] = value
                     self.values['HW:'+axis+'-EnaCmd-RB'] = value
                     if value:
-                        for name in self.positions: self.values['HW:'+name+'-TrjSrcTyp-RB'] = 0
+                        for blade in self.positions:
+                            if axis in self.positions:
+                                self.values['HW:'+blade+'-TrjSrcTyp-RB'] = 0
+                            else:
+                                self.values['HW:'+blade+'-EnaAct'] = 1
                 if suffix == '-StpCmd':
                     self.request_stop(axis)
                     return None
@@ -433,6 +440,18 @@ class HardwareBoundary:
         return self.begin_move(axis, target, **kwargs)
 
     def begin_move(self, axis, value, **kwargs):
+        if (self.active is not None and axis in ('CENTERY', 'GAPY')
+                and self.active[0] in ('CENTERY', 'GAPY') and axis != self.active[0]):
+            # Back-to-back writes arrive at the same fake clock tick.
+            targets = {self.active[0]: self.active[1], axis: value}
+            center, gap = targets['CENTERY'], targets['GAPY']
+            self.destination.update(TR_LO=center-gap/2, TR_HI=center+gap/2)
+            for field, state in (('-Busy', 1), ('.DMOV', 0), ('.MOVN', 1)):
+                self.values['HW:'+axis+field] = state
+            if not kwargs.get('notify', True): return None
+            event = Event()
+            self.pending.append(event)
+            return event
         if self.active is not None and axis in self.positions and self.active[0] in self.positions and axis != self.active[0]:
             self.concurrent[axis] = (self.positions[axis], value, self.clock.now)
             self.values['HW:'+axis+'-Busy'] = 1
@@ -555,8 +574,11 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 108)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 112)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
+        new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
+        self.assertEqual(len(new_virtual_cases), 4)
+        self.assertTrue(all(test.motion_axes == ('CENTERY', 'GAPY') for test in new_virtual_cases))
 
     def test_bad_identity_modes_and_statuses_never_write(self):
         for field, value in (('MCU-Cfg-Sim-Mode', 1), ('HardwareSlitTest:Schema', 7),
@@ -608,8 +630,12 @@ class HardwareRunnerTests(unittest.TestCase):
     def test_all_cases_reference_zero_restore_velocities_and_use_expected_fields(self):
         code, report, xml = self.run_live_boundary()
         self.assertEqual(code, 0, report)
-        self.assertEqual(len(report['tests']), 94)
+        self.assertEqual(len(report['tests']), 98)
         self.assertTrue(all(t['status'] == 'passed' for t in report['tests']), report)
+        combined = [item['targets'] for item in report['trace']
+                    if item.get('action') == 'virtual motion after manual enable' and len(item['axes']) == 2]
+        self.assertEqual(len(combined), 4)
+        self.assertAlmostEqual(max(abs(targets['TR_HI']) for targets in combined), 1.875)
         self.assertEqual(xml.attrib['errors'], '0')
         self.assertTrue(self.client.closed)
         self.assertAlmostEqual(self.client.positions['TR_LO'], 0)

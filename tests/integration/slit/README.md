@@ -992,6 +992,7 @@ mode-specific skips remain visible in the report. The added groups are:
 | `stall` | 4 | Physical LO/HI, motor/native commands: a positive tolerance below encoder quantization prevents completion, then the stall monitor must alarm, clear motor processing and permit a fresh move after reset |
 | `coupled_stop` | 8 | Stop either physical slave through motor STOP or native STOP during center/gap motion; require the group to stop, complete records and recover without replay |
 | `concurrent` | 2 | Command a small independent second-axis excursion while its peer continues to its original target |
+| `virtual` | 4 | Manually enable CENTERY/GAPY, command each alone and both together through motor and native ECMC interfaces, and verify overlapping Busy and both blade endpoints |
 | `disturbance` | 3 | Closed-loop HI encoder bias while LO moves: a small disturbance must not stick the idle record, sustained lag trips only HI; a slave lag fault during virtual motion must stop the group |
 | `backlash` | 4 | HI mechanical lost motion: physical reversals, center/gap moves, large-backlash lag alarm or open-loop position error, and coordinated fault recovery |
 

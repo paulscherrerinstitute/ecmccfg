@@ -104,8 +104,13 @@ class IndexEncoders:
         for key in ('old_position', 'old_latch', 'new_position', 'new_latch',
                     'old_status', 'new_status'):
             pv = self.pvs[key]
-            if not pv.connected or pv.put(feedback[key], wait=True, timeout=self.timeout) != 1:
-                raise RuntimeError('index encoder feedback write failed: ' + pv.pvname)
+            if not pv.connected:
+                raise RuntimeError('index encoder feedback PV disconnected: ' + pv.pvname)
+            value = feedback[key]
+            result = pv.put(value, wait=True, timeout=self.timeout)
+            if result != 1:
+                raise RuntimeError(f'index encoder feedback write failed: {pv.pvname}, '
+                                   f'value={value}, result={result!r}, timeout={self.timeout}s')
 
     def snapshot(self):
         return {'el5102_stored': self.el5102_stored,

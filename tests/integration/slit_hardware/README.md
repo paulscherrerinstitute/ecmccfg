@@ -61,7 +61,7 @@ hardware to simulated open/closed-loop variants.
 | `status` | Real backend, fixture identity, bus/application state, axis IDs, stopped motor/native status, no faults/warnings, coordinate agreement, virtual feedback kinematics |
 | `motion` | Each physical axis moves both directions and returns; repeated motor targets; STOP while busy and no subsequent movement; motor/native completion, atTarget and faults |
 | `dmov` | Full `DMOV/MOVN` lifecycle for physical and virtual motor moves plus a physical native move; put-notify remains incomplete while `DMOV=0` |
-| `virtual` | Center and gap move both directions and return; predicted blade targets stay in the test envelope; physical/virtual feedback agrees |
+| `virtual` | Center and gap round trips, explicit enable before motor and native moves, and overlapping center/gap commands through each interface. Combined blade targets are checked against the hardware envelope in either command order. |
 | `encoder_power` | A normal move of the configured encoder-power axis settles, BiSS powers off and counter becomes primary; the next move restores power/readiness/BiSS primary and completes |
 | `native` | LO and HI native absolute and relative moves using the execute PV, with native parameters restored |
 | `target_write` | LO and HI absolute and repeated identical relative target writes; staging and mode selection do not move; direct writes auto-enable a disabled drive without an execute pulse |
