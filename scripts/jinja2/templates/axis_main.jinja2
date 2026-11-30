@@ -28,6 +28,14 @@
 {%- else %}
     {% include 'epicsMotorRecord.jinja2' %}
 {%- endif %}
+{%- if (axis.type == 1) and (controller is defined) %}
+    {%- if (controller.TiMs|default(0) != 0) and (controller.Ki is not defined) %}
+        epicsEnvUnset(ECMC_TMP_PID_KI)
+    {%- endif %}
+    {%- if (controller.TdMs|default(0) != 0) and (controller.Kd is not defined) %}
+        epicsEnvUnset(ECMC_TMP_PID_KD)
+    {%- endif %}
+{%- endif %}
 {#- this needs to be the command issued #}
 {%- if axis.features is defined %}
     ecmcConfigOrDie "Cfg.SetAxisBlockCom(${ECMC_AXIS_NO}, {{ axis.features.blockCom|default(0)|int }})"

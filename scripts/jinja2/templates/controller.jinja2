@@ -26,7 +26,6 @@ ecmcConfigOrDie "Cfg.SetAxisCntrlKp(${ECMC_AXIS_NO},{{ controllerKp }})"
         epicsEnvUnset(ECMC_TMP_PID_KI)
         ecmcEpicsEnvSetCalc("ECMC_TMP_PID_KI", "{{ controllerKp }}*1000/({{ controller.TiMs }}*${ECMC_EC_SAMPLE_RATE})", "%.15g")
         ecmcConfigOrDie "Cfg.SetAxisCntrlKi(${ECMC_AXIS_NO},${ECMC_TMP_PID_KI})"
-        epicsEnvUnset(ECMC_TMP_PID_KI)
     {%- endif %}
     {%- endif %}
 {%- else %}
@@ -43,7 +42,6 @@ ecmcConfigOrDie "Cfg.SetAxisCntrlKp(${ECMC_AXIS_NO},{{ controllerKp }})"
         epicsEnvUnset(ECMC_TMP_PID_KD)
         ecmcEpicsEnvSetCalc("ECMC_TMP_PID_KD", "{{ controllerKp }}*{{ controller.TdMs }}*${ECMC_EC_SAMPLE_RATE}/1000", "%.15g")
         ecmcConfigOrDie "Cfg.SetAxisCntrlKd(${ECMC_AXIS_NO},${ECMC_TMP_PID_KD})"
-        epicsEnvUnset(ECMC_TMP_PID_KD)
     {%- endif %}
     {%- endif %}
 {%- else %}

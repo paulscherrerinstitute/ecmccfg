@@ -1,3 +1,4 @@
+{%- set controller = controller|default({}) %}
 \section{Controller}
 
 ECMC uses a PID controller with feed forward.
@@ -11,9 +12,17 @@ The controller parameters are given below.
 \rowcolor{Gray}
 \textbf{parameter} & \textbf{value} \\
 \hline
-$K_\textnormal{p}$ & {{ controller.Kp|float }} \\
+$K_\textnormal{p}$ & {{ controller.Kp|default(1)|float }} \\
+{% if controller.TiMs is defined %}
+$T_\textnormal{i}$ & {{ controller.TiMs|float }} ms \\
+{% else %}
 $K_\textnormal{i}$ & {{ controller.Ki|default(0)|float }} \\
+{% endif %}
+{% if controller.TdMs is defined %}
+$T_\textnormal{d}$ & {{ controller.TdMs|float }} ms \\
+{% else %}
 $K_\textnormal{d}$ & {{ controller.Kd|default(0)|float }} \\
+{% endif %}
 $K_\textnormal{ff}$ & {{ controller.Kff|default(1)|float }} \\
 \hline
 \end{tabularx}

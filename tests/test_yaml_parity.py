@@ -234,8 +234,16 @@ class YamlParityTests(unittest.TestCase):
                     if controller.get('TiMs') == 200:
                         self.assertRegex(generated, r'10(?:\.0)?\*1000/\(200(?:\.0)?\*\$\{ECMC_EC_SAMPLE_RATE\}\)')
                         self.assertRegex(generated, r'5(?:\.0)?\*1000/\(500(?:\.0)?\*\$\{ECMC_EC_SAMPLE_RATE\}\)')
+                        self.assertIn('KI=${ECMC_TMP_PID_KI},', generated)
+                        self.assertIn("ECMC_MR_ICOF,'clamp(0,${ECMC_TMP_PID_KI}/100.0,1.0)'", generated)
+                        self.assertGreater(generated.rindex('epicsEnvUnset(ECMC_TMP_PID_KI)'),
+                                           generated.index('dbLoadRecords(ecmcMotorRecord.template,'))
                     if controller.get('TdMs') == 5:
                         self.assertRegex(generated, r'10(?:\.0)?\*5(?:\.0)?\*\$\{ECMC_EC_SAMPLE_RATE\}/1000')
+                        self.assertIn('KD=${ECMC_TMP_PID_KD},', generated)
+                        self.assertIn("ECMC_MR_DCOF,'clamp(0,${ECMC_TMP_PID_KD}/100.0,1.0)'", generated)
+                        self.assertGreater(generated.rindex('epicsEnvUnset(ECMC_TMP_PID_KD)'),
+                                           generated.index('dbLoadRecords(ecmcMotorRecord.template,'))
                     if controller.get('TiMs') == 0:
                         self.assertIn('Cfg.SetAxisCntrlKi(${ECMC_AXIS_NO},0)', generated)
                     if controller.get('TdMs') == 0:
