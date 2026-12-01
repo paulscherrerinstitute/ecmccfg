@@ -188,8 +188,33 @@ existing data link.
   the complete IOC configuration and realtime performance on the target system.
 
 Use an ECMC version containing the common scalar data-link implementation.
-The examples use native IOC-shell commands rather than introducing a new YAML
-schema.
+The existing YAML link fields also accept explicit PLC and axis paths.
+For example (partial axis configuration):
+
+```yaml
+encoder:
+  source: 0
+  position: plcs.plc0.static.position
+  type: 1
+  bits: 64
+  absBits: 64
+  numerator: 1
+  denominator: 1
+
+input:
+  limit:
+    forward: plcs.ax2.static.fwd
+    backward: ax1.drv.enable
+```
+
+Both Python/Jinja and ECB generate native data-link commands for these
+sources. Encoder position and analog interlock use conversion 0; digital
+limit, home and external interlock inputs use conversion 1. Existing
+EtherCAT paths retain the legacy commands. Non-EtherCAT sources have no
+hardware navigation slave ID. Define the producer variables and configure
+scaling, polarity and monitor enables as usual. Source prefixes must be
+explicit in YAML (not supplied entirely by a later IOC macro).
+Drive outputs and timestamp-specific features remain unchanged.
 
 ## Related pages
 

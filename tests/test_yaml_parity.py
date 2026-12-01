@@ -83,6 +83,37 @@ class YamlParityTests(unittest.TestCase):
             with self.subTest(fixture=source.name):
                 self.compare(source)
 
+    def test_realtime_data_links(self):
+        document = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
+        document['encoder'].update(position='plcs.plc0.static.position', source=0,
+                                   bits=64, absBits=64, numerator=1, denominator=1)
+        document['input']['limit'].update(forward='plcs.ax1.static.fwd',
+                                          backward='ax2.drv.enable')
+        document['input'].update(home='plcs.plc0.static.home',
+                                 interlock='plcs.plc0.static.interlock',
+                                 analog=dict(interlock='plcs.plc0.static.analog'))
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'data-links.yaml'
+            source.write_text(self.yaml.safe_dump(document))
+            output = '\n'.join(self.compare(source))
+            for source_name, destination, conversion in (
+                ('plcs.plc0.static.position', 'enc.actpos', 0),
+                ('plcs.ax1.static.fwd', 'mon.highlim', 1),
+                ('ax2.drv.enable', 'mon.lowlim', 1),
+                ('plcs.plc0.static.home', 'mon.homesensor', 1),
+                ('plcs.plc0.static.interlock', 'mon.extinterlock', 1),
+                ('plcs.plc0.static.analog', 'mon.analoginterlock', 0),
+            ):
+                self.assertIn(f'Cfg.LinkDataToObject({source_name},ax${{ECMC_AXIS_NO}}.{destination},{conversion})', output)
+                self.assertNotIn(f'ecmcGetSlaveIdFromEcPath({source_name}', output)
+            self.assertIn('Cfg.LinkEcEntryToObject', output)
+            self.assertNotIn('EC_PATH=plcs.', output)
+            self.assertNotIn('ecmcExit', output)
+            source.write_text(self.yaml.safe_dump(dict(encoder=document['encoder'])))
+            output = '\n'.join(self.compare(source, 'encoder'))
+            self.assertIn('Cfg.LinkDataToObject(plcs.plc0.static.position,ax${ECMC_AXIS_NO}.enc.actpos,0)', output)
+            self.assertNotIn('ecmcGetSlaveIdFromEcPath(plcs.', output)
+
     def test_repository_yaml_smoke(self):
         manifest = ROOT / 'tests/fixtures/yaml_smoke.txt'
         for line in manifest.read_text().splitlines():

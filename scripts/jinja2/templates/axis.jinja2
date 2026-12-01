@@ -18,7 +18,11 @@ ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.healthOutput|default("") }}","
     {%- if axis.autoMode.modeSet is defined %}
         ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.autoMode.modeSet }}","ax${ECMC_AXIS_NO}.automodeset")"
         {%- if axis.autoMode.modeAct is defined %}
+            {%- if replace("!" + axis.autoMode.modeAct, "!plcs.", "") != ("!" + axis.autoMode.modeAct) or replace("!" + axis.autoMode.modeAct, "!ax", "") != ("!" + axis.autoMode.modeAct) %}
+                ecmcConfigOrDie "Cfg.LinkDataToObject({{ axis.autoMode.modeAct }},ax${ECMC_AXIS_NO}.automodeact,2)"
+            {%- else %}
             ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.autoMode.modeAct }}","ax${ECMC_AXIS_NO}.automodeact")"
+            {%- endif %}
         {%- endif %}
         {%- if axis.autoMode.modeCmdHome is defined %}
             ecmcConfigOrDie  "Cfg.SetAxisAutoModeCmdHoming(${ECMC_AXIS_NO},{{ axis.autoMode.modeCmdHome|default(0) }})"

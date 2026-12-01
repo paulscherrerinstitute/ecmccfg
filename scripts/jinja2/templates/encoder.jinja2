@@ -24,9 +24,13 @@ epicsEnvSet(ECMC_ENC_CFG_ID,${ECMC_CONFIG_RETURN_VAL})
       # Warning: No encoder position link specified.
     {%- endif  %}
 {%- else  %}
+    {%- if replace("!" + encoder.position, "!plcs.", "") != ("!" + encoder.position) or replace("!" + encoder.position, "!ax", "") != ("!" + encoder.position) %}
+        ecmcConfigOrDie "Cfg.LinkDataToObject({{ encoder.position }},ax${ECMC_AXIS_NO}.enc.actpos,0)"
+    {%- else %}
     ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ encoder.position }}","ax${ECMC_AXIS_NO}.enc.actpos")"
     ecmcFileExist("${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd",1)
     ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd" "EC_PATH={{ encoder.position }},ROLE=Enc,AX_NAME={{ epicsName }}"
+    {%- endif %}
 {%- endif  %}
 
 {# #- The base control word is not used in ecmc. All other bits are linked based on the the control word, see below.. #}
@@ -66,7 +70,11 @@ ecmcConfigOrDie "Cfg.SetAxisEncOffset(${ECMC_AXIS_NO},{{ encoder.absOffset }})"
 {%- if encoder.error is defined %}
     {%- for bit in encoder.error %}
         {%- if bit is string %}
+            {%- if replace("!" + bit, "!plcs.", "") != ("!" + bit) or replace("!" + bit, "!ax", "") != ("!" + bit) %}
+                ecmcConfigOrDie "Cfg.LinkDataToObject({{ bit }},ax${ECMC_AXIS_NO}.enc.alarm{{loop.index0}},1)"
+            {%- else %}
             ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ bit }}","ax${ECMC_AXIS_NO}.enc.alarm{{loop.index0}}")"
+            {%- endif %}
         {%- else  %}
             ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ encoder.status }}.{{ bit }}","ax${ECMC_AXIS_NO}.enc.alarm{{loop.index0}}")"
         {%- endif %}

@@ -35,7 +35,11 @@
         ecmcLogBufferWrite("WARNING","Drive enabled status bit defined but not used in DS402 mode.")
     {%- endif %}
     ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.control }}","ax${ECMC_AXIS_NO}.drv.control")"
+    {%- if replace("!" + drive.status, "!plcs.", "") != ("!" + drive.status) or replace("!" + drive.status, "!ax", "") != ("!" + drive.status) %}
+        ecmcConfigOrDie "Cfg.LinkDataToObject({{ drive.status }},ax${ECMC_AXIS_NO}.drv.status,2)"
+    {%- else %}
     ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.status }}","ax${ECMC_AXIS_NO}.drv.status")"
+    {%- endif %}
 {%- endif %}
 
 {#- Todo: add more types, add default type #}
@@ -63,7 +67,11 @@ ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd" "EC_PATH={{ drive.setp
 {%- if drive.error is defined %}
     {%- for bit in drive.error %}
         {%- if bit is string %}
+            {%- if replace("!" + bit, "!plcs.", "") != ("!" + bit) or replace("!" + bit, "!ax", "") != ("!" + bit) %}
+                ecmcConfigOrDie "Cfg.LinkDataToObject({{ bit }},ax${ECMC_AXIS_NO}.drv.alarm{{loop.index0}},1)"
+            {%- else %}
             ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ bit }}","ax${ECMC_AXIS_NO}.drv.alarm{{loop.index0}}")"
+            {%- endif %}
         {%- else  %}
             ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.status }}.{{ bit }}","ax${ECMC_AXIS_NO}.drv.alarm{{loop.index0}}")"
         {%- endif  %}

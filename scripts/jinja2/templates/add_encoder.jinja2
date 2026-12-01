@@ -19,7 +19,11 @@ dbLoadRecords("ecmcEncTouchProbeCfg.db","P=${ECMC_PREFIX},AXIS_NAME=${ECMC_MOTOR
 
 #- Links to PVs
 {%- if encoder.position is defined %}
+    {%- if replace("!" + encoder.position, "!plcs.", "") != ("!" + encoder.position) or replace("!" + encoder.position, "!ax", "") != ("!" + encoder.position) %}
+        epicsEnvSet(ECMC_SID_TEMP,-1)
+    {%- else %}
     ecmcGetSlaveIdFromEcPath({{ encoder.position }}, ECMC_SID_TEMP)
+    {%- endif %}
     epicsEnvSet(ECMC_ENC_LNK_DESC,{{ encoder.position }})
 {%- else %}
     epicsEnvSet(ECMC_SID_TEMP,-1)
