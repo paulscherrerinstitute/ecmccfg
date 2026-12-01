@@ -212,8 +212,9 @@ sources. Encoder position and analog interlock use conversion 0; digital
 limit, home and external interlock inputs use conversion 1. Existing
 EtherCAT paths retain the legacy commands. Non-EtherCAT sources have no
 hardware navigation slave ID. Define the producer variables and configure
-scaling, polarity and monitor enables as usual. Source prefixes must be
-explicit in YAML (not supplied entirely by a later IOC macro).
+scaling, polarity and monitor enables as usual. Source detection is performed during IOC startup, after macro expansion,
+using ecmcEpicsEnvSetCalc. A complete source path may therefore also be
+provided through a macro, for example `position: ${ENC_SOURCE}`.
 Drive outputs and timestamp-specific features remain unchanged.
 
 ## Related pages

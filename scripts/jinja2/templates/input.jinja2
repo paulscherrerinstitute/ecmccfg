@@ -6,11 +6,12 @@
 {%- if input.limit.forward == "plcOverride" %}
     ecmcConfigOrDie "Cfg.SetAxisLimitSwitchFwdPLCOverride(${ECMC_AXIS_NO},1)"
 {%- else %}
-    {%- if replace("!" + input.limit.forward, "!plcs.", "") != ("!" + input.limit.forward) or replace("!" + input.limit.forward, "!ax", "") != ("!" + input.limit.forward) %}
-        ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.limit.forward }},ax${ECMC_AXIS_NO}.mon.highlim,1)"
-    {%- else %}
-    ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.limit.forward }},"ax${ECMC_AXIS_NO}.mon.highlim")"
-    {%- endif %}
+    ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ input.limit.forward }}' like 'plcs.*') or ('{{ input.limit.forward }}' like 'ax*')","%d")
+    ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.limit.forward }},ax${ECMC_AXIS_NO}.mon.highlim,1)"
+    ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.limit.forward }},"ax${ECMC_AXIS_NO}.mon.highlim")"
+    ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    epicsEnvUnset(ECMC_LINK_INTERNAL)
     ecmcConfigOrDie "Cfg.SetAxisLimitSwitchFwdPLCOverride(${ECMC_AXIS_NO},0)"
     {%- if input.limit.forwardPolarity is defined %}
         ecmcConfigOrDie "Cfg.SetAxisMonLimitFwdPolarity(${ECMC_AXIS_NO},{{ input.limit.forwardPolarity }})"
@@ -21,11 +22,12 @@
 {%- if input.limit.backward == "plcOverride" %}
     ecmcConfigOrDie "Cfg.SetAxisLimitSwitchBwdPLCOverride(${ECMC_AXIS_NO},1)"
 {%- else %}
-    {%- if replace("!" + input.limit.backward, "!plcs.", "") != ("!" + input.limit.backward) or replace("!" + input.limit.backward, "!ax", "") != ("!" + input.limit.backward) %}
-        ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.limit.backward }},ax${ECMC_AXIS_NO}.mon.lowlim,1)"
-    {%- else %}
-    ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.limit.backward }},"ax${ECMC_AXIS_NO}.mon.lowlim")"
-    {%- endif %}
+    ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ input.limit.backward }}' like 'plcs.*') or ('{{ input.limit.backward }}' like 'ax*')","%d")
+    ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.limit.backward }},ax${ECMC_AXIS_NO}.mon.lowlim,1)"
+    ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.limit.backward }},"ax${ECMC_AXIS_NO}.mon.lowlim")"
+    ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    epicsEnvUnset(ECMC_LINK_INTERNAL)
     ecmcConfigOrDie "Cfg.SetAxisLimitSwitchBwdPLCOverride(${ECMC_AXIS_NO},0)"
     {%- if input.limit.backwardPolarity is defined %}
         ecmcConfigOrDie "Cfg.SetAxisMonLimitBwdPolarity(${ECMC_AXIS_NO},{{ input.limit.backwardPolarity }})"
@@ -44,11 +46,12 @@
         #- Do not use hw-home sensor
         ecmcConfigOrDie "Cfg.SetAxisHomeSwitchEnable(${ECMC_AXIS_NO},0)"
     {%- else %}
-        {%- if replace("!" + input.home, "!plcs.", "") != ("!" + input.home) or replace("!" + input.home, "!ax", "") != ("!" + input.home) %}
-            ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.home }},ax${ECMC_AXIS_NO}.mon.homesensor,1)"
-        {%- else %}
-        ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.home }},"ax${ECMC_AXIS_NO}.mon.homesensor")"
-        {%- endif %}
+        ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ input.home }}' like 'plcs.*') or ('{{ input.home }}' like 'ax*')","%d")
+        ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+        ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.home }},ax${ECMC_AXIS_NO}.mon.homesensor,1)"
+        ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.home }},"ax${ECMC_AXIS_NO}.mon.homesensor")"
+        ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+        epicsEnvUnset(ECMC_LINK_INTERNAL)
         ecmcConfigOrDie "Cfg.SetAxisHomeSwitchEnable(${ECMC_AXIS_NO},1)"        
         {%- if input.homePolarity is defined %}
             ecmcConfigOrDie "Cfg.SetAxisMonHomeSwitchPolarity(${ECMC_AXIS_NO},{{ input.homePolarity }})"
@@ -58,11 +61,12 @@
 
 {#- Interlock #}
 {%- if input.interlock is defined %}
-    {%- if replace("!" + input.interlock, "!plcs.", "") != ("!" + input.interlock) or replace("!" + input.interlock, "!ax", "") != ("!" + input.interlock) %}
-        ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.interlock }},ax${ECMC_AXIS_NO}.mon.extinterlock,1)"
-    {%- else %}
-    ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.interlock }},"ax${ECMC_AXIS_NO}.mon.extinterlock")"
-    {%- endif %}
+    ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ input.interlock }}' like 'plcs.*') or ('{{ input.interlock }}' like 'ax*')","%d")
+    ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.interlock }},ax${ECMC_AXIS_NO}.mon.extinterlock,1)"
+    ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.interlock }},"ax${ECMC_AXIS_NO}.mon.extinterlock")"
+    ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    epicsEnvUnset(ECMC_LINK_INTERNAL)
     {%- if input.interlockPolarity is defined %}
         ecmcConfigOrDie "Cfg.SetAxisMonExtHWInterlockPolarity(${ECMC_AXIS_NO},{{ input.interlockPolarity }})"
     {%- endif %}
@@ -70,11 +74,12 @@
 
 {#- Analog interlock like temperature sensors#}
 {%- if (input.analog is defined) and (input.analog.interlock is defined) %}
-    {%- if replace("!" + input.analog.interlock, "!plcs.", "") != ("!" + input.analog.interlock) or replace("!" + input.analog.interlock, "!ax", "") != ("!" + input.analog.interlock) %}
-        ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.analog.interlock }},ax${ECMC_AXIS_NO}.mon.analoginterlock,0)"
-    {%- else %}
-    ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.analog.interlock }},"ax${ECMC_AXIS_NO}.mon.analoginterlock")"
-    {%- endif %}
+    ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ input.analog.interlock }}' like 'plcs.*') or ('{{ input.analog.interlock }}' like 'ax*')","%d")
+    ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ input.analog.interlock }},ax${ECMC_AXIS_NO}.mon.analoginterlock,0)"
+    ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject({{ input.analog.interlock }},"ax${ECMC_AXIS_NO}.mon.analoginterlock")"
+    ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    epicsEnvUnset(ECMC_LINK_INTERNAL)
     {%- if input.analog.enable is defined %}
         ecmcConfigOrDie "Cfg.SetAxisMonEnableAnalogInterlock(${ECMC_AXIS_NO},{{ input.analog.enable|int}})"
     {%- else %}

@@ -68,8 +68,6 @@ class JinjaTemplate:
         self.template = None
         self.product = ""
         self.env = jinja2.Environment(loader=jinja2.FileSystemLoader([str(directory),'/tmp']))
-        # ECB's Inja renderer provides replace(value, old, new) natively.
-        self.env.globals['replace'] = lambda value, old, new: value.replace(old, new)
         if templateFile is not None:
             self.read(templateFile)
 
