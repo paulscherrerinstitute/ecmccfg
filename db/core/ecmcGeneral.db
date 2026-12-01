@@ -68,7 +68,7 @@ record(asyn,"$(P)MCU-Cmd"){
 record(ai,"$(P)MCU-ThdLatMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.latency.min$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.latency.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -78,7 +78,7 @@ record(ai,"$(P)MCU-ThdLatMin"){
 record(ai,"$(P)MCU-ThdLatMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.latency.max$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.latency.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -88,7 +88,7 @@ record(ai,"$(P)MCU-ThdLatMax"){
 record(ai,"$(P)MCU-ThdPrdMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.period.min$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.period.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -98,7 +98,7 @@ record(ai,"$(P)MCU-ThdPrdMin"){
 record(ai,"$(P)MCU-ThdPrdMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.period.max$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.period.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -118,7 +118,7 @@ record(calc,"$(P)MCU-ThdFrqAvg") {
 record(ai,"$(P)MCU-ThdExeMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.execute.min$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -128,7 +128,7 @@ record(ai,"$(P)MCU-ThdExeMin"){
 record(ai,"$(P)MCU-ThdExeMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.execute.max$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -138,7 +138,7 @@ record(ai,"$(P)MCU-ThdExeMax"){
 record(ai,"$(P)MCU-ThdSndMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.send.min$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.send.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -148,7 +148,7 @@ record(ai,"$(P)MCU-ThdSndMin"){
 record(ai,"$(P)MCU-ThdSndMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(THREAD_TIMING_PORT=$(PORT)),$(ADDR),$(TIMEOUT))$(THREAD_TIMING_PREFIX=T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/)ecmc.thread.send.max$(THREAD_TIMING_SUFFIX=?)")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.send.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
