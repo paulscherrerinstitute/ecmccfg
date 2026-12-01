@@ -4,9 +4,10 @@
 # EL2794 slave 25, channel 1 switches TR_LO encoder power (active high).
 epicsEnvSet("IOC", "${HARDWARE_IOC=HWSLIT}")
 #require ecmccfg ${ECMCCFG_HW_VER=v11.2.0_RC2} "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=${ECMC_HW_VER=v11.2.0_RC2},SIM=0"
-#require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0"
-require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0,ECMC_VER=sandst_a"
-
+require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0"
+#require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0,ECMC_VER=sandst_a"
+#require ecmccomp sandst_a
+#${SCRIPTEXEC} ${ecmccfg_DIR}setRecordUpdateRate.cmd "RATE_MS=100"
 on error halt
 # Assert the physical backend; fail if this master was initialized for simulation.
 ecmcConfigOrDie "Cfg.SetIoBackend(0,0)"
@@ -34,7 +35,7 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/axis_ax5_LO.yaml,DRV_SL
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlEnc.cmd "FILE=./cfg/biss-c.yaml,DEV=${IOC},ENC_SID=9,ENC_CH=01"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/axis_vax5_YCEN.yaml,AX_ID=12,M_ID=0,DRV_SLAVE=14"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/axis_vax6_YGAP.yaml,AX_ID=13,M_ID=0,DRV_SLAVE=14"
-${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/axis_main.plc,INC=./cfg,PLC_MACROS='AX_CEN=12,AX_GAP=13,AX_LO=5,AX_HI=6'"
+${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/axis_main.plc,INC=${ecmccfg_DIR},PLC_MACROS='AX_CEN=12,AX_GAP=13,AX_LO=5,AX_HI=6,SKIP_SOFTLIM=0'"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addMasterSlaveSM.cmd "NAME=Slit_SM,MST_GRP_NAME=virtualAxes,SLV_GRP_NAME=realAxes"
 
 # PVT controller finalization links spare EL2008 output 05 (active high).
