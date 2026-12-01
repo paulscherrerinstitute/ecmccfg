@@ -61,7 +61,7 @@ def check_status_chain():
     control = records[prefix+'-EncMode'][1]
     assert control['DTYP'] == 'asynUInt32Digital'
     assert '0x3c000' in control['OUT'] and control['SHFT'] == '14'
-    assert control['ZRST'] == 'Auto power' and control['EIST'] == 'Encoder 8'
+    assert control['ZRST'] == 'Startup configuration' and control['EIST'] == 'Encoder 8'
     assert prefix+'-EncForceOn' not in records
     for selection in range(9):
         for hold in (0, 1):

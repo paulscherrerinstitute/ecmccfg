@@ -575,7 +575,7 @@
        <string>$(DEV):$(Axis)-EncMode</string>
       </property>
       <property name="toolTip">
-       <string>Control bits 14–17. 0 = Auto power; 1–8 = fixed encoder index. Change only while stopped and disabled. Auto power uses the startup-configured source/backup pair.</string>
+       <string>Control bits 14–17. 0 = Startup configuration; 1–8 = fixed encoder index. Change only while stopped and disabled. Startup configuration applies encoder power control when configured.</string>
       </property>
      </widget>
      <widget class="QLabel" name="activeFeedbackLabel">
@@ -2116,7 +2116,7 @@ Target writes bypass Execute.</string>
        <string>25  Encoder mode bit 0</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 25: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 25: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
      </widget>
      <widget class="caByte" name="statusBit25">
@@ -2132,7 +2132,7 @@ Target writes bypass Execute.</string>
        <string>$(DEV):$(Axis)-Stat</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 25: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 25: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
       <property name="startBit">
        <number>25</number>
@@ -2168,7 +2168,7 @@ Target writes bypass Execute.</string>
        <string>26  Encoder mode bit 1</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 26: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 26: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
      </widget>
      <widget class="caByte" name="statusBit26">
@@ -2184,7 +2184,7 @@ Target writes bypass Execute.</string>
        <string>$(DEV):$(Axis)-Stat</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 26: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 26: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
       <property name="startBit">
        <number>26</number>
@@ -2220,7 +2220,7 @@ Target writes bypass Execute.</string>
        <string>27  Encoder mode bit 2</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 27: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 27: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
      </widget>
      <widget class="caByte" name="statusBit27">
@@ -2236,7 +2236,7 @@ Target writes bypass Execute.</string>
        <string>$(DEV):$(Axis)-Stat</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 27: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 27: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
       <property name="startBit">
        <number>27</number>
@@ -2272,7 +2272,7 @@ Target writes bypass Execute.</string>
        <string>28  Encoder mode bit 3</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 28: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 28: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
      </widget>
      <widget class="caByte" name="statusBit28">
@@ -2288,7 +2288,7 @@ Target writes bypass Execute.</string>
        <string>$(DEV):$(Axis)-Stat</string>
       </property>
       <property name="toolTip">
-       <string>Status bit 28: encoderMode. Bits 25–28 encode 0 = Auto power, 1–8 = fixed encoder.</string>
+       <string>Status bit 28: encoderMode. Bits 25–28 encode 0 = Startup configuration, 1–8 = fixed encoder.</string>
       </property>
       <property name="startBit">
        <number>28</number>

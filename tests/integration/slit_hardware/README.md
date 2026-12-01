@@ -103,7 +103,7 @@ The runner rejects SIM IOCs, missing fixture identity, wrong axis counts/IDs,
 active faults/limits, moving axes, nonzero motor OFF/DIR, and SPMG other than Go
 before writing. Physical and virtual targets must respect native soft limits and
 the profile's physical envelope. Native soft limits must be enabled. The state
-machine must already be enabled. Zero-reference preparation and the encoder-power group require Auto power
+machine must already be enabled. Zero-reference preparation and the encoder-power group require Startup configuration
 mode with Force ON released and encoder power control enabled.
 
 The default run contains 99 live hardware cases, including the SDO readback.

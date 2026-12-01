@@ -4827,7 +4827,7 @@
       <string>$(DEV):$(Axis)-EncMode</string>
      </property>
      <property name="toolTip">
-      <string>Auto power uses the source/backup pair configured at startup. Encoder 1…8 selects fixed feedback by index and retains its own reference. Changes require a stopped, disabled axis; powered feedback waits for warm-up and readiness.</string>
+      <string>Startup configuration uses the startup feedback selection and applies encoder power control when configured. Encoder 1…8 selects fixed feedback by index and retains its own reference. Changes require a stopped, disabled axis; powered feedback waits for warm-up and readiness.</string>
      </property>
     </widget>
     <widget class="caLineEdit" name="encoderModeAccepted">

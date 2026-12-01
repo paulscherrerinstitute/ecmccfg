@@ -243,13 +243,13 @@ counter as primary. No additional fixture links are required.
 ## Generic operator selection and inspection power
 
 The axis does not infer an encoder's hardware role from its index. The operator
-selector is **Auto power**, **Encoder 1**, … **Encoder 8**. Only indices configured
+selector is **Startup configuration**, **Encoder 1**, … **Encoder 8**. Only indices configured
 on that axis are accepted. In the slit example encoder 1 happens to be the
 counter and encoder 2 the absolute encoder; another axis can assign them differently.
 
 | Mode value | Behavior |
 | --- | --- |
-| 0: Auto power | Default. Uses the configured relay policy and optional source/backup pair. Without either feature configured, existing axis behavior is unchanged. |
+| 0: Startup configuration | Default. Uses the startup feedback selection, including source/backup handover and relay power control when configured. Encoders without relay power control report Ordinary mode. |
 | 1…8: Encoder N | Fixed control feedback from that configured encoder. Keeps its own reference; selecting it does not reference or home either encoder. A power-controlled selected encoder stays powered and must finish its delay/readiness checks before selection and motion. Unselected encoders are not automatically powered by moves. |
 
 Changing mode requires a stopped, disabled axis with no pending motion. The
@@ -297,7 +297,7 @@ that same parameter; no separate Force ON asyn parameter is allocated.
 
 | Word | Bits | Mask | Meaning |
 | --- | --- | --- | --- |
-| `axN.control` | 14…17 | `0x0003c000` | Auto power=0, fixed encoder=1…8 |
+| `axN.control` | 14…17 | `0x0003c000` | Startup configuration=0, fixed encoder=1…8 |
 | `axN.status` | 25…28 | `0x1e000000` | Accepted mode |
 | `axN.enc.controlM` | 0 | `0x1` | Probe/latch enable |
 | `axN.enc.controlM` | 1 | `0x2` | Probe/latch arm |
@@ -422,7 +422,7 @@ Encoder files may be loaded in either order. Final axis validation checks that
 both encoders exist and have suitable types, power settings and drive mode
 before runtime starts. Runtime mapping changes require a complete valid pair
 and a stopped, disabled axis, with the source not ready. There is one handover
-pair per axis. Startup remains in Auto power mode; fixed encoder
+pair per axis. Startup remains in Startup configuration mode; fixed encoder
 selection and the inspection Force ON hold are operator controls, not YAML keys.
 Deploy the updated ecmccfg templates/schema files. Order-independent startup
 requires ECMC with deferred encoder-pair validation; rebuild/install ECMC and

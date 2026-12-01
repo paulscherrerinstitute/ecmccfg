@@ -882,7 +882,7 @@ no ready input, live counter changes while asleep, an unready backup, accepted
 small differences with following-error monitoring enabled, and preservation of
 the encoder dwell through drive disable.
 
-The generic `-EncMode` selector provides Auto power=0 or Encoder N=1…8 and
+The generic `-EncMode` selector provides Startup configuration=0 or Encoder N=1…8 and
 requires a disabled axis. It does not encode hardware types. The slit fixture
 assigns encoder 1 to the counter and encoder 2 to absolute feedback. `-Enc02-ForceOn`
 holds the configured source powered for inspection without changing fixed

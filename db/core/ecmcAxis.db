@@ -105,7 +105,7 @@ record(mbbo,"${P}${AXIS_NAME}-EncMode"){
   field(OUT, "@asynMask($(PORT),$(ADDR=0),0x3c000,$(TIMEOUT=1))TYPE=asynUInt32Digital/ax$(AXIS_NO).control?")
   field(NOBT, "4")
   field(SHFT, "14")
-  field(ZRVL, "0") field(ZRST, "Auto power")
+  field(ZRVL, "0") field(ZRST, "Startup configuration")
   field(ONVL, "1") field(ONST, "Encoder 1")
   field(TWVL, "2") field(TWST, "Encoder 2")
   field(THVL, "3") field(THST, "Encoder 3")
@@ -125,7 +125,7 @@ record(calc,"${P}${AXIS_NAME}-EncModeCalc_"){
 record(mbbi,"${P}${AXIS_NAME}-EncMode-RB"){
   field(DESC, "Accepted encoder selection mode")
   field(INP, "${P}${AXIS_NAME}-EncModeCalc_.VAL")
-  field(ZRVL, "0") field(ZRST, "Auto power")
+  field(ZRVL, "0") field(ZRST, "Startup configuration")
   field(ONVL, "1") field(ONST, "Encoder 1")
   field(TWVL, "2") field(TWST, "Encoder 2")
   field(THVL, "3") field(THST, "Encoder 3")

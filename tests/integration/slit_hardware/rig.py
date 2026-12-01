@@ -128,7 +128,7 @@ class Rig(Operations):
         if zero:
             self.require_disabled_for_reference()
             if mode != 0 or self.get(axis, self.encoder_force_suffix(True)) != 0 or not use_source:
-                raise RuntimeError('zero reference requires Auto power, Force ON released and encoder power enabled')
+                raise RuntimeError('zero reference requires Startup configuration, Force ON released and encoder power enabled')
         self.initializing_origins = True
         try:
             if use_source:
