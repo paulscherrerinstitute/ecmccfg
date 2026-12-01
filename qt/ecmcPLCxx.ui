@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>359</width>
-    <height>196</height>
+    <height>402</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -560,6 +560,29 @@
    <property name="fontScaleMode">
     <enum>ESimpleLabel::Height</enum>
    </property>
+  </widget>
+  <widget class="QGroupBox" name="profileGroup"><property name="geometry"><rect><x>10</x><y>198</y><width>341</width><height>198</height></rect></property><property name="title"><string>PLC execution timing (us)</string></property>
+   <widget class="caToggleButton" name="profileEnable"><property name="geometry"><rect><x>8</x><y>20</y><width>86</width><height>22</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileEnable</string></property><property name="text"><string>Profile</string></property></widget>
+   <widget class="caToggleButton" name="profileReset"><property name="geometry"><rect><x>100</x><y>20</y><width>70</width><height>22</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileReset</string></property><property name="text"><string>Reset</string></property></widget>
+   <widget class="QLabel" name="profileCountLabel"><property name="geometry"><rect><x>180</x><y>20</y><width>50</width><height>18</height></rect></property><property name="text"><string>Scans</string></property></widget>
+   <widget class="caLineEdit" name="profileCount"><property name="geometry"><rect><x>232</x><y>20</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileCount</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="QLabel" name="profileAvgLabel"><property name="geometry"><rect><x>128</x><y>47</y><width>85</width><height>18</height></rect></property><property name="text"><string>Average</string></property></widget>
+   <widget class="QLabel" name="profileMaxLabel"><property name="geometry"><rect><x>235</x><y>47</y><width>85</width><height>18</height></rect></property><property name="text"><string>Maximum</string></property></widget>
+   <widget class="QLabel" name="profileLabelRead"><property name="geometry"><rect><x>10</x><y>68</y><width>110</width><height>18</height></rect></property><property name="text"><string>Read</string></property></widget>
+   <widget class="caLineEdit" name="profileAvgRead"><property name="geometry"><rect><x>120</x><y>68</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileReadAvg</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="caLineEdit" name="profileMaxRead"><property name="geometry"><rect><x>230</x><y>68</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileReadMax</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="QLabel" name="profileLabelEval"><property name="geometry"><rect><x>10</x><y>92</y><width>110</width><height>18</height></rect></property><property name="text"><string>Eval</string></property></widget>
+   <widget class="caLineEdit" name="profileAvgEval"><property name="geometry"><rect><x>120</x><y>92</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileEvalAvg</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="caLineEdit" name="profileMaxEval"><property name="geometry"><rect><x>230</x><y>92</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileEvalMax</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="QLabel" name="profileLabelWrite"><property name="geometry"><rect><x>10</x><y>116</y><width>110</width><height>18</height></rect></property><property name="text"><string>Write + asyn</string></property></widget>
+   <widget class="caLineEdit" name="profileAvgWrite"><property name="geometry"><rect><x>120</x><y>116</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileWriteAvg</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="caLineEdit" name="profileMaxWrite"><property name="geometry"><rect><x>230</x><y>116</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileWriteMax</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="QLabel" name="profileLabelDiag"><property name="geometry"><rect><x>10</x><y>140</y><width>110</width><height>18</height></rect></property><property name="text"><string>Snapshot</string></property></widget>
+   <widget class="caLineEdit" name="profileAvgDiag"><property name="geometry"><rect><x>120</x><y>140</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileDiagAvg</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="caLineEdit" name="profileMaxDiag"><property name="geometry"><rect><x>230</x><y>140</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileDiagMax</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="QLabel" name="profileLabelTotal"><property name="geometry"><rect><x>10</x><y>164</y><width>110</width><height>18</height></rect></property><property name="text"><string>Total</string></property></widget>
+   <widget class="caLineEdit" name="profileAvgTotal"><property name="geometry"><rect><x>120</x><y>164</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileTotalAvg</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
+   <widget class="caLineEdit" name="profileMaxTotal"><property name="geometry"><rect><x>230</x><y>164</y><width>100</width><height>20</height></rect></property><property name="channel" stdset="0"><string notr="true">$(IOC):PLC$(ID_2)-ProfileTotalMax</string></property><property name="readOnly"><bool>true</bool></property><property name="precisionMode"><enum>caLineEdit::Channel</enum></property></widget>
   </widget>
  </widget>
  <customwidgets>

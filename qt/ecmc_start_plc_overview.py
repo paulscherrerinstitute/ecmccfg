@@ -84,7 +84,7 @@ import stat
 import tempfile
 
 sub_panel_width = 359
-sub_panel_height = 196
+sub_panel_height = 402
 
 
 def get_plcs_from_ioc(ioc: str):
