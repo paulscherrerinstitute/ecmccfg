@@ -14,7 +14,8 @@ ax${AX_GAP}.mon.ilockfwd:=ax${AX_LO}.mon.highlim and ax${AX_HI}.mon.highlim;
 ax${AX_GAP}.mon.ilockbwd:=ax${AX_LO}.mon.lowlim and ax${AX_HI}.mon.lowlim;
 
 // Can be used to disable dynamic softlimits by iocsh command ecmcParamWrite
-if(static.disableDynamicSoftlimitCalcs) {
+if (static.disableDynamicSoftlimitCalcs or ${SKIP_SOFTLIM=0})
+{
   return [];
 };
 
