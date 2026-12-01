@@ -37,6 +37,12 @@ class HardwareBoundary:
         self.home_power_model = False
         self.concurrent = {}
         self.values['HW:m0s005-BO05-RB'] = 0
+        self.values['HW:m0-LinkUp'] = 1
+        for station in (0, 5, 9, 12, 14, 25):
+            base = f'HW:m0s{station:03d}-'
+            self.values[base + 'Stat'] = (12 << 16) | 0x23
+            for field in ('Online', 'Operational', 'Alstate-Op'):
+                self.values[base + field] = 1
         self.sdo_values = {
             'HW:m0s012-SDO-MotorCurrent-': 1000,
             'HW:m0s012-SDO-StandbyCurrent-': 500,
@@ -588,7 +594,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 113)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 114)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)
@@ -644,8 +650,9 @@ class HardwareRunnerTests(unittest.TestCase):
     def test_all_cases_reference_zero_restore_velocities_and_use_expected_fields(self):
         code, report, xml = self.run_live_boundary()
         self.assertEqual(code, 0, report)
-        self.assertEqual(len(report['tests']), 99)
-        self.assertTrue(report['tests'][0]['test'].endswith('.test_el7031_motor_current_readback'))
+        self.assertEqual(len(report['tests']), 100)
+        self.assertTrue(report['tests'][0]['test'].endswith('.test_ethercat_slave_status'))
+        self.assertTrue(report['tests'][2]['test'].endswith('.test_el7031_motor_current_readback'))
         self.assertTrue(all(t['status'] == 'passed' for t in report['tests']), report)
         combined = [item['targets'] for item in report['trace']
                     if item.get('action') == 'virtual motion after manual enable' and len(item['axes']) == 2]
@@ -1332,6 +1339,15 @@ class HardwareRunnerTests(unittest.TestCase):
         code, report, _ = self.run_live_boundary(('--case', 'status'))
         self.assertEqual(code, 0, report)
         self.assertEqual(self.client.writes, [])
+
+    def test_status_rejects_stale_ethercat_pvs_without_processing_them(self):
+        for suffix in ('m0-LinkUp', 'm0s000-Stat', 'm0s009-Online',
+                       'm0s012-Operational', 'm0s025-Alstate-Op'):
+            with self.subTest(pv=suffix), patch.dict(self.client.values, {'HW:' + suffix: 0}):
+                code, report, _ = self.run_live_boundary(('--case', 'status'))
+                self.assertEqual(code, 1, report)
+                self.assertIn(suffix, report['tests'][0]['detail'])
+                self.assertEqual(self.client.writes, [])
 
     def test_motor_current_requires_successful_upload_and_matching_value(self):
         base = 'HW:m0s012-SDO-MotorCurrent-'

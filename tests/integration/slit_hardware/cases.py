@@ -12,6 +12,19 @@ from slit_virtual_motion import VIRTUAL_AXES, VIRTUAL_MOTION_NAMES, VirtualMotio
 
 
 class StatusTests(unittest.TestCase):
+    def test_ethercat_slave_status(self):
+        # Read the published values without processing the records. A forced
+        # read would hide an I/O interrupt missed during EtherCAT startup.
+        self.assertEqual(self.rig.read('m0-LinkUp'), 1, 'm0-LinkUp')
+        for station in (0, 5, 9, 12, 14, 25):
+            base = f'm0s{station:03d}-'
+            status = int(self.rig.read(base + 'Stat'))
+            self.assertEqual(status & 0x3f, 0x23,
+                             f'{base}Stat = 0x{status:x}; expected online, operational and AL state OP')
+            for field in ('Online', 'Operational', 'Alstate-Op'):
+                pv = base + field
+                self.assertEqual(self.rig.read(pv), 1, pv)
+
     def test_idle_status_and_kinematics(self):
         self.assertTrue(self.rig.healthy())
         self.assertTrue(self.rig.idle())
@@ -393,11 +406,11 @@ class ConcurrentTests(unittest.TestCase):
 
 
 GROUPS = {
+    'status': (StatusTests, ('test_ethercat_slave_status', 'test_idle_status_and_kinematics')),
     'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'command_burst': (CommandBurstTests, ('test_all_axes_command_burst_recovers',)),
     'softlimits': (SoftLimitModeTests, SOFT_LIMIT_NAMES),
     'homing': (HomingTests, HOMING_NAMES),
-    'status': (StatusTests, ('test_idle_status_and_kinematics',)),
     'motion': (MotionTests, ('test_physical_lo_both_directions', 'test_physical_hi_both_directions',
                             'test_repeated_motor_targets', 'test_motor_stop_during_move')),
     'dmov': (DmovLifecycleTests, ('test_motor_and_native_dmov_lifecycle', 'test_repeated_short_motor_moves')),

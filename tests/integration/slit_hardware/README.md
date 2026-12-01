@@ -76,7 +76,7 @@ hardware to simulated open/closed-loop variants.
 
 | Group | What is checked |
 | --- | --- |
-| `status` | Real backend, fixture identity, bus/application state, axis IDs, stopped motor/native status, no faults/warnings, coordinate agreement, virtual feedback kinematics |
+| `status` | Real backend, fixture identity, bus/application state, master link, all six configured slaves online and operational in OP, axis IDs, stopped motor/native status, no faults/warnings, coordinate agreement, virtual feedback kinematics |
 | `motion` | Each physical axis moves both directions and returns; repeated motor targets; STOP while busy and no subsequent movement; motor/native completion, atTarget and faults |
 | `dmov` | Full `DMOV/MOVN` lifecycle for physical and virtual motor moves plus a physical native move; put-notify remains incomplete while `DMOV=0` |
 | `virtual` | Center and gap round trips, explicit enable before motor and native moves, and overlapping center/gap commands through each interface. Combined blade targets are checked against the hardware envelope in either command order. |
@@ -106,7 +106,7 @@ the profile's physical envelope. Native soft limits must be enabled. The state
 machine must already be enabled. Zero-reference preparation and the encoder-power group require Startup configuration
 mode with Force ON released and encoder power control enabled.
 
-The default run contains 99 live hardware cases, including the SDO readback.
+The default run contains 100 live hardware cases. The EtherCAT status check runs first, followed by the idle and kinematics check and the SDO readback.
 Full-stroke homing and soft-limit reconfiguration remain opt-in. To select
 individual groups:
 
