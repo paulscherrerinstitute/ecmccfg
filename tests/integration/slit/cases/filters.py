@@ -23,6 +23,49 @@ class FilterTests(SettingsCase):
     def position(self):
         return self.rig.get(self.axis, '-Enc02-PosAct')
 
+    def capture_encoder_noise(self):
+        # Plant updates are slower than the IOC. Bypassed velocity is a
+        # one-cycle pulse at each position update, so CA polling can miss it.
+        client = self.rig.client
+        prefix = self.rig.prefix + 'MCU-Sampler-'
+        samples = 1500
+        self.rig.wait(lambda: client.get(prefix + 'State') == 0, 'RT sampler idle', 3)
+        session = client.get(prefix + 'Session')
+        self.assertEqual(self.rig.get(self.axis, '-SetEncIdCmd-RB'), 2,
+                         'noise capture requires encoder 2 as active feedback')
+        sources = (f'ax{self.number}.enc.actpos', f'ax{self.number}.enc.actvel')
+        for channel, source in enumerate(sources, 1):
+            client.put(prefix + f'Source{channel}', list(source.encode('ascii')) + [0])
+        client.put(prefix + 'Divisor', 1)
+        client.put(prefix + 'Samples', samples)
+        client.put(prefix + 'Cmd', 1)
+
+        def state():
+            client.put(prefix + 'State.PROC', 1)
+            return client.get(prefix + 'State')
+
+        try:
+            self.rig.wait(lambda: self.healthy() and client.get(prefix + 'Session') != session
+                          and state() in (3, 4, 5), 'encoder noise capture completes', 6)
+            self.assertEqual(state(), 3, 'encoder noise capture did not finish normally')
+            values = []
+            for channel in (1, 2):
+                name = prefix + f'Data{channel}'
+                client.put(name + '.PROC', 1)
+                self.assertEqual(client.get(name + '.NORD'), samples, name)
+                data = client.pv(name).get(count=samples, use_monitor=False, timeout=client.timeout)
+                self.assertIsNotNone(data, name)
+                self.assertEqual(len(data), samples, name)
+                self.assertTrue(all(math.isfinite(value) for value in data), name)
+                values.append(data)
+            return values
+        finally:
+            if state() in (1, 2):
+                client.put(prefix + 'Cmd', 0)
+                self.rig.wait(lambda: state() in (3, 4, 5), 'RT sampler stops', 3)
+            if state() in (3, 4, 5):
+                client.put(prefix + 'Cmd', 2)
+
     def test_position_filter_smooths_a_step_then_bypasses(self):
         self.closed()
         origin = self.position()
@@ -52,11 +95,10 @@ class FilterTests(SettingsCase):
         mechanics = self.rig.plant.physical_position(self.axis)
         self.rig.plant.inject(self.axis, encoder_noise_mm=.002)
         def rms():
-            rows = self.observe({'velocity': lambda: self.rig.get(self.axis, '-Enc02-VelAct'),
-                                 'position': self.position}, seconds=1.5, minimum=20)
-            self.assertGreater(max(r['position'] for r in rows)-min(r['position'] for r in rows), .001,
+            position, velocity = self.capture_encoder_noise()
+            self.assertGreater(max(position)-min(position), .001,
                                'model must publish real position noise')
-            return math.sqrt(sum(r['velocity']**2 for r in rows)/len(rows))
+            return math.sqrt(sum(value**2 for value in velocity)/len(velocity))
         unfiltered = rms()
         self.assertGreater(unfiltered, .02, 'noise must excite the unfiltered velocity')
         self.config('EncVelFilterEnable', 1)
