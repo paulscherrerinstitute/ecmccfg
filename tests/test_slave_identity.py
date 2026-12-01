@@ -80,7 +80,7 @@ class SlaveIdentityTests(unittest.TestCase):
         script = self.startup(responses={'EcGetSlaveRevisionNum(13)': '1376256',
                                         'EcGetSlaveSerialNum(13)': '4294967295'})
         self.assertEqual(script.records, [dict(HWFw='Unknown', HWRev='0x00150000',
-            HWSer='4294967295', HWFwStat='Not supported', HWIdStat='Available')])
+            HWSer='4294967295', HWFwStat='Not supported', HWIdStat='Available', HWOptions='')])
         self.assertEqual(script.calls, ['EcGetSlaveSdoReadSupport(13)',
                                        'EcGetSlaveRevisionNum(13)',
                                        'EcGetSlaveSerialNum(13)'])
@@ -105,7 +105,7 @@ class SlaveIdentityTests(unittest.TestCase):
                 script = self.startup({'ECMC_SDO_STRING_SUPPORTED': '1'} | env)
                 self.assertEqual(script.calls, [])
                 self.assertEqual(script.records, [dict(HWFw='Unknown', HWRev='Unknown',
-                    HWSer='Unknown', HWFwStat=status, HWIdStat=status)])
+                    HWSer='Unknown', HWFwStat=status, HWIdStat=status, HWOptions='')])
         script = self.startup({'ECMC_READ_SLAVE_IDENTITY': '0', 'READ_IDENTITY': '1'})
         self.assertEqual(len(script.calls), 3)
 
@@ -115,7 +115,7 @@ class SlaveIdentityTests(unittest.TestCase):
              'EcGetSlaveRevisionNum(13)': '1376256',
              'EcGetSlaveSerialNum(13)': '42'})
         self.assertEqual(script.records, [dict(HWFw='Unknown', HWRev='0x00150000',
-            HWSer='42', HWFwStat='No discovered SDOs', HWIdStat='Available')])
+            HWSer='42', HWFwStat='No discovered SDOs', HWIdStat='Available', HWOptions='')])
         self.assertNotIn('ecmcEpicsEnvSetSdoString', [call[0] if isinstance(call, tuple)
                                                       else call for call in script.calls])
 
@@ -127,7 +127,7 @@ class SlaveIdentityTests(unittest.TestCase):
                     {'EcGetSlaveRevisionNum(13)': result, 'EcGetSlaveSerialNum(13)': result},
                     ('Unknown', 'Unavailable/read failed'))
                 self.assertEqual(script.records, [dict(HWFw='Unknown', HWRev='Unknown',
-                    HWSer='Unknown', HWFwStat='Unavailable/read failed', HWIdStat='Read failed')])
+                    HWSer='Unknown', HWFwStat='Unavailable/read failed', HWIdStat='Read failed', HWOptions='')])
         script = self.startup({'ECMC_SDO_STRING_SUPPORTED': '1'}, firmware=('a' * 39, 'Truncated'))
         script.env.update(ECMC_SIM='1', ECMC_EC_SLAVE_NUM='14')
         script.run((ROOT / 'scripts/slaveIdentity.cmd').read_text())

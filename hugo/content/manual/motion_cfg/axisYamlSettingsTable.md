@@ -63,8 +63,8 @@ Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types
 
 | Key | Type (ECB schema) | Description | Requirement | Default |
 | --- | --- | --- | --- | --- |
-| `drive.numerator` | integer / float | Drive scale numerator; CSV uses velocity scaling, CSP uses position scaling. The schema default 0 is not a usable hardware scale. | optional; configure scaling explicitly | 0 |
-| `drive.denominator` | integer | Drive scale denominator; configure it together with numerator for the selected drive mode. | optional | 1 |
+| `drive.numerator` | integer / float / string | Drive scale numerator; CSV uses velocity scaling, CSP uses position scaling. The schema default 0 is not a usable hardware scale. | optional; configure scaling explicitly | 0 |
+| `drive.denominator` | integer / float | Drive scale denominator; configure it together with numerator for the selected drive mode. | optional | 1 |
 | `drive.type` | integer | Stepper: 0. DS402: 1 (DS402 = servos and advanced stepper drives) — 0=stepper, 1=DS402 (servo/advanced stepper). | optional | 0 |
 | `drive.control` | string | Control word EtherCAT entry — Control word EtherCAT entry. | required | — |
 | `drive.enable` | integer | Enable bit index; non-DS402 defaults to bit 0 with a warning. Ignored for DS402. | optional; non-DS402 only | 0 |
@@ -94,7 +94,7 @@ Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types
 | Key | Type (ECB schema) | Description | Requirement | Default |
 | --- | --- | --- | --- | --- |
 | `encoder.numerator` | integer / string / float | Encoder scale numerator in engineering units. The schema default 0 is not a usable hardware scale. | optional; configure scaling explicitly | 0.0 |
-| `encoder.denominator` | integer | Scaling denominator example 4096 ticks per 360 degree — Scaling denominator (e.g. ticks per rev). | optional | 1 |
+| `encoder.denominator` | integer / float / string | Scaling denominator example 4096 ticks per 360 degree — Scaling denominator (e.g. ticks per rev). | optional | 1 |
 | `encoder.type` | integer | Type: 0=Incremental, 1=Absolute — 0=incremental, 1=absolute. | optional | 0 |
 | `encoder.bits` | integer | Bit count used for ecmc's encoder value; does not alter the raw EtherCAT slave value — Bit count used for ecmc's encoder value; it does not alter the raw EtherCAT slave value. | optional | 16 |
 | `encoder.absBits` | integer | Absolute bit count (for absolute encoders) always least significant part of 'bits' — Absolute bit count (LSBs of `bits`). | optional | 25 |
@@ -296,7 +296,7 @@ Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types
 | `monitoring.velocityDifference.time.drive` | integer | Time allowed outside max diff velo before system disables drive (EtherCAT cycles) — Legacy cycle/sample value; prefer monitoring.velocityDifference.timeMs.drive. | optional block; supply enable, max and timeMs.trajectory (or time.trajectory); drive delay optional | — |
 | `monitoring.velocityDifference.timeMs.trajectory` | integer / float | Preferred duration in milliseconds; alternative to monitoring.velocityDifference.time.trajectory. Converted using ECMC real-time sample rate at IOC startup. Rounded up to whole cycles. | optional block; supply enable, max and timeMs.trajectory (or time.trajectory); drive delay optional | — |
 | `monitoring.velocityDifference.timeMs.drive` | integer / float | Preferred duration in milliseconds; alternative to monitoring.velocityDifference.time.drive. Converted using ECMC real-time sample rate at IOC startup. Rounded up to whole cycles. | optional block; supply enable, max and timeMs.trajectory (or time.trajectory); drive delay optional | — |
-| `monitoring.stall.enable` | boolean | Boolean true/false (preferred); integer 1/0 also accepted by both backends — Stall monitoring requires target monitoring. Use boolean true/false with either backend; integer 1/0 is also accepted for compatibility. timeout is in EtherCAT cycles; factor is dimensionless. Millisecond alternatives are preferred; do not specify both forms of the same parameter. | optional | — |
+| `monitoring.stall.enable` | boolean / integer | Boolean true/false (preferred); integer 1/0 also accepted by both backends — Stall monitoring requires target monitoring. Use boolean true/false with either backend; integer 1/0 is also accepted for compatibility. timeout is in EtherCAT cycles; factor is dimensionless. Millisecond alternatives are preferred; do not specify both forms of the same parameter. | optional | — |
 | `monitoring.stall.time.timeout` | integer | If not at target after "timeout" cycles after trajectory generator is ready then drive will disable — Legacy cycle/sample value; prefer monitoring.stall.time.timeoutMs. | optional | — |
 | `monitoring.stall.time.factor` | integer / float | Measures duration of last motion command (busy high edge to busy low edge). The new timeout will be defined as this duration multiplied by this factor. The timeout finally used for stall detection will be the longest (of time.timeout and calculated from time.factor). | optional | — |
 | `monitoring.stall.time.timeoutMs` | integer / float | Preferred duration in milliseconds; alternative to monitoring.stall.time.timeout. Converted using ECMC real-time sample rate at IOC startup. Rounded up to whole cycles. | optional | — |

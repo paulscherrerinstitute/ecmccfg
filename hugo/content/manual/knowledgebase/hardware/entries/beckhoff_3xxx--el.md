@@ -58,6 +58,8 @@ for naming, direction and inclusion rules.
 - [ecmcELM3004.cmd](#snippet-ecmcelm3004)
 - [ecmcELM3146.cmd](#snippet-ecmcelm3146)
 - [ecmcELM3148.cmd](#snippet-ecmcelm3148)
+- [ecmcELM3348.cmd](#snippet-ecmcelm3348)
+- [ecmcELM3348_Channel.cmd](#snippet-ecmcelm3348_channel)
 - [ecmcELM3504-XXXX.cmd](#snippet-ecmcelm3504-xxxx)
 - [ecmcELM3504_F32_Scalar.cmd](#snippet-ecmcelm3504_f32_scalar)
 - [ecmcELM3504_Scalar.cmd](#snippet-ecmcelm3504_scalar)
@@ -838,6 +840,34 @@ Documented configuration options:
 | `control${ECMC_CH}` | `16 bits (legacy)` | Output (master → slave) | `0x70${CH_index}0:0x01 (PDO ${ECMC_PDO_Ctrl}, SM 2)` | `—` | [L247](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3148.cmd#L247) |
 | `status${ECMC_CH}` | `S32` | Input (slave → master) | `0x60${CH_index}0:0x1 (PDO ${ECMC_PDO_Stat}, SM 3)` | `—` | [L250](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3148.cmd#L250) |
 | `ec$(ECMC_EC_MASTER_ID).s${ECMC_EC_SLAVE_NUM}.mm.analogInputArray${ECMC_CH}` | `S32` | Input (slave → master) | `ec$(ECMC_EC_MASTER_ID).s${ECMC_EC_SLAVE_NUM}.analogInputArray${ECMC_CH}_1; bytes $(ECMC_EC_ARRAY_BYTE_SIZE)` | `—` | [L256](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3148.cmd#L256) |
+
+<a id="snippet-ecmcelm3348"></a>
+
+## ecmcELM3348.cmd
+
+[Source: hardware/Beckhoff_3XXX/EL/ecmcELM3348.cmd](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348.cmd)
+
+Referenced hardware snippets (may be conditional):
+
+- [Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_3xxx--el.md#snippet-ecmcelm3348_channel" >}})
+
+No direct entry declarations; follow the referenced snippets above.
+
+<a id="snippet-ecmcelm3348_channel"></a>
+
+## ecmcELM3348_Channel.cmd
+
+[Source: hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd)
+
+| Entry identifier | Type | Direction | Object / data source | Condition prefix | Source |
+| --- | --- | --- | --- | --- | --- |
+| `sampleCount${CH_ID}` | `U8` | Input (slave → master) | `${STATUS_ENTRY}:0x01 (PDO ${STATUS_PDO}, SM 3)` | `—` | [L2](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L2) |
+| `status${CH_ID}` | `U8` | Input (slave → master) | `${STATUS_ENTRY}:0x09 (PDO ${STATUS_PDO}, SM 3)` | `—` | [L4](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L4) |
+| `statusWordPadding${CH_ID}` | `U16; update=0` | Input (slave → master) | `0x0000:0x00 (PDO ${STATUS_PDO}, SM 3)` | `—` | [L5](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L5) |
+| `timestamp01_l32` | `U32` | Input (slave → master) | `0x6005:0x01 (PDO 0x1a09, SM 3)` | `${TIMESTAMP_CMD}` | [L8](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L8) |
+| `timestamp01_u32` | `U32` | Input (slave → master) | `0x6005:0x02 (PDO 0x1a09, SM 3)` | `${TIMESTAMP_CMD}` | [L9](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L9) |
+| `analogInput${CH_ID}` | `F32` | Input (slave → master) | `${VALUE_ENTRY}:0x01 (PDO ${VALUE_PDO}, SM 3)` | `—` | [L11](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L11) |
+| `AI${CH_ID}` | `—` | — | `Alias of analogInput${CH_ID}` | `—` | [L12](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L12) |
 
 <a id="snippet-ecmcelm3504-xxxx"></a>
 

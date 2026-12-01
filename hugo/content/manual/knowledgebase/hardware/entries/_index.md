@@ -47,7 +47,7 @@ versus scaled feedback on the [Nanotec N6]({{< relref "/manual/knowledgebase/har
 | [Beckhoff_2XXX/EP]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_2xxx--ep.md" >}}) | 3 | 14 |
 | [Beckhoff_2XXX/EPP]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_2xxx--epp.md" >}}) | 2 | 0 |
 | [Beckhoff_3XXX]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_3xxx.md" >}}) | 3 | 9 |
-| [Beckhoff_3XXX/EL]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_3xxx--el.md" >}}) | 55 | 199 |
+| [Beckhoff_3XXX/EL]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_3xxx--el.md" >}}) | 57 | 206 |
 | [Beckhoff_3XXX/EP]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_3xxx--ep.md" >}}) | 5 | 47 |
 | [Beckhoff_4XXX]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_4xxx.md" >}}) | 2 | 4 |
 | [Beckhoff_4XXX/EL]({{< relref "/manual/knowledgebase/hardware/entries/beckhoff_4xxx--el.md" >}}) | 22 | 14 |

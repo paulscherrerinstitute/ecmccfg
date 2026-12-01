@@ -75,6 +75,7 @@ for naming, direction and inclusion rules.
 Documented configuration options:
 
 - [out] SDO 0x1011:01 --> 1684107116 \b reset
+- FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 
 Referenced hardware snippets (may be conditional):
 
@@ -91,6 +92,7 @@ No direct entry declarations; follow the referenced snippets above.
 Documented configuration options:
 
 - [out] SDO 0x1011:01 --> 1684107116 \b reset
+- FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 
 Referenced hardware snippets (may be conditional):
 
@@ -112,6 +114,7 @@ Documented configuration options:
 - EXT_DIAG Actual velocity/torque and CSP following error, default 0.
 - TP_DC Touch-probe 1 timestamps, default 0; requires TP=1.
 - AUTOTUNE Load tuning records, default 1.
+- FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 
 Referenced hardware snippets (may be conditional):
 
@@ -125,34 +128,38 @@ No direct entry declarations; follow the referenced snippets above.
 
 [Source: hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd)
 
+Documented configuration options:
+
+- FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
+
 | Entry identifier | Type | Direction | Object / data source | Condition prefix | Source |
 | --- | --- | --- | --- | --- | --- |
-| `driveControl01` | `U16` | Output (master → slave) | `0x7010:0x01 (PDO 0x1600, SM 2)` | `—` | [L22](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L22) |
-| `velocitySetpoint01` | `S32` | Output (master → slave) | `0x7010:0x06 (PDO 0x1601, SM 2)` | `—` | [L23](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L23) |
-| `touchProbeControl01` | `16 bits (legacy)` | Output (master → slave) | `0x7001:0x1 (PDO 0x1607, SM 2)` | `—` | [L24](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L24) |
-| `positionActual01` | `U32` | Input (slave → master) | `0x6000:0x11 (PDO 0x1a00, SM 3)` | `—` | [L27](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L27) |
-| `driveStatus01` | `U16` | Input (slave → master) | `0x6010:0x01 (PDO 0x1a01, SM 3)` | `—` | [L28](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L28) |
-| `voltageActual01` | `16 bits (legacy)` | Input (slave → master) | `0x6010:0x11 (PDO 0x1a04, SM 3)` | `—` | [L29](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L29) |
-| `temperatureActual01` | `16 bits (legacy)` | Input (slave → master) | `0x6010:0x13 (PDO 0x1a05, SM 3)` | `—` | [L30](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L30) |
-| `touchProbeStatus01` | `16 bits (legacy)` | Input (slave → master) | `0x6001:0x1 (PDO 0x1a07, SM 3)` | `—` | [L31](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L31) |
-| `touchProbePositionPos01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x11 (PDO 0x1a08, SM 3)` | `—` | [L32](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L32) |
-| `touchProbePositionNeg01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x12 (PDO 0x1a09, SM 3)` | `—` | [L33](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L33) |
-| `binaryInputs01` | `16 bits (legacy)` | Input (slave → master) | `0x6020:0x1 (PDO 0x1a10, SM 3)` | `—` | [L34](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L34) |
-| `touchProbeTimestampPos01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x15 (PDO 0x1a11, SM 3)` | `—` | [L35](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L35) |
-| `touchProbeTimestampNeg01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x16 (PDO 0x1a12, SM 3)` | `—` | [L36](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L36) |
-| `positionActual01_2` | `32 bits (legacy)` | Input (slave → master) | `0x6000:0x15 (PDO 0x1a15, SM 3)` | `—` | [L37](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L37) |
-| `driveControl02` | `U16` | Output (master → slave) | `0x7110:0x01 (PDO 0x1680, SM 2)` | `—` | [L45](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L45) |
-| `velocitySetpoint02` | `S32` | Output (master → slave) | `0x7110:0x06 (PDO 0x1681, SM 2)` | `—` | [L46](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L46) |
-| `touchProbeControl02` | `16 bits (legacy)` | Output (master → slave) | `0x7101:0x1 (PDO 0x1687, SM 2)` | `—` | [L47](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L47) |
-| `positionActual02` | `U32` | Input (slave → master) | `0x6100:0x11 (PDO 0x1a80, SM 3)` | `—` | [L50](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L50) |
-| `driveStatus02` | `U16` | Input (slave → master) | `0x6110:0x01 (PDO 0x1a81, SM 3)` | `—` | [L51](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L51) |
-| `touchProbeStatus02` | `16 bits (legacy)` | Input (slave → master) | `0x6101:0x1 (PDO 0x1a87, SM 3)` | `—` | [L52](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L52) |
-| `touchProbePositionPos02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x11 (PDO 0x1a88, SM 3)` | `—` | [L53](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L53) |
-| `touchProbePositionNeg02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x12 (PDO 0x1a89, SM 3)` | `—` | [L54](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L54) |
-| `binaryInputs02` | `16 bits (legacy)` | Input (slave → master) | `0x6120:0x1 (PDO 0x1a90, SM 3)` | `—` | [L55](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L55) |
-| `touchProbeTimestampPos02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x15 (PDO 0x1a91, SM 3)` | `—` | [L56](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L56) |
-| `touchProbeTimestampNeg02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x16 (PDO 0x1a92, SM 3)` | `—` | [L57](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L57) |
-| `positionActual02_2` | `U32` | Input (slave → master) | `0x6100:0x15 (PDO 0x1a95, SM 3)` | `—` | [L60](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L60) |
+| `driveControl01` | `U16` | Output (master → slave) | `0x7010:0x01 (PDO 0x1600, SM 2)` | `—` | [L23](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L23) |
+| `velocitySetpoint01` | `S32` | Output (master → slave) | `0x7010:0x06 (PDO 0x1601, SM 2)` | `—` | [L24](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L24) |
+| `touchProbeControl01` | `16 bits (legacy)` | Output (master → slave) | `0x7001:0x1 (PDO 0x1607, SM 2)` | `—` | [L25](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L25) |
+| `positionActual01` | `U32` | Input (slave → master) | `0x6000:0x11 (PDO 0x1a00, SM 3)` | `—` | [L28](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L28) |
+| `driveStatus01` | `U16` | Input (slave → master) | `0x6010:0x01 (PDO 0x1a01, SM 3)` | `—` | [L29](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L29) |
+| `voltageActual01` | `16 bits (legacy)` | Input (slave → master) | `0x6010:0x11 (PDO 0x1a04, SM 3)` | `—` | [L30](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L30) |
+| `temperatureActual01` | `16 bits (legacy)` | Input (slave → master) | `0x6010:0x13 (PDO 0x1a05, SM 3)` | `—` | [L31](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L31) |
+| `touchProbeStatus01` | `16 bits (legacy)` | Input (slave → master) | `0x6001:0x1 (PDO 0x1a07, SM 3)` | `—` | [L32](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L32) |
+| `touchProbePositionPos01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x11 (PDO 0x1a08, SM 3)` | `—` | [L33](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L33) |
+| `touchProbePositionNeg01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x12 (PDO 0x1a09, SM 3)` | `—` | [L34](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L34) |
+| `binaryInputs01` | `16 bits (legacy)` | Input (slave → master) | `0x6020:0x1 (PDO 0x1a10, SM 3)` | `—` | [L35](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L35) |
+| `touchProbeTimestampPos01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x15 (PDO 0x1a11, SM 3)` | `—` | [L36](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L36) |
+| `touchProbeTimestampNeg01_1` | `32 bits (legacy)` | Input (slave → master) | `0x6001:0x16 (PDO 0x1a12, SM 3)` | `—` | [L37](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L37) |
+| `positionActual01_2` | `32 bits (legacy)` | Input (slave → master) | `0x6000:0x15 (PDO 0x1a15, SM 3)` | `—` | [L38](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L38) |
+| `driveControl02` | `U16` | Output (master → slave) | `0x7110:0x01 (PDO 0x1680, SM 2)` | `—` | [L46](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L46) |
+| `velocitySetpoint02` | `S32` | Output (master → slave) | `0x7110:0x06 (PDO 0x1681, SM 2)` | `—` | [L47](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L47) |
+| `touchProbeControl02` | `16 bits (legacy)` | Output (master → slave) | `0x7101:0x1 (PDO 0x1687, SM 2)` | `—` | [L48](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L48) |
+| `positionActual02` | `U32` | Input (slave → master) | `0x6100:0x11 (PDO 0x1a80, SM 3)` | `—` | [L51](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L51) |
+| `driveStatus02` | `U16` | Input (slave → master) | `0x6110:0x01 (PDO 0x1a81, SM 3)` | `—` | [L52](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L52) |
+| `touchProbeStatus02` | `16 bits (legacy)` | Input (slave → master) | `0x6101:0x1 (PDO 0x1a87, SM 3)` | `—` | [L53](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L53) |
+| `touchProbePositionPos02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x11 (PDO 0x1a88, SM 3)` | `—` | [L54](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L54) |
+| `touchProbePositionNeg02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x12 (PDO 0x1a89, SM 3)` | `—` | [L55](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L55) |
+| `binaryInputs02` | `16 bits (legacy)` | Input (slave → master) | `0x6120:0x1 (PDO 0x1a90, SM 3)` | `—` | [L56](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L56) |
+| `touchProbeTimestampPos02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x15 (PDO 0x1a91, SM 3)` | `—` | [L57](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L57) |
+| `touchProbeTimestampNeg02_1` | `32 bits (legacy)` | Input (slave → master) | `0x6101:0x16 (PDO 0x1a92, SM 3)` | `—` | [L58](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L58) |
+| `positionActual02_2` | `U32` | Input (slave → master) | `0x6100:0x15 (PDO 0x1a95, SM 3)` | `—` | [L61](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_7XXX/EL/ecmcED7062_TPDC.cmd#L61) |
 
 <a id="snippet-ecmcel7031"></a>
 
@@ -368,6 +375,7 @@ Documented configuration options:
 
 Documented configuration options:
 
+- FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 - [out] SDO 0x1011:01 --> 1684107116 \b reset
 
 Referenced hardware snippets (may be conditional):
@@ -384,6 +392,7 @@ No direct entry declarations; follow the referenced snippets above.
 
 Documented configuration options:
 
+- FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 - [out] SDO 0x1011:01 --> 1684107116 \b reset
 
 Referenced hardware snippets (may be conditional):
@@ -405,6 +414,7 @@ Documented configuration options:
 - DIAG Shared voltage/temperature, default 1.
 - EXT_DIAG Actual velocity/torque and CSP following error, default 0.
 - TP_DC Touch-probe 1 timestamps, default 0; requires TP=1.
+- FAN 0 (default) or 1 for an installed ZB8610 fan cartridge.
 - AUTOTUNE Load tuning records, default 1.
 
 Referenced hardware snippets (may be conditional):
@@ -474,7 +484,7 @@ No direct entry declarations; follow the referenced snippets above.
 Documented configuration options:
 
 - WATCHDOG_DIVIDER Watchdog divider, default 2498 (100 us tick)
-- WATCHDOG_INTERVALS Watchdog intervals, default 1000 (100 ms)
+- WATCHDOG_INTERVALS Watchdog intervals, default 2000 (200 ms)
 - [out] SDO 0x1011:01 --> 1684107116 \b reset
 
 Referenced hardware snippets (may be conditional):

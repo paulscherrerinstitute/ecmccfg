@@ -96,13 +96,13 @@ rejects(bad.test_position_filter_smooths_a_step_then_bypasses)
 
 for defect in (None, 'ignored_velocity_filter', 'dead_noise'):
     case = make(FilterTests, defect)
-    def observe(readers, seconds, minimum, case=case):
+    def capture_encoder_noise(case=case):
         filtered = case.rig.values.get('EncVelFilterEnable') and case.rig.defect != 'ignored_velocity_filter'
         velocity = .01 if filtered else .2
         amplitude = 0 if case.rig.defect == 'dead_noise' else .002
-        return [{'velocity': velocity*(-1 if i%2 else 1),
-                 'position': amplitude*(-1 if i%2 else 1)} for i in range(40)]
-    case.observe = observe
+        signs = [(-1 if i % 2 else 1) for i in range(40)]
+        return [amplitude*sign for sign in signs], [velocity*sign for sign in signs]
+    case.capture_encoder_noise = capture_encoder_noise
     if defect: rejects(case.test_velocity_filter_attenuates_noise_and_bypass_restores_it)
     else: case.test_velocity_filter_attenuates_noise_and_bypass_restores_it()
 
