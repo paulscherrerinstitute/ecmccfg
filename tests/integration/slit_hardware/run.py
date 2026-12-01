@@ -17,6 +17,7 @@ from slit_hardware.rig import Client, Rig, validate_profile
 
 DEFAULT_PROFILE = Path(__file__).with_name('profile.json')
 DEFAULT_REPORT = ROOT/'test-results/slit-hardware/slit-hardware-report.json'
+DOMAIN_FAILURE_COUNTER = 'm0-Dom-FailCntrTot'
 
 
 class Result(unittest.TextTestResult):
@@ -58,6 +59,14 @@ def write_reports(path, document):
         case = ET.SubElement(suite, 'testcase', name=item['test'], time=str(item['seconds']))
         if item['status'] != 'passed':
             ET.SubElement(case, 'failure' if item['status'] == 'failed' else 'error').text = item['detail']
+    counter = document.get('domain_failure_counter')
+    if counter is not None:
+        case = ET.SubElement(suite, 'testcase', name='domain_failure_counter', time='0')
+        if 'error' in counter:
+            ET.SubElement(case, 'error').text = counter['error']
+        elif counter['start'] != counter['end']:
+            ET.SubElement(case, 'failure').text = (
+                f"{counter['pv']} changed from {counter['start']} to {counter['end']}")
     # Preflight and cleanup failures must also be visible to JUnit consumers.
     for name, detail in [('runner', document.get('error')),
                          ('cleanup', '\n'.join(document['cleanup_errors']))]:
@@ -112,6 +121,13 @@ def main(argv=None):
     try:
         rig.homing_session = groups == ['homing']
         rig.guard()
+        counter = {'pv': args.prefix + DOMAIN_FAILURE_COUNTER}
+        document['domain_failure_counter'] = counter
+        try:
+            counter['start'] = int(rig.read(DOMAIN_FAILURE_COUNTER))
+        except Exception as error:
+            counter['error'] = f"Could not read {counter['pv']} at start: {error}"
+            raise
         if groups == ['homing']:
             from slit_hardware.homing import check_homing_support
             check_homing_support(rig)
@@ -147,6 +163,21 @@ def main(argv=None):
     finally:
         try:
             document['cleanup_errors'] = rig.cleanup()
+            counter = document.get('domain_failure_counter')
+            if counter is not None and 'start' in counter:
+                try:
+                    counter['end'] = int(rig.read(DOMAIN_FAILURE_COUNTER))
+                except Exception as error:
+                    counter['error'] = f"Could not read {counter['pv']} at end: {error}"
+                    print(counter['error'], file=sys.stderr)
+                    if code == 0:
+                        code = 1
+                else:
+                    if counter['end'] != counter['start']:
+                        print(f"{counter['pv']} changed from {counter['start']} to {counter['end']}",
+                              file=sys.stderr)
+                        if code == 0:
+                            code = 1
             document['final_snapshot'] = rig.snapshot()
             document['trace'] = rig.trace
             if result is not None: document['tests'] = result.records

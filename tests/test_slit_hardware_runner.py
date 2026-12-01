@@ -38,6 +38,7 @@ class HardwareBoundary:
         self.concurrent = {}
         self.values['HW:m0s005-BO05-RB'] = 0
         self.values['HW:m0-LinkUp'] = 1
+        self.values['HW:m0-Dom-FailCntrTot'] = 7
         for station in (0, 5, 9, 12, 14, 25):
             base = f'HW:m0s{station:03d}-'
             self.values[base + 'Stat'] = (12 << 16) | 0x23
@@ -1339,6 +1340,36 @@ class HardwareRunnerTests(unittest.TestCase):
         code, report, _ = self.run_live_boundary(('--case', 'status'))
         self.assertEqual(code, 0, report)
         self.assertEqual(self.client.writes, [])
+
+    def test_domain_failure_counter_surrounds_single_selected_case(self):
+        pv = 'HW:m0-Dom-FailCntrTot'
+        get = self.client.get
+        for end in (7, 8, 0, None):
+            with self.subTest(end=end):
+                counts = iter((7, end))
+
+                def read(name):
+                    if name != pv:
+                        return get(name)
+                    count = next(counts)
+                    if count is None:
+                        raise RuntimeError('PV disconnected')
+                    return count
+
+                with patch.object(self.client, 'get', side_effect=read):
+                    code, report, xml = self.run_live_boundary(('--case', 'status', '--startat', '2'))
+                self.assertEqual(code, 0 if end == 7 else 1, report)
+                self.assertEqual(len(report['tests']), 1)
+                self.assertTrue(report['tests'][0]['test'].endswith('.test_idle_status_and_kinematics'))
+                counter = report['domain_failure_counter']
+                self.assertEqual(counter['start'], 7)
+                case = xml.find("testcase[@name='domain_failure_counter']")
+                if end is None:
+                    self.assertIn('PV disconnected', case.findtext('error'))
+                else:
+                    self.assertEqual(counter['end'], end)
+                    self.assertEqual(case.findtext('failure') is None, end == 7)
+                self.assertEqual(self.client.writes, [])
 
     def test_status_rejects_stale_ethercat_pvs_without_processing_them(self):
         for suffix in ('m0-LinkUp', 'm0s000-Stat', 'm0s009-Online',

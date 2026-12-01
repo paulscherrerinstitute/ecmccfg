@@ -161,7 +161,11 @@ configuration. A failed check stops the suite.
 JSON and JUnit XML reports are written to `test-results/slit-hardware/` by
 default; use `--report /path/report.json` to choose another location. Reports
 include per-test status snapshots, failure details, completed move traces and
-cleanup errors. These are client-side checks through EPICS; they cannot prove
+cleanup errors. Each run reads `HWSLIT:m0-Dom-FailCntrTot` after the fixture
+identity check and again after cleanup. The count must stay the same for that
+run. Both readings are reported in JSON, and JUnit includes the counter verdict.
+This check also applies to a single case selected by `--test` or `--startat`.
+These are client-side checks through EPICS; they cannot prove
 real-time timing or independently measure physical motion of the counter-only
 axis. They have not yet been run against the physical rack.
 
