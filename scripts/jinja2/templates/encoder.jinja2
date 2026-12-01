@@ -24,9 +24,14 @@ epicsEnvSet(ECMC_ENC_CFG_ID,${ECMC_CONFIG_RETURN_VAL})
       # Warning: No encoder position link specified.
     {%- endif  %}
 {%- else  %}
-    ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ encoder.position }}","ax${ECMC_AXIS_NO}.enc.actpos")"
-    ecmcFileExist("${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd",1)
-    ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd" "EC_PATH={{ encoder.position }},ROLE=Enc,AX_NAME={{ epicsName }}"
+    ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ encoder.position }}' like 'plcs.*') or ('{{ encoder.position }}' like 'ax*')","%d")
+    ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ encoder.position }},ax${ECMC_AXIS_NO}.enc.actpos,0)"
+    ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ encoder.position }}","ax${ECMC_AXIS_NO}.enc.actpos")"
+    ${ECMC_LINK_FALSE}ecmcFileExist("${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd",1)
+    ${ECMC_LINK_FALSE}${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd" "EC_PATH={{ encoder.position }},ROLE=Enc,AX_NAME={{ epicsName }}"
+    ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    epicsEnvUnset(ECMC_LINK_INTERNAL)
 {%- endif  %}
 
 {# #- The base control word is not used in ecmc. All other bits are linked based on the the control word, see below.. #}
@@ -66,7 +71,12 @@ ecmcConfigOrDie "Cfg.SetAxisEncOffset(${ECMC_AXIS_NO},{{ encoder.absOffset }})"
 {%- if encoder.error is defined %}
     {%- for bit in encoder.error %}
         {%- if bit is string %}
-            ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ bit }}","ax${ECMC_AXIS_NO}.enc.alarm{{loop.index0}}")"
+            ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ bit }}' like 'plcs.*') or ('{{ bit }}' like 'ax*')","%d")
+            ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+            ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ bit }},ax${ECMC_AXIS_NO}.enc.alarm{{loop.index0}},1)"
+            ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ bit }}","ax${ECMC_AXIS_NO}.enc.alarm{{loop.index0}}")"
+            ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+            epicsEnvUnset(ECMC_LINK_INTERNAL)
         {%- else  %}
             ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ encoder.status }}.{{ bit }}","ax${ECMC_AXIS_NO}.enc.alarm{{loop.index0}}")"
         {%- endif %}

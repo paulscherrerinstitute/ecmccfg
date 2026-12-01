@@ -89,6 +89,8 @@ inline lines are appended after the file content.
 
 ## Related pages
 
+- [Realtime data links]({{< relref "/manual/motion_cfg/data_links.md" >}}): direct scalar feedback and monitor input links from PLCs or axes.
+
 - [YAML configuration]({{< relref "/manual/motion_cfg/axisYaml.md" >}})
 - [legacy motion]({{< relref "/manual/motion_cfg/legacy.md" >}})
 - [PLC configuration]({{< relref "/manual/plc_cfg/_index.md" >}})

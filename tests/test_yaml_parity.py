@@ -83,6 +83,29 @@ class YamlParityTests(unittest.TestCase):
             with self.subTest(fixture=source.name):
                 self.compare(source)
 
+    def test_realtime_data_links(self):
+        base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
+        for source_name in ('plcs.plc0.static.position', 'ax2.enc.actpos',
+                            '${ENC_SOURCE}', 'ec0.s3.Position'):
+            with self.subTest(source=source_name), tempfile.TemporaryDirectory() as tmp:
+                document = copy.deepcopy(base)
+                document['encoder']['position'] = source_name
+                document['input']['limit']['forward'] = '${LIMIT_SOURCE}'
+                source = Path(tmp) / 'data-links.yaml'
+                source.write_text(self.yaml.safe_dump(document))
+                output = '\n'.join(self.compare(source))
+                self.assertIn(f"('{source_name}' like 'plcs.*')", output)
+                self.assertIn(f'Cfg.LinkDataToObject({source_name},ax${{ECMC_AXIS_NO}}.enc.actpos,0)', output)
+                self.assertIn('Cfg.LinkEcEntryToObject', output)
+                self.assertIn('Cfg.LinkDataToObject(${LIMIT_SOURCE},ax${ECMC_AXIS_NO}.mon.highlim,1)', output)
+                self.assertIn('${ECMC_LINK_FALSE}ecmcGetSlaveIdFromEcPath', output)
+                self.assertIn('${ECMC_LINK_TRUE}epicsEnvSet(ECMC_SID_TEMP,-1)', output)
+                self.assertNotIn('ecmcExit', output)
+                source.write_text(self.yaml.safe_dump(dict(encoder=document['encoder'])))
+                output = '\n'.join(self.compare(source, 'encoder'))
+                self.assertIn(f'Cfg.LinkDataToObject({source_name},ax${{ECMC_AXIS_NO}}.enc.actpos,0)', output)
+                self.assertIn('${ECMC_LINK_FALSE}ecmcGetSlaveIdFromEcPath', output)
+
     def test_repository_yaml_smoke(self):
         manifest = ROOT / 'tests/fixtures/yaml_smoke.txt'
         for line in manifest.read_text().splitlines():

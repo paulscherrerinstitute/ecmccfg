@@ -35,7 +35,12 @@
         ecmcLogBufferWrite("WARNING","Drive enabled status bit defined but not used in DS402 mode.")
     {%- endif %}
     ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.control }}","ax${ECMC_AXIS_NO}.drv.control")"
-    ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.status }}","ax${ECMC_AXIS_NO}.drv.status")"
+    ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ drive.status }}' like 'plcs.*') or ('{{ drive.status }}' like 'ax*')","%d")
+    ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ drive.status }},ax${ECMC_AXIS_NO}.drv.status,2)"
+    ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.status }}","ax${ECMC_AXIS_NO}.drv.status")"
+    ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    epicsEnvUnset(ECMC_LINK_INTERNAL)
 {%- endif %}
 
 {#- Todo: add more types, add default type #}
@@ -63,7 +68,12 @@ ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd" "EC_PATH={{ drive.setp
 {%- if drive.error is defined %}
     {%- for bit in drive.error %}
         {%- if bit is string %}
-            ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ bit }}","ax${ECMC_AXIS_NO}.drv.alarm{{loop.index0}}")"
+            ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ bit }}' like 'plcs.*') or ('{{ bit }}' like 'ax*')","%d")
+            ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+            ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ bit }},ax${ECMC_AXIS_NO}.drv.alarm{{loop.index0}},1)"
+            ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ bit }}","ax${ECMC_AXIS_NO}.drv.alarm{{loop.index0}}")"
+            ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+            epicsEnvUnset(ECMC_LINK_INTERNAL)
         {%- else  %}
             ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.status }}.{{ bit }}","ax${ECMC_AXIS_NO}.drv.alarm{{loop.index0}}")"
         {%- endif  %}
