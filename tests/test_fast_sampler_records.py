@@ -7,7 +7,10 @@ class SamplerRecords(unittest.TestCase):
         for i in range(1,33):
             self.assertIn(f'MCU-Sampler-Source{i}"',db)
             self.assertIn(f'MCU-Sampler-Data{i}"',db)
-        self.assertEqual(db.count('field(NELM, "65536")'),32)
+        self.assertEqual(db.count('field(NELM, "4096")'),32)
+        self.assertEqual(db.count('field(SCAN, "I/O Intr")'),32)
+        for param in ("PUBLISH_RATE", "PUBLISH_RATE_ACT", "SEQUENCE", "FIRST_CYCLE", "DROPPED"):
+            self.assertIn(f"SAMPLER_{param}",db)
         self.assertEqual(db.count('field(DTYP, "asynOctetWrite")'),32)
         for i in range(1,33):
             self.assertIn(f'record(waveform,"$(P)MCU-Sampler-Source{i}")',db)
