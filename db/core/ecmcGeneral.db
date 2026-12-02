@@ -145,6 +145,66 @@ record(ai,"$(P)MCU-ThdExeAvg"){
   field(EGU,  "ns")
 }
 
+record(ai,"$(P)MCU-ThdExeNoCbAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.noCallbacks.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeNoCbMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.noCallbacks.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeNoCbCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.noCallbacks.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-ThdExeCbAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeCbMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeCbCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
 record(ai,"$(P)MCU-ThdSndMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
