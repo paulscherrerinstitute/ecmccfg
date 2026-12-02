@@ -17,6 +17,35 @@ It checks the existing startup file without introducing another configuration
 language or changing IOC runtime behavior. Run it with
 `./scripts/validate-startup startup.cmd`.
 
+## RT scalar publication staggering (ECMC 11.2.3)
+
+For release-candidate validation, enable the recommended balanced mode in the
+IOC startup file before `iocInit`:
+
+```iocsh
+epicsEnvSet("ECMC_ASYN_STAGGER","balanced")
+```
+
+The startup-only planner distributes axis and EtherCAT slave scalar refreshes
+according to group size and configured sampling interval. It does not change
+`T_SMP_MS`, the RT loop period, waveform hooks or per-cycle asyn callback
+dispatch. Related scalar parameters within the same group and sampling
+interval retain a common initial phase; forced updates remain immediate.
+
+Use `ECMC_ASYN_STAGGER=off` to explicitly select original behavior or
+`ECMC_ASYN_STAGGER=legacy` for ID-based axis and slave staggering.
+The new setting overrides the experimental `ECMC_ASYN_STAGGER_BALANCED`,
+`ECMC_ASYN_STAGGER_SLAVES` and `ECMC_ASYN_STAGGER_AXES` switches.
+When the new setting is absent, those switches still work; when all are
+absent, staggering remains disabled during release-candidate validation.
+Unrecognized new setting values disable staggering and produce a startup warning.
+
+For timing measurements only, enable `ECMC_THREAD_ASYN_PROFILE=1` before
+IOC initialization and inspect MCU thread execution, asyn dispatch and scalar
+workload histogram PVs. The planner estimates scalar refresh counts rather
+than actual value-change or callback costs. Waveforms, 1-cycle publication and
+unclassified parameter groups are excluded.
+
 ## [License](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/LICENSE)
 
 This program is free software; you can redistribute it and/or modify
