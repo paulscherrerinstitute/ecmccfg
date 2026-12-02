@@ -24,7 +24,7 @@ class ThreadTiming(unittest.TestCase):
         self.assertIn('$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.max',db)
         self.assertIn('record(ai,"$(P)MCU-ThdExeCbCnt")',db)
         self.assertIn('$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.count',db)
-        self.assertEqual(db.count('$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.'),12)
+        self.assertEqual(db.count('$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.'),42)
         self.assertIn('record(ai,"$(P)MCU-AsynProfile")',db)
         self.assertIn('$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.profile.enabled',db)
         self.assertIn('record(ai,"$(P)MCU-AsynDispatchAvg")',db)
@@ -49,6 +49,11 @@ class ThreadTiming(unittest.TestCase):
         self.assertIn('$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.busy.avg',db)
         self.assertIn('record(ai,"$(P)MCU-AsynBusyMax")',db)
         self.assertIn('$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.busy.max',db)
+        for bucket in ('0to9','10to19','20to49','50to79','80plus'):
+            for suffix, param in (('Cnt','count'),('ExeAvg','execute.avg'),('ExeMax','execute.max'),
+                                  ('DispAvg','dispatch.avg'),('DispMax','dispatch.max'),('DispCnt','dispatch.count')):
+                self.assertIn(f'record(ai,"$(P)MCU-AsynW{bucket}-{suffix}")',db)
+                self.assertIn(f'$(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.{bucket}.{param}',db)
         import xml.etree.ElementTree as ET
         plot=ET.parse(ROOT/'qt/ecmcMain.ui').find('.//widget[@name="castripplot_3"]')
         self.assertEqual(plot.find('property[@name="channels"]/string').text.split(';'),
