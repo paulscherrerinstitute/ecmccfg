@@ -24,6 +24,12 @@ dbLoadRecords("ecmcGeneral.db","P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT},ADDR=0,T
 epicsEnvUnset(ECMC_TEMP_EC_UI_ROWS)
 epicsEnvUnset(ECMC_TEMP_AX_UI_ROWS)
 
+#- Optional development profiling PVs; use the same opt-in as ECMC collection.
+ecmcEpicsEnvSetCalcTernary(ECMC_TEMP_ASYN_PROFILE_CMD,"'${ECMC_THREAD_ASYN_PROFILE=0}'='1'","","#- ")
+${ECMC_TEMP_ASYN_PROFILE_CMD}ecmcFileExist("ecmcAsynProfile.db",1,1)
+${ECMC_TEMP_ASYN_PROFILE_CMD}dbLoadRecords("ecmcAsynProfile.db","P=${ECMC_PREFIX},RTLOG_PORT=${ECMC_RTLOG_PORT=ecmcRTLog},TIMEOUT=1,TSE=${ECMC_TSE}")
+epicsEnvUnset(ECMC_TEMP_ASYN_PROFILE_CMD)
+
 #- Add realtime logger records
 ecmcFileExist("ecmcRtLog.db",1,1)
 dbLoadRecords("ecmcRtLog.db","P=${ECMC_PREFIX},PORT=${ECMC_RTLOG_PORT=ecmcRTLog},ADDR=0")

@@ -41,9 +41,11 @@ absent, balanced staggering is enabled. Explicit experimental settings, even
 when set to zero, retain their previous behavior.
 Unrecognized new setting values disable staggering and produce a startup warning.
 
-For timing measurements only, enable `ECMC_THREAD_ASYN_PROFILE=1` before
-IOC initialization and inspect MCU thread execution, asyn dispatch and scalar
-workload histogram PVs. The planner estimates scalar refresh counts rather
+For timing measurements only, set `epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")`
+before loading ECMCCFG (and before IOC initialization). This enables collection
+and loads the 48 optional profiling records from `ecmcAsynProfile.db`.
+Without this setting, only the standard thread timing records are loaded.
+Inspect MCU thread execution, asyn dispatch and scalar workload histogram PVs. The planner estimates scalar refresh counts rather
 than actual value-change or callback costs. Waveforms, 1-cycle publication and
 unclassified parameter groups are excluded.
 
