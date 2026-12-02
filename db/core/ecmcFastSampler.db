@@ -560,3 +560,268 @@ record(waveform,"$(P)MCU-Sampler-Data32") {
   field(SCAN, "I/O Intr")
 }
 
+
+# FrameMode selects raw (0) or self-describing (1) callback transport.
+record(longout,"$(P)MCU-Sampler-FrameMode") {
+  field(DTYP, "asynInt32")
+  field(OUT, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME_MODE")
+  field(VAL, "0")
+  field(DRVL, "0")
+  field(DRVH, "1")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame1") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME1")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame2") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME2")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame3") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME3")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame4") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME4")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame5") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME5")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame6") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME6")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame7") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME7")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame8") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME8")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame9") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME9")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame10") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME10")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame11") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME11")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame12") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME12")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame13") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME13")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame14") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME14")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame15") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME15")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame16") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME16")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame17") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME17")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame18") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME18")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame19") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME19")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame20") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME20")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame21") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME21")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame22") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME22")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame23") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME23")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame24") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME24")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame25") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME25")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame26") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME26")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame27") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME27")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame28") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME28")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame29") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME29")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame30") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME30")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame31") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME31")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
+
+record(waveform,"$(P)MCU-Sampler-Frame32") {
+  field(DTYP, "asynFloat64ArrayIn")
+  field(INP, "@asyn(ecmcSampler,0,5)SAMPLER_FRAME32")
+  field(FTVL, "DOUBLE")
+  field(NELM, "4102")
+  field(SCAN, "I/O Intr")
+}
