@@ -152,6 +152,10 @@ ecmcEpicsEnvSetCalcTernary(ECMC_USE_ECmasterECMC_DIR, "'${ECmasterECMC_DIR='empt
 ${ECMC_USE_ECmasterECMC_DIR}epicsEnvSet(ECMC_EC_TOOL_PATH, "${ECmasterECMC_DIR}bin/${EPICS_HOST_ARCH}/ethercat")
 epicsEnvUnset(ECMC_USE_ECmasterECMC_DIR)
 
+#- Domain failure counters are diagnostic only; simulation retains its main-port records.
+#- Set before claiming the master, which creates domain zero.
+ecmcEpicsEnvSetCalcTernary(ECMC_EC_DOMAIN_FAIL_RTLOG,"${SIM=0}=0 and ${ECMC_EC_DOMAIN_FAIL_RTLOG=1}=1",1,0)
+
 #- Persist SIM for the common runtime-start record loader.
 epicsEnvSet("ECMC_SIM", "${SIM=0}")
 
