@@ -49,7 +49,7 @@ record(ai,"$(P)MCU-ErrId"){
 record(waveform,"$(P)MCU-ErrMsg"){
   field(PINI, "1")
   field(DTYP, "asynInt8ArrayIn")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt8ArrayIn/ecmc.error.msg?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.error.msg")
   field(FTVL, "CHAR")
   field(NELM, "1024")
   field(SCAN, "I/O Intr")
@@ -171,7 +171,7 @@ record(mbbiDirect,"$(P)ThdRTStat_"){
   field(PINI, "$(PINI=1)")
   field(VAL,  "0")
   field(DTYP, "asynUInt32Digital")
-  field(INP,  "@asynMask($(PORT),$(ADDR=0),$(MASK=0xFFFFFFFF),$(TIMEOUT=1))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynUInt32Digital/ecmc.thread.status?")
+  field(INP,  "@asynMask($(RTLOG_PORT=ecmcRTLog),0,$(MASK=0xFFFFFFFF),$(TIMEOUT=1))ecmc.thread.status")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
   field(FLNK, "$(P)MCU-ThdRTPrioOK.PROC")
