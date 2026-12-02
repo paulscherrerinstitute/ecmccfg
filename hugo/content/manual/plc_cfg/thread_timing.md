@@ -5,6 +5,6 @@ weight: 75
 
 The eight existing MCU-ThdLat, MCU-ThdPrd, MCU-ThdExe and MCU-ThdSnd minimum/maximum PVs retain their names and nanosecond units. ECMCCFG routes these records exclusively to ecmcRTLog. Matched ECMC and ECMCCFG versions are required. The cyclic thread accumulates extrema and transfers one bounded snapshot per measurement window; the logger performs EPICS publication. No additional clock measurements are needed.
 
-Set THREAD_TIMING_WINDOW_MS before loading general.cmd to configure the measurement window (default 1000 ms). The window is rounded up to a whole number of RT cycles and can extend if the logger has not consumed the preceding snapshot. Unlike the legacy per-record sampling intervals, all eight values share this window. Raw asyn clients must use ecmcRTLog instead of the old main port. The window is read at entry into runtime; do not change the environment during runtime.
+Set THREAD_TIMING_WINDOW_MS before loading general.cmd to configure the measurement window (default 100 ms). The window is rounded up to a whole number of RT cycles and can extend if the logger has not consumed the preceding snapshot. Unlike the legacy per-record sampling intervals, all eight values share this window. Raw asyn clients must use ecmcRTLog instead of the old main port. The window is read at entry into runtime; do not change the environment during runtime.
 
 Motion PVs, thread status and the MCU-Updated processing hook remain on the main port. Timing publication is asynchronous and not suitable for motion synchronization.
