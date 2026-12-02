@@ -19,8 +19,8 @@ language or changing IOC runtime behavior. Run it with
 
 ## RT scalar publication staggering (ECMC 11.2.3)
 
-For release-candidate validation, enable the recommended balanced mode in the
-IOC startup file before `iocInit`:
+Balanced staggering is enabled by default in ECMC 11.2.3. No IOC startup
+configuration is required. To explicitly select the default before `iocInit`:
 
 ```iocsh
 epicsEnvSet("ECMC_ASYN_STAGGER","balanced")
@@ -37,7 +37,8 @@ Use `ECMC_ASYN_STAGGER=off` to explicitly select original behavior or
 The new setting overrides the experimental `ECMC_ASYN_STAGGER_BALANCED`,
 `ECMC_ASYN_STAGGER_SLAVES` and `ECMC_ASYN_STAGGER_AXES` switches.
 When the new setting is absent, those switches still work; when all are
-absent, staggering remains disabled during release-candidate validation.
+absent, balanced staggering is enabled. Explicit experimental settings, even
+when set to zero, retain their previous behavior.
 Unrecognized new setting values disable staggering and produce a startup warning.
 
 For timing measurements only, enable `ECMC_THREAD_ASYN_PROFILE=1` before

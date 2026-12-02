@@ -20,3 +20,22 @@ Set `epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")` before entering runtime (defau
 #### Scalar workload histogram
 
 With the same opt-in profiler enabled, `MCU-AsynW{bucket}-{metric}` groups completed cycles by successful scalar refresh count: buckets `0to9`, `10to19`, `20to49`, `50to79`, `80plus`. Metrics are `Cnt` (cycles), `ExeAvg`/`ExeMax` (whole-cycle ns), `DispAvg`/`DispMax` (dispatch ns), and `DispCnt` (dispatch invocations). Dispatch averages use the dispatch count, not the cycle count; zero counts indicate unavailable timing. Statistics reset only after the existing mailbox accepts the snapshot. No extra clock measurements are added. All 30 records are on ecmcRTLog; the existing asyn scheduling remains unchanged.
+
+### Scalar publication staggering
+
+ECMC 11.2.3 enables workload-aware scalar publication staggering by default.
+The startup planner distributes periodic axis and EtherCAT slave scalar
+refreshes across RT cycles according to group sizes and sampling intervals.
+No runtime scheduler is added. The configured `T_SMP_MS`, single-cycle
+publication, waveform callbacks and scheduled main-port dispatch are unchanged.
+Forced updates remain immediate and do not reset the seeded periodic counter.
+
+No startup setting is required. To explicitly disable staggering, set
+`epicsEnvSet("ECMC_ASYN_STAGGER","off")` before IOC initialization.
+The values `balanced` and `legacy` select workload-aware and ID-based
+axis/slave staggering respectively. The unified setting overrides the older
+experimental switches `ECMC_ASYN_STAGGER_BALANCED`,
+`ECMC_ASYN_STAGGER_SLAVES` and `ECMC_ASYN_STAGGER_AXES`. If the unified
+setting is absent but any experimental switch is present, its old behavior
+is retained. Remove all experimental switches to use the new default.
+Profiling is independent and remains disabled unless explicitly enabled.
