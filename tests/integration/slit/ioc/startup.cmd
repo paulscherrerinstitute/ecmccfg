@@ -3,7 +3,7 @@
 # Use a separate IOC/PV namespace so the test never shares normal device PVs.
 epicsEnvSet("IOC", "${TEST_IOC=SIMSLIT}")
 #require ecmccfg ${ECMCCFG_TEST_VER=v11.2.0_RC2} "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=${ECMC_TEST_VER=v11.2.0_RC2},SIM=1"
-require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=1,START_EPICS_FIRST=${TEST_EPICS_FIRST=0}"
+require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=${TEST_EC_RATE=1000},SIM=1,START_EPICS_FIRST=${TEST_EPICS_FIRST=0}"
 #require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=sandst_a,SIM=1"
 #require ecmccomp sandst_a
 
