@@ -66,6 +66,47 @@ def stationary_dwell(rig, positions, allowed=None, seconds=.6):
     wait_checked(rig, held, 'terminal motor state and measured velocity remain stationary', seconds+5, allowed)
 
 
+
+def idle_disable_cycles(rig, axis, enable, stop, wait, *, tolerance, cycles=3,
+                        dwell=.3, clock=time.monotonic, sleep=time.sleep):
+    """Exercise idle STOP/disable without SYNC or RESET masking a stuck DMOV."""
+    origin = rig.get(axis, '-PosAct')
+    axes = tuple(a for a in rig.profile['axes']
+                 if a in ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY'))
+    positions = {a: rig.get(a, '-PosAct') for a in axes}
+
+    def terminal(disabled):
+        for a, position in positions.items():
+            if abs(rig.get(a, '-PosAct')-position) > tolerance:
+                raise AssertionError(a + ': unexpected motion during idle STOP/disable')
+            if rig.get(a, '-ErrId') or rig.get(a, '.SEVR'):
+                raise AssertionError(a + ': unexpected fault during idle STOP/disable')
+        return (motor_idle(rig, axes)
+                and (not disabled or (rig.get(axis, '-EnaAct') == 0
+                                      and rig.get(axis, '-EnaCmd-RB') == 0)))
+
+    wait(lambda: terminal(False), 'initial complete motor state')
+    for index in range(cycles):
+        enable(1)
+        wait(lambda: rig.get(axis, '-EnaAct') == 1
+             and rig.get(axis, '-EnaCmd-RB') == 1 and terminal(False),
+             f'idle enable {index+1} acknowledged')
+        stop()
+        enable(0)
+        wait(lambda: terminal(True), f'idle disable {index+1} completes motor flags')
+        # Repeated STOP and disable on an already disabled axis are intentional.
+        stop()
+        enable(0)
+        end = clock()+dwell
+        while True:
+            if not terminal(True):
+                raise AssertionError(axis + ': terminal flags changed after idle STOP/disable')
+            if clock() >= end:
+                break
+            sleep(.02)
+    return origin
+
+
 def reset_known_errors(rig, allowed):
     # Validate every error before issuing a reset that affects all axes.
     wait_checked(rig, lambda: motor_idle(rig, rig.profile['axes']), 'standstill before known-error reset', 5, allowed)

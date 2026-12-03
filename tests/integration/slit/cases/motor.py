@@ -1,6 +1,6 @@
 """Motor coordinate transforms, SPMG and an unreachable AtTarget condition."""
 from .base import SlitCase
-from slit_recovery import motor_idle
+from slit_recovery import motor_idle, idle_disable_cycles
 
 
 class MotorTests(SlitCase):
@@ -114,6 +114,19 @@ class MotorTests(SlitCase):
                 # Busy/DMOV=0 may be too brief for the CA polling loop.
                 # A changed readback and a fresh callback must still be seen.
                 self.rig.wait(finished, f'short move {index} reaches target and completes', 6)
+
+    def test_idle_stop_disable_cycles_and_recovery(self):
+        for axis in self.rig.profile['physical']:
+            with self.subTest(axis=axis):
+                rig = self.rig
+                origin = idle_disable_cycles(
+                    rig, axis, lambda value: rig.put(axis, '-EnaCmd', value),
+                    lambda: rig.put(axis, '.STOP', 1),
+                    lambda predicate, description: rig.wait(predicate, description, 8),
+                    tolerance=.015)
+                rig.wait_drive_disabled(axis)
+                rig.move(axis, origin + .1)
+                rig.move(axis, origin)
 
     def test_offset_and_direction_coordinate_mapping(self):
         axis = self.axis
