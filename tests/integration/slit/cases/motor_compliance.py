@@ -316,3 +316,68 @@ class MotorComplianceTests(SlitCase):
         self.wait_status(done=True, moving=False, problem=False)
         self.rig.move(self.axis, -.1)
         self.rig.move(self.axis, 0)
+
+    def test_motor_compliance_backlash_approach_both_signs(self):
+        # Motor-record backlash is distinct from the simulated plant backlash.
+        # Record a dial trajectory, including the approach leg and its reversal.
+        self.save_fields('.BDST', '.BVEL', '.BACC', '.VELO', '.ACCL')
+        self.put('.VELO', .2)
+        self.put('.ACCL', .4)
+        self.put('.BVEL', .08)
+        self.put('.BACC', .4)
+        for sign in (1, -1):
+            self.put('.BDST', 0)
+            self.rig.move(self.axis, sign*.3)
+            self.put('.BDST', sign*.08)
+            target = -sign*.2
+            complete = self.rig.start_move(self.axis, target)
+            # Wrong-direction approach must first pass the final target by
+            # BDST, then return at BVEL. Allow CA and encoder quantization.
+            def overshot():
+                self.healthy()
+                pos = self.get('-PosAct')
+                self.assertLess(abs(pos), .65)
+                return sign*(target-pos) > .045
+            self.rig.wait(overshot, 'motor backlash overshoot observed', 12)
+            self.assertFalse(complete.is_set(), 'backlash return leg still pending')
+            self.rig.wait(lambda: self.healthy() and self.get('-Busy') == 1
+                          and sign*self.get('-VelAct') > .025,
+                          'backlash return leg has configured approach direction', 5)
+            self.rig.wait(lambda: complete.is_set() and self.terminal()
+                          and abs(self.get('-PosAct')-target) < .015,
+                          'backlash corrected motor command completes', 12)
+            stationary_dwell(self.rig, {a: self.rig.get(a, '-PosAct')
+                             for a in self.rig.profile['physical']}, seconds=.3)
+        self.put('.BDST', 0)
+        self.rig.move(self.axis, 0)
+
+    def test_motor_compliance_retry_settings_clean_move(self):
+        # Clean motion must not consume retries or leave a stale retry count.
+        # Forcing record-only retry requires separating the motor's readback
+        # error from ECMC's own AtTarget and following-error monitors.
+        self.save_fields('.RTRY', '.RDBD', '.RMOD')
+        for retries in (0, 2):
+            self.put('.RTRY', retries)
+            self.put('.RDBD', .02)
+            for mode in (0, 1):
+                self.put('.RMOD', mode)
+                self.rig.move(self.axis, .2)
+                self.assertEqual(self.get('.RCNT'), 0)
+                self.rig.move(self.axis, -.2)
+                self.assertEqual(self.get('.RCNT'), 0)
+                self.assertEqual(self.get('.MISS'), 0)
+        self.rig.move(self.axis, 0)
+
+    def test_motor_compliance_raw_scaling_signed_coordinates(self):
+        # The production MRES is derived from the configured encoder scale.
+        # Verify raw conversion without modifying the live axis resolution.
+        resolution = self.get('.MRES')
+        self.assertGreater(resolution, 0)
+        for dial in (.23, -.31, .17, 0):
+            raw = round(dial/resolution)
+            self.field_move('.RVAL', raw, raw*resolution)
+            self.assertAlmostEqual(self.get('.DVAL'), raw*resolution,
+                                   delta=max(resolution, .001))
+            self.assertAlmostEqual(self.get('.RRBV')*resolution,
+                                   self.get('.DRBV'), delta=max(resolution, .002))
+            self.assertAlmostEqual(self.get('.DRBV'), self.get('-PosAct'), delta=.015)
