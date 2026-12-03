@@ -111,7 +111,7 @@ class Rig:
         result = {}
         for axis in self.names:
             result[axis] = {}
-            for suffix in ('-PosAct', '-PosSet', '-EnaAct', '-EnaCmd', '-EnaCmd-RB', '-ExeCmd-RB',
+            for suffix in ('-PosAct', '-PosSet', '-VelAct', '-VelSet', '-EnaAct', '-EnaCmd', '-EnaCmd-RB', '-ExeCmd-RB',
                            '-Busy', '-AtTarget', '-Homed', '-HomeSwitch', '-SeqState', '-ErrId', '-LimFwd', '-LimBwd', '-TrjSrcTyp-RB',
                            '-LastIlock', '-SumIlockFwd', '-SumIlockBwd',
                            '-WrnId', '-SftLimFwdIlock', '-SftLimBwdIlock', '-SftLimFwdEna-RB', '-SftLimBwdEna-RB',
@@ -135,6 +135,10 @@ class Rig:
                 for field in ('driveControl01', 'driveStatus01', 'velocitySetpoint01'):
                     try: result[axis][field] = int(self.client.get(self.prefix + f'SIM:ec0:s{slave}:' + field))
                     except Exception as error: result[axis][field] = str(error)
+        result['pvt'] = {}
+        for suffix in ('ExecuteState', 'ExecuteStatus', 'SftTrg'):
+            try: result['pvt'][suffix] = self.client.get(self.prefix+'PVT-'+suffix)
+            except Exception as error: result['pvt'][suffix] = str(error)
         result['state_machine'] = {}
         for suffix in ('-Stat', '-StateCmd'):
             try: result['state_machine'][suffix] = int(self.client.get(self.prefix + 'SM00' + suffix))

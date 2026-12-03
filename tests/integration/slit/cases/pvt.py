@@ -323,11 +323,11 @@ class PVTTests(PVTInterruptions, SlitCase):
             try:
                 rig.plant.inject(axis, **injection)
                 rig.fault_stopped(axis, expected_error)
-                def terminated():
+                def terminated(require_disabled=True):
                     return (client.get(prefix+'PVT-ExecuteState') == 0
                             and client.get(prefix+TRIGGER_READBACK) == 0
-                            and motor_idle(rig, origins))
-                rig.wait(terminated, 'PVT fault terminates all motor records', 10)
+                            and fault_terminal(rig, origins, axis, require_disabled))
+                rig.wait(terminated, 'PVT fault terminates all motor records and drive output', 10)
                 self.assertIn(client.get(prefix+'PVT-ExecuteStatus'), (2, 3, 4))
                 self.assertEqual(rig.get(axis, '-ErrId'), expected_error)
                 allowed = slave_fault_errors(rig, axis, expected_error)
@@ -348,8 +348,8 @@ class PVTTests(PVTInterruptions, SlitCase):
                 self.assertLess(abs(stopped[axis]), .7)
                 self.assertAlmostEqual(stopped[other], origins[other], delta=.015)
 
-                def held():
-                    return (check_fault_scope() and terminated()
+                def held(require_disabled=True):
+                    return (check_fault_scope() and terminated(require_disabled)
                             and client.get(prefix+'PVT-SftTrg') == pulses
                             and client.get(prefix+'PVT-ExecuteStatus') in (2, 3, 4)
                             and all(abs(rig.plant.physical_position(a)-p) < .003
@@ -366,14 +366,16 @@ class PVTTests(PVTInterruptions, SlitCase):
                     client.put(prefix+'MCU-ErrRst', 1)
                     rig.wait(lambda: client.get(prefix+'MCU-ErrId') == 0,
                              'PVT controller error clears', 5)
-                def recovered():
-                    return (held() and all(rig.get(a, '-ErrId') == 0 for a in origins)
+                def recovered(require_disabled=True):
+                    return (held(require_disabled) and motor_idle(rig, origins)
+                            and all(rig.get(a, '-ErrId') == 0 for a in origins)
                             and client.get(prefix+'MCU-ErrId') == 0)
+                rig.wait(recovered, 'reset restores valid stationary feedback', 5)
                 rig.assert_stays(recovered, 'reset does not replay profile or pulses', .6)
                 rig.put(axis, '-EnaCmd', 1)
                 rig.wait(lambda: rig.get(axis, '-EnaAct') == 1,
                          'drive enables after PVT fault', 10)
-                rig.assert_stays(recovered, 're-enable does not replay interrupted PVT', .6)
+                rig.assert_stays(lambda: recovered(False), 're-enable does not replay interrupted PVT', .6)
                 rig.trace.append({'action': 'PVT injected fault recovered',
                                   'injection': injection, 'error': expected_error,
                                   'pulses': pulses, 'positions': stopped})
@@ -519,3 +521,26 @@ class PVTTests(PVTInterruptions, SlitCase):
                 self.assertAlmostEqual(rig.get('TR_LO', '-PosAct'), origin, delta=.015)
             self.build_array_profile(positions, times)
             self.execute_array_profile(origin, sum(times)+1, .04)
+
+
+def fault_terminal(rig, axes, failed_axis, require_disabled=True):
+    """Invalid encoder feedback cannot establish physical standstill."""
+    if not all(rig.get(a, '-Busy') == 0 and rig.get(a, '.DMOV') == 1
+               and rig.get(a, '.MOVN') == 0 and rig.get(a, '.MIP') == 0
+               and rig.get(a, '.PACT') == 0 for a in axes):
+        return False
+    # Check independent drive outputs and the simulator's actual mechanics.
+    # Virtual feedback is derived from both blades and can also be stale.
+    for a in rig.profile['physical']:
+        if not rig._drive_stationary(a):
+            return False
+        if a != failed_axis and abs(rig.get(a, '-VelAct')) >= .005:
+            return False
+    if not require_disabled:
+        return True
+    slave = rig.profile['physical'][failed_axis]['drive_slave']
+    base = rig.prefix + f'SIM:ec0:s{slave}:'
+    return (rig.get(failed_axis, '-EnaAct') == 0
+            and int(rig.client.get(base+'driveControl01')) & 1 == 0
+            and rig.client.get(base+'velocitySetpoint01') == 0
+            and rig.brake(failed_axis) == 0)
