@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'integration'))
-from slit.cases.sync import ownership_endpoints, endpoints_match
+from slit.cases.sync import ownership_endpoints, endpoints_match, OWNERSHIP_SEQUENCE
 
 initial = {'TR_LO': -.2, 'TR_HI': .4, 'CENTERY': .1, 'GAPY': .6}
 cases = (
@@ -32,3 +32,13 @@ for axis, target, values in cases:
         wrong[wrong_axis] += .1
         assert not endpoints_match(Fake(wrong), expected), (axis, wrong_axis)
 print('Alternating slit ownership: independent endpoint calculations and wrong-axis movement rejected.')
+
+# Walk the actual live sequence from the prepared zero position. A no-op or
+# near-deadband command cannot prove acquisition of motion ownership.
+positions = dict.fromkeys(initial, 0.)
+for axis, target in OWNERSHIP_SEQUENCE:
+    assert abs(target-positions[axis]) >= .1-1e-9, (axis, target, positions)
+    positions = ownership_endpoints(positions, axis, target)
+    assert all(abs(positions[a]) <= .65 for a in ('TR_LO', 'TR_HI'))
+assert all(abs(value) < 1e-9 for value in positions.values())
+print('Ownership sequence: all commands request observable motion and finish at zero.')

@@ -76,15 +76,13 @@ class SyncTests(SlitCase):
         # Deliberately alternate owners, including both masters and both
         # blades, without RESET, SYNC or a fixture preparation between moves.
         # All endpoints are inside the dedicated fixture's normal range.
-        for axis, target in (
-                ('CENTERY', .25), ('TR_LO', -.25),
-                ('GAPY', .3), ('TR_HI', -.25),
-                ('CENTERY', -.2), ('TR_HI', .25),
-                ('GAPY', -.25), ('TR_LO', .2),
-                ('GAPY', 0), ('CENTERY', 0)):
+        for axis, target in OWNERSHIP_SEQUENCE:
             with self.subTest(axis=axis, target=target):
                 self.assertEqual(rig.client.get(rig.prefix+'SM00-EnaCmd'), 1)
                 initial = {a: rig.get(a, '-PosAct') for a in axes}
+                self.assertGreater(abs(target-initial[axis]),
+                                   max(.08, 2*rig.get(axis, '.SPDB')),
+                                   'test must request observable motion beyond motor deadband')
                 expected = ownership_endpoints(initial, axis, target)
                 rig.put(axis, '.VELO', .2)
                 with observe_motion(rig, axis, target):
@@ -115,6 +113,17 @@ class SyncTests(SlitCase):
                 rig.kinematics()
                 rig.trace.append({'action': 'alternating ownership completed',
                                   'axis': axis, 'target': target, 'expected': expected})
+
+
+# Keep each requested displacement large enough to observe the busy/ownership
+# transition, including the last center move after closing the gap.
+OWNERSHIP_SEQUENCE = (
+    ('CENTERY', .25), ('TR_LO', -.25),
+    ('GAPY', .3), ('TR_HI', -.25),
+    ('CENTERY', -.35), ('TR_HI', .25),
+    ('GAPY', -.25), ('TR_LO', .4),
+    ('GAPY', 0), ('CENTERY', 0),
+)
 
 
 def ownership_endpoints(initial, axis, target):
