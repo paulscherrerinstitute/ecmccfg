@@ -137,3 +137,61 @@ class ControllerTests(SettingsCase):
         self.config('CntrlKff', 1)
         self.rig.wait(lambda: self.healthy() and self.query('CntrlOutFFpart') > .07,
                       'restored feedforward resumes output on the same trajectory', 2)
+
+    def test_fractional_signed_feedforward_gain(self):
+        self.closed()
+        self.controller(kff=.4)
+        self.config('MonPosLagTol', .6)
+        for target, sign in ((.3, 1), (-.3, -1)):
+            self.rig.stage_native(self.axis, 3, target, .1)
+            self.rig.execute_native(self.axis)
+            for gain in (.4, .8, .2):
+                self.config('CntrlKff', gain)
+                def correct():
+                    self.healthy()
+                    velocity = self.rig.get(self.axis, '-VelSet')
+                    ff = self.query('CntrlOutFFpart')
+                    output = self.output()
+                    return (self.rig.get(self.axis, '-Busy') == 1
+                            and abs(velocity-sign*.1) < .005
+                            and abs(ff-gain*velocity) < .002
+                            and abs(output-ff) < .002)
+                self.rig.wait(correct, 'signed feedforward equals gain times plateau velocity', 3)
+            self.rig.put(self.axis, '-StpCmd', 1)
+            self.rig.wait_native_stopped(self.axis)
+
+    def test_integrator_gain_changes_signed_accumulation(self):
+        self.closed()
+        self.controller()
+        self.config('CntrlOutLL', -.001)
+        self.config('CntrlOutHL', .001)
+        self.config('CntrlIPartLL', -.15)
+        self.config('CntrlIPartHL', .15)
+        self.enable()
+        for bias, sign in ((.012, -1), (-.012, 1)):
+            self.config('CntrlKi', 0)
+            self.rig.plant.inject(self.axis, encoder_bias_mm=bias)
+            self.rig.wait(lambda: self.healthy() and .007 < sign*self.error() < .017,
+                          'stable signed error before integration', 3)
+            for gain in (.0003, .0006):
+                self.config('CntrlKi', gain)
+                # Native Ki is per cycle, not per second. Use a broad
+                # wall-clock window because CA readings are asynchronous.
+                import time
+                start = time.monotonic()
+                initial = self.integral()
+                rows = self.observe({'error': self.error, 'integral': self.integral},
+                                    seconds=.45, minimum=4)
+                elapsed = time.monotonic()-start
+                change = sign*(rows[-1]['integral']-initial)
+                expected = gain*1000*elapsed*sum(sign*r['error'] for r in rows)/len(rows)
+                self.assertGreater(expected, 0)
+                self.assertGreater(change, .45*expected)
+                self.assertLess(change, 1.65*expected)
+                self.config('CntrlKi', 0)
+                held = self.integral()
+                self.rig.assert_stays(lambda: self.healthy()
+                                      and abs(self.integral()-held) < .0001,
+                                      'zero Ki preserves accumulated contribution', .2)
+                self.rig.trace.append({'action': 'signed integration rate', 'gain': gain,
+                                      'observed': change, 'expected': expected})

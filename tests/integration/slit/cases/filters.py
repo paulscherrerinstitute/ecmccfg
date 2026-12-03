@@ -111,3 +111,28 @@ class FilterTests(SettingsCase):
         self.assertAlmostEqual(self.rig.plant.physical_position(self.axis), mechanics, delta=.0005)
         self.rig.trace.append({'action': 'encoder velocity filter noise comparison',
                               'rms_unfiltered': unfiltered, 'rms_filtered': filtered, 'rms_bypass': bypass})
+
+    def test_position_filter_window_resize_changes_step_duration(self):
+        self.closed()
+        import time
+        mechanics = self.rig.plant.physical_position(self.axis)
+        self.config('EncPosFilterEnable', 1)
+        durations = []
+        for size in (200, 800):
+            self.config('EncPosFilterSize', size)
+            self.rig.plant.inject(self.axis, encoder_bias_mm=0)
+            self.rig.assert_stays(lambda: self.healthy(), 'filter window warm-up', 1.1)
+            origin = self.position()
+            start = time.monotonic()
+            self.rig.plant.inject(self.axis, encoder_bias_mm=.012)
+            self.rig.wait(lambda: self.healthy() and self.position()-origin >= .0108,
+                          'position filter reaches 90 percent of step', 3)
+            durations.append(time.monotonic()-start)
+            self.rig.wait(lambda: abs(self.position()-origin-.012) < .001,
+                          'position filter settles at complete step', 3)
+        # CA/plant scheduling adds uncertainty; distinguish the two windows
+        # by a broad margin, not an exact RT-cycle count.
+        self.assertGreater(durations[1], durations[0]+.2)
+        self.assertAlmostEqual(self.rig.plant.physical_position(self.axis), mechanics, delta=.0005)
+        self.rig.trace.append({'action': 'position filter window timing',
+                              'sizes': [200, 800], 'seconds_to_90_percent': durations})
