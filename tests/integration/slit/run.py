@@ -41,6 +41,7 @@ class Result(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.records = []
+        self.infrastructure_failure = None
 
     def getDescription(self, test):
         owner = getattr(test, 'test_case', test)
@@ -55,9 +56,22 @@ class Result(unittest.TextTestResult):
         super().startTest(test)
 
     def record(self, test, status, detail=''):
+        try:
+            test.rig.plant.check()
+            test.rig.client.get(test.rig.prefix+'MCU-AppMode')
+        except Exception as error:
+            if self.infrastructure_failure is None:
+                self.infrastructure_failure = str(error)
+                self.stream.writeln('Fatal slit infrastructure failure: '+str(error))
+            self.stop()
+        try:
+            snapshot = (test.rig.snapshot() if self.infrastructure_failure is None
+                        else {'infrastructure_failure': self.infrastructure_failure})
+        except Exception as error:
+            snapshot = {'snapshot_error': str(error)}
         self.records.append({'test': test.id(), 'loop': test.loop, 'status': status,
                              'seconds': time.monotonic() - self.started, 'detail': detail,
-                             'snapshot': test.rig.snapshot()})
+                             'snapshot': snapshot})
 
     def addSuccess(self, test):
         self.record(test, 'passed')
@@ -70,6 +84,12 @@ class Result(unittest.TextTestResult):
     def addError(self, test, error):
         self.record(test, 'error', self._exc_info_to_string(error, test))
         super().addError(test, error)
+
+    def addSubTest(self, test, subtest, err):
+        if err is not None:
+            self.record(test, 'failed' if issubclass(err[0], test.failureException)
+                        else 'error', self._exc_info_to_string(err, test))
+        super().addSubTest(test, subtest, err)
 
     def addSkip(self, test, reason):
         self.record(test, 'skipped', reason)
@@ -162,7 +182,9 @@ def main(argv=None):
         result = unittest.TextTestRunner(verbosity=2, resultclass=make_result, failfast=not args.keep_going).run(suite)
         document['tests'] = result.records
         document['trace'] = rig.trace
-        exit_code = 0 if result.wasSuccessful() else 1
+        if result.infrastructure_failure is not None:
+            document['infrastructure_failure'] = result.infrastructure_failure
+        exit_code = 0 if result.wasSuccessful() and result.infrastructure_failure is None else 1
     except KeyboardInterrupt:
         document['interrupted'] = True
         exit_code = 130

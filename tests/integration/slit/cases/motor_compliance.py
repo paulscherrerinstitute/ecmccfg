@@ -381,3 +381,55 @@ class MotorComplianceTests(SlitCase):
             self.assertAlmostEqual(self.get('.RRBV')*resolution,
                                    self.get('.DRBV'), delta=max(resolution, .002))
             self.assertAlmostEqual(self.get('.DRBV'), self.get('-PosAct'), delta=.015)
+
+    def test_motor_compliance_runtime_resolution(self):
+        # ECMC driver uses EGU, while the record's raw fields use MRES.
+        # Only change record scaling, never the physical encoder config.
+        original = self.save_fields('.MRES')['.MRES']
+        self.assertGreater(original, 0)
+        self.rig.move(self.axis, 0)
+        for resolution in (original*2, original):
+            self.put('-EnaCmd', 0)
+            self.rig.wait_drive_disabled(self.axis)
+            held = self.rig.plant.physical_position(self.axis)
+            self.put('.MRES', resolution)
+            self.rig.wait(lambda: abs(self.get('.MRES')-resolution)<1e-9,
+                          'motor resolution changed', 5)
+            self.rig.assert_stays(lambda: self.terminal()
+                                  and abs(self.rig.plant.physical_position(self.axis)-held)<.003,
+                                  'resolution change alone must not move axis', .3)
+            for dial in (.2, -.2, 0):
+                raw = round(dial/resolution)
+                self.field_move('.RVAL', raw, raw*resolution)
+                self.assertAlmostEqual(self.get('.RRBV')*resolution,
+                                       self.get('.DRBV'), delta=max(resolution,.002))
+
+    def test_motor_compliance_ca_client_reconnect_during_motion(self):
+        # A separate observer disconnects; the independent plant and command
+        # client stay alive. This is not an IOC or network outage test.
+        from epics import PV
+        from ..rig import Client
+        observer = Client(PV)
+        self.addCleanup(observer.close)
+        name = self.rig.name(self.axis, '.MSTA')
+        self.assertTrue(status_matches(observer.get(name), done=True, moving=False))
+        self.put('.VELO', .08)
+        complete = self.rig.start_move(self.axis, .5)
+        self.rig.wait(lambda: self.get('-PosAct') > .04
+                      and self.status(moving=True, done=False),
+                      'motion before observer disconnect', 8)
+        observer.close()
+        observer.pvs.clear()
+        self.rig.wait(lambda: self.healthy() and self.get('-PosAct') > .12,
+                      'motion progresses without observer', 5)
+        self.rig.wait(lambda: status_matches(observer.get(name), moving=True, done=False)
+                      and observer.get(self.rig.name(self.axis,'.DMOV')) == 0,
+                      'reconnected observer sees active motor state', 5)
+        self.rig.wait(lambda: self.terminal() and complete.is_set()
+                      and abs(self.get('-PosAct')-.5)<.015,
+                      'original motion completes after reconnect', 15)
+        self.rig.wait(lambda: status_matches(observer.get(name), done=True, moving=False,
+                                              problem=False, comm_error=False)
+                      and observer.get(self.rig.name(self.axis,'.DMOV')) == 1,
+                      'observer sees terminal motor state', 5)
+        self.rig.move(self.axis, 0)
