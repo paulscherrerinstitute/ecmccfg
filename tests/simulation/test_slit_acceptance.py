@@ -71,7 +71,7 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 572
+assert len(tests) == 578
 assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
 independent = list(make_suite(None, ('closed',), ('no_sm',)))
 assert len(independent) == 43
@@ -102,6 +102,7 @@ assert len(list(make_suite(None, ('closed',), ('encoder_power',)))) == 16
 assert len(list(make_suite(None, ('closed',), ('encoder_handover',)))) == 7
 assert len(list(make_suite(None, ('closed',), ('pvt',)))) == 27
 assert len(list(make_suite(None, ('closed',), ('sampler',)))) == 3
+assert len(list(make_suite(None, ('closed',), ('plc_communication',)))) == 3
 
 
 single = list(make_suite(None, ('open',), ('homing',), ('test_native_sequence_15',)))
@@ -197,7 +198,7 @@ with tempfile.TemporaryDirectory() as directory:
 
 if DEFAULT_CONFIG.exists():
     profile = json.loads((DEFAULT_CONFIG / 'profile.json').read_text())
-    assert profile['schema'] == 4
+    assert profile['schema'] == 5
     assert {k: v for k, v in profile['physical']['TR_LO'].items() if k != 'encoder_power'} == CONFIG
     assert profile['physical']['TR_LO']['encoder_power'] == {'slave': 5, 'channel': '03'}
     assert profile['physical']['TR_HI']['encoder_channel'] == '01'

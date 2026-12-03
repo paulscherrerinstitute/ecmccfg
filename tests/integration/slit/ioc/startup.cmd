@@ -64,3 +64,6 @@ epicsEnvSet(TRG_EC_ENTRY,"ec0.s5.binaryOutput05.0")
 epicsEnvSet(TRG_DUR_S,"0.4")
 dbLoadRecords("./test-marker.db", "P=${ECMC_PREFIX}")
 dbLoadRecords("./dynamic-limits-plc.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")
+
+${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/communication_test.plc,PLC_ID=2,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1,PLC_DIAG=1"
+dbLoadRecords("./communication-test.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")
