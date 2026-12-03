@@ -1,7 +1,7 @@
 """Real asyn profile Build/Execute/Readback through the coupled simulation IOC."""
 from contextlib import contextmanager
 from .base import SlitCase
-from slit_recovery import motor_idle
+from slit_recovery import motor_idle, slave_fault_errors
 from slit_motion_checks import observe_motion
 from slit_pvt import array_value, profile_geometry, TRIGGER_READBACK
 from slit_pvt import run_profile, run_interrupted_profile, PVTInterruptions
@@ -330,9 +330,18 @@ class PVTTests(PVTInterruptions, SlitCase):
                 rig.wait(terminated, 'PVT fault terminates all motor records', 10)
                 self.assertIn(client.get(prefix+'PVT-ExecuteStatus'), (2, 3, 4))
                 self.assertEqual(rig.get(axis, '-ErrId'), expected_error)
-                for a in origins:
-                    if a != axis:
-                        self.assertEqual(rig.get(a, '-ErrId'), 0)
+                allowed = slave_fault_errors(rig, axis, expected_error)
+                def check_fault_scope():
+                    for a in origins:
+                        code = int(rig.get(a, '-ErrId'))
+                        self.assertIn(code, (0, *allowed.get(a, ())),
+                                      f'{a}: unexpected PVT fault {code:#x}')
+                    controller_error = int(client.get(prefix+'MCU-ErrId'))
+                    self.assertIn(controller_error, (0, 0x242003, *(
+                        code for codes in allowed.values() for code in codes)),
+                        f'unexpected PVT controller fault {controller_error:#x}')
+                    return True
+                check_fault_scope()
                 stopped = {a: rig.plant.physical_position(a) for a in (axis, other)}
                 pulses = client.get(prefix+'PVT-SftTrg')
                 self.assertLess(pulses, 3, 'fault must interrupt the profile')
@@ -340,7 +349,7 @@ class PVTTests(PVTInterruptions, SlitCase):
                 self.assertAlmostEqual(stopped[other], origins[other], delta=.015)
 
                 def held():
-                    return (terminated()
+                    return (check_fault_scope() and terminated()
                             and client.get(prefix+'PVT-SftTrg') == pulses
                             and client.get(prefix+'PVT-ExecuteStatus') in (2, 3, 4)
                             and all(abs(rig.plant.physical_position(a)-p) < .003
@@ -351,18 +360,20 @@ class PVTTests(PVTInterruptions, SlitCase):
                          and not rig.drive_status(axis) & 8,
                          'restored encoder and drive status before reset', 5)
                 rig.assert_stays(held, 'clearing injection does not replay profile', .5)
-                controller_error = client.get(prefix+'MCU-ErrId')
-                self.assertIn(controller_error, (0, expected_error, 0x242003))
+                check_fault_scope()
                 rig.reset()
                 if client.get(prefix+'MCU-ErrId'):
                     client.put(prefix+'MCU-ErrRst', 1)
                     rig.wait(lambda: client.get(prefix+'MCU-ErrId') == 0,
                              'PVT controller error clears', 5)
-                rig.assert_stays(held, 'reset does not replay profile or pulses', .6)
+                def recovered():
+                    return (held() and all(rig.get(a, '-ErrId') == 0 for a in origins)
+                            and client.get(prefix+'MCU-ErrId') == 0)
+                rig.assert_stays(recovered, 'reset does not replay profile or pulses', .6)
                 rig.put(axis, '-EnaCmd', 1)
                 rig.wait(lambda: rig.get(axis, '-EnaAct') == 1,
                          'drive enables after PVT fault', 10)
-                rig.assert_stays(held, 're-enable does not replay interrupted PVT', .6)
+                rig.assert_stays(recovered, 're-enable does not replay interrupted PVT', .6)
                 rig.trace.append({'action': 'PVT injected fault recovered',
                                   'injection': injection, 'error': expected_error,
                                   'pulses': pulses, 'positions': stopped})
