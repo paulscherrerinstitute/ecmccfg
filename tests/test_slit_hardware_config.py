@@ -39,9 +39,10 @@ class SlitHardwareConfigTests(unittest.TestCase):
         self.assertNotIn('Cfg.SetAxisDrvBrake', startup)
         central = ROOT/'plc_lib/master_slave/axis_kin_slit.plc_inc'
         self.assertTrue(central.is_file())
+        # Installed ECMCCFG flattens PLC includes into ecmccfg_DIR.
         for fixture in (HW, SIM):
             self.assertEqual((fixture/'cfg/axis_main.plc').read_text().strip(),
-                             'include "plc_lib/master_slave/axis_kin_slit.plc_inc"')
+                             'include "axis_kin_slit.plc_inc"')
             self.assertFalse((fixture/'cfg/axis_kin_slit.plc_inc').exists())
             loader = next(line for line in (fixture/'startup.cmd').read_text().splitlines()
                           if 'loadPLCFile.cmd' in line and 'axis_main.plc' in line)
