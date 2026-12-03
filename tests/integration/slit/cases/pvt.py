@@ -382,3 +382,129 @@ class PVTTests(PVTInterruptions, SlitCase):
         if self.loop != 'closed':
             self.skipTest('requires primary EL5042 encoder feedback')
         self.fault_during_profile({'ready': False}, 0x14417)
+
+    def build_array_profile(self, positions, times):
+        rig = self.rig
+        client, prefix = rig.client, rig.prefix
+        axis = 'TR_LO'
+        self.assertEqual(len(positions), len(times))
+        for a in rig.profile['axes']:
+            client.put(prefix+a+'-PVT-UseAxis', int(a == axis))
+            client.put(prefix+a+'-PVT-Positions',
+                       positions if a == axis else [rig.get(a, '-PosAct')]*len(times))
+        for key, value in (('NumPoints', len(times)), ('NumPulses', 0),
+                           ('StartPulses', 1), ('EndPulses', len(times)),
+                           ('TimeMode', 1), ('FixedTime', 1.),
+                           ('Acceleration', .5), ('MoveMode', 0)):
+            client.put(prefix+'PVT-'+key, value)
+        client.put(prefix+'PVT-Times', times)
+        rig.wait(lambda: client.get(prefix+'PVT-BuildStatus') == 0,
+                 'array profile data invalidates old build', 5)
+        client.put(prefix+'PVT-Build', 1)
+        rig.wait(lambda: client.get(prefix+'PVT-BuildState') == 0
+                 and client.get(prefix+'PVT-BuildStatus') == 1
+                 and client.get(prefix+'PVT-Build.SEVR') == 0,
+                 'array profile builds', 10)
+
+    def execute_array_profile(self, origin, duration, minimum_excursion):
+        rig = self.rig
+        client, prefix = rig.client, rig.prefix
+        axis = 'TR_LO'
+        other = rig.get('TR_HI', '-PosAct')
+        rig.put(axis, '-EnaCmd', 1)
+        rig.wait(lambda: rig.get(axis, '-EnaAct') == 1, 'array PVT enabled', 10)
+        client.put(prefix+'PVT-Execute', 1, wait=False, notify=False)
+        rig.wait(lambda: client.get(prefix+'PVT-ExecuteState') in (1, 2, 3),
+                 'fresh array PVT execution active', 5)
+        client.put(prefix+'PVT-SftTrg.PROC', 1)
+        extrema = [origin, origin]
+        active = False
+
+        def finished():
+            nonlocal active
+            for a in rig.profile['axes']:
+                rig.check_native_error(a)
+            pos = rig.get(axis, '-PosAct')
+            self.assertLess(abs(pos-origin), .3)
+            self.assertAlmostEqual(rig.get('TR_HI', '-PosAct'), other, delta=.015)
+            extrema[0] = min(extrema[0], pos)
+            extrema[1] = max(extrema[1], pos)
+            active |= bool(rig.get(axis, '-Busy') and abs(rig.get(axis, '-VelAct')) > .005)
+            self.assertEqual(client.get(prefix+TRIGGER_READBACK), 0)
+            self.assertEqual(client.get(prefix+'PVT-SftTrg'), 0)
+            status = client.get(prefix+'PVT-ExecuteStatus')
+            self.assertNotIn(status, (2, 3, 4))
+            return (client.get(prefix+'PVT-ExecuteState') == 0 and status == 1
+                    and motor_idle(rig, rig.profile['axes'])
+                    and abs(pos-origin) < .015)
+
+        rig.wait(finished, 'array profile completes at origin', duration+20)
+        self.assertTrue(active, 'profile must actually move')
+        self.assertGreater(extrema[1]-origin, minimum_excursion)
+        self.assertLess(extrema[0]-origin, -minimum_excursion)
+        client.put(prefix+'PVT-Readback', 1)
+        rig.wait(lambda: client.get(prefix+'PVT-ReadbackState') == 0
+                 and client.get(prefix+'PVT-ReadbackStatus') == 1,
+                 'array profile readback completes', 10)
+        self.assertGreaterEqual(len(array_value(client, prefix+axis+'-PVT-Readbacks')), 2)
+        rig.assert_stays(finished, 'array profile remains idle', .3)
+        rig.kinematics()
+        rig.trace.append({'action': 'array PVT completed', 'extrema': extrema,
+                          'duration': duration})
+
+    def test_pvt_variable_time_and_reexecute_without_build(self):
+        rig = self.rig
+        origin = rig.get('TR_LO', '-PosAct')
+        # Duplicate points at both ends give zero endpoint slopes. Different
+        # intervals and a middle dwell exercise the array-time path.
+        positions = [origin+x for x in (0, 0, .10, .10, .10, -.10, 0, 0)]
+        times = [1.2, 1.6, .8, 1.1, 2.4, 1.8, 1.2, .7]
+        with self.dual_profile_settings():
+            self.build_array_profile(positions, times)
+            for repetition in range(2):
+                with self.subTest(execution=repetition+1):
+                    self.assertEqual(rig.client.get(rig.prefix+'PVT-BuildStatus'), 1)
+                    self.execute_array_profile(origin, sum(times)+1, .04)
+                    # No Build, waveform writes or other invalidating settings
+                    # between executions; the same prepared object is reused.
+
+    def test_pvt_maximum_profile_points(self):
+        rig = self.rig
+        origin = rig.get('TR_LO', '-PosAct')
+        count = int(rig.client.get(rig.prefix+'PVT-MaxSize'))
+        self.assertGreaterEqual(count, 8)
+        self.assertLessEqual(count, 256, 'dedicated fixture has bounded test duration')
+        # Slow bounded sinusoidal excursion, with zero-slope end segments.
+        import math
+        positions = [origin] + [origin+.08*math.sin(2*math.pi*i/(count-3))
+                                for i in range(count-2)] + [origin]
+        times = [.25]*count
+        with self.dual_profile_settings():
+            self.build_array_profile(positions, times)
+            self.execute_array_profile(origin, sum(times)+1, .035)
+
+    def test_pvt_invalid_array_time_and_length_rejected(self):
+        rig = self.rig
+        client, prefix = rig.client, rig.prefix
+        origin = rig.get('TR_LO', '-PosAct')
+        positions = [origin+x for x in (0, 0, .1, -.1, 0, 0)]
+        times = [2.]*len(positions)
+        with self.dual_profile_settings():
+            for invalid in ([2., 0., 2., 2., 2., 2.],
+                            [2., -1., 2., 2., 2., 2.], times[:-1]):
+                # Establish a valid previous build before each invalidation.
+                self.build_array_profile(positions, times)
+                client.put(prefix+'PVT-Times', invalid)
+                rig.wait(lambda: client.get(prefix+'PVT-BuildStatus') == 0,
+                         'invalid array invalidates previous build', 5)
+                client.put(prefix+'PVT-Build', 1, wait=False, notify=False)
+                rig.wait(lambda: client.get(prefix+'PVT-Build.SEVR') != 0
+                         or client.get(prefix+'PVT-BuildStatus') == 2,
+                         'invalid time array rejected', 5)
+                self.assertNotEqual(client.get(prefix+'PVT-BuildStatus'), 1)
+                self.assertEqual(client.get(prefix+'PVT-ExecuteState'), 0)
+                self.assertEqual(client.get(prefix+TRIGGER_READBACK), 0)
+                self.assertTrue(motor_idle(rig, rig.profile['axes']))
+                self.assertAlmostEqual(rig.get('TR_LO', '-PosAct'), origin, delta=.015)
+            self.build_array_profile(positions, times)
+            self.execute_array_profile(origin, sum(times)+1, .04)
