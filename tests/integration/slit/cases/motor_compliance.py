@@ -217,3 +217,102 @@ class MotorComplianceTests(SlitCase):
                           homed=bool(self.rig.get(a, '-Homed')),
                           encoder=True, done=True, moving=False, comm_error=False),
                           a+' MSTA home/homed state agrees with native status', 5)
+
+    def test_motor_compliance_speed_and_acceleration_next_command(self):
+        # ECMC move() consumes speed and acceleration on each command.
+        # Changing VELO/ACCL alone need not retime a running trajectory.
+        self.save_fields('.VELO', '.ACCL', '.VBAS')
+        self.put('.VBAS', 0)
+        for target, speed, ramp in ((.45, .12, .5), (-.45, .24, .8)):
+            self.put('.VELO', speed)
+            self.put('.ACCL', ramp)
+            complete = self.rig.start_move(self.axis, target)
+            sign = 1 if target > 0 else -1
+            self.rig.wait(lambda: self.healthy() and self.get('-Busy') == 1
+                          and abs(self.get('-TgtVelCmd')-speed) < .002
+                          and abs(self.get('-VelAct')-sign*speed) < .035,
+                          'new motor velocity reaches native trajectory', 8)
+            self.assertFalse(complete.is_set())
+            self.rig.wait(lambda: complete.is_set() and self.terminal()
+                          and abs(self.get('-PosAct')-target) < .015,
+                          'new speed move completes', 15)
+        self.rig.move(self.axis, 0)
+
+    def test_motor_compliance_live_settings_do_not_replay(self):
+        self.save_fields('.VELO', '.ACCL')
+        self.put('.VELO', .1)
+        complete = self.rig.start_move(self.axis, .55)
+        self.rig.wait(lambda: self.get('-Busy') == 1 and self.get('-PosAct') > .04,
+                      'active move before setting changes', 8)
+        self.ordinary('.VELO', .18)
+        self.ordinary('.ACCL', .6)
+        self.rig.wait(lambda: abs(self.get('.VELO')-.18) < .002
+                      and abs(self.get('.ACCL')-.6) < .002,
+                      'record accepts live settings', 5)
+        self.rig.wait(lambda: complete.is_set() and self.terminal()
+                      and abs(self.get('-PosAct')-.55) < .015,
+                      'settings do not lose active target or callback', 15)
+        stationary_dwell(self.rig, {a: self.rig.get(a, '-PosAct')
+                         for a in self.rig.profile['physical']}, seconds=.4)
+        complete = self.rig.start_move(self.axis, -.2)
+        self.rig.wait(lambda: self.get('-Busy') == 1
+                      and abs(self.get('-TgtVelCmd')-.18) < .002,
+                      'next move consumes new velocity', 5)
+        self.rig.wait(lambda: complete.is_set() and self.terminal()
+                      and abs(self.get('-PosAct')+.2) < .015,
+                      'fresh move completes with changed settings', 15)
+        self.rig.move(self.axis, 0)
+
+    def test_motor_compliance_jog_speed_and_direction_change(self):
+        self.save_fields('.JVEL', '.JAR')
+        self.enable()
+        other = self.rig.get('TR_LO', '-PosAct')
+        try:
+            for field, sign, speed, acceleration in (
+                    ('.JOGF', 1, .1, .5), ('.JOGR', -1, .2, 1.)):
+                self.put('.JVEL', speed)
+                self.put('.JAR', acceleration)
+                before = self.get('-PosAct')
+                self.put(field, 1)
+                def moving():
+                    self.healthy()
+                    self.assertLess(abs(self.get('-PosAct')), .6)
+                    self.assertAlmostEqual(self.rig.get('TR_LO', '-PosAct'), other, delta=.015)
+                    return (self.get('-Busy') == 1 and self.get('.DMOV') == 0
+                            and abs(sign*self.get('-VelAct')-speed) < .035
+                            and sign*(self.get('-PosAct')-before) > .035
+                            and self.status(direction=sign>0, moving=True, done=False))
+                self.rig.wait(moving, 'jog speed and MSTA direction follow request', 5)
+                self.put(field, 0)
+                self.rig.wait(lambda: self.terminal() and self.get(field) == 0,
+                              'jog release completes before reversal', 5)
+                self.wait_status(done=True, moving=False, problem=False)
+        finally:
+            self.put('.JOGF', 0)
+            self.put('.JOGR', 0)
+            self.put('.STOP', 1)
+        self.rig.move(self.axis, 0)
+
+    def test_motor_compliance_spmg_pause_then_stop_no_replay(self):
+        saved = self.get('.SPMG')
+        self.addCleanup(self.put, '.SPMG', saved)
+        self.put('.SPMG', 3)
+        self.put('.VELO', .1)
+        complete = self.rig.start_move(self.axis, .6)
+        self.rig.wait(lambda: self.get('-PosAct') > .04 and self.get('-Busy') == 1,
+                      'active move before SPMG Pause', 8)
+        self.put('.SPMG', 1)
+        self.rig.wait_native_stopped(self.axis)
+        stopped = self.rig.plant.physical_position(self.axis)
+        self.assertLess(stopped, .5)
+        self.put('.SPMG', 0)
+        self.rig.wait(lambda: complete.is_set() and self.terminal()
+                      and abs(self.get('.VAL')-self.get('.RBV')) < .015,
+                      'Stop cancels paused target and callback', 8)
+        self.put('.SPMG', 3)
+        self.rig.assert_stays(lambda: self.terminal()
+                              and abs(self.rig.plant.physical_position(self.axis)-stopped) < .003,
+                              'Go cannot replay stopped paused target', .5)
+        self.wait_status(done=True, moving=False, problem=False)
+        self.rig.move(self.axis, -.1)
+        self.rig.move(self.axis, 0)
