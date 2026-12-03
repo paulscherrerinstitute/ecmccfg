@@ -15,6 +15,13 @@ def status_matches(word, **expected):
                for name, value in expected.items())
 
 
+def retry_verdict(count, miss, error, limit, deadband, exhausted):
+    """Terminal motor-record verdict, independent of ECMC's wider tolerance."""
+    if exhausted:
+        return count == limit and miss == 1 and abs(error) > deadband
+    return 0 < count <= limit and miss == 0 and abs(error) <= deadband
+
+
 class MotorComplianceTests(SlitCase):
     axis = 'TR_HI'
 
@@ -433,3 +440,121 @@ class MotorComplianceTests(SlitCase):
                       and observer.get(self.rig.name(self.axis,'.DMOV')) == 1,
                       'observer sees terminal motor state', 5)
         self.rig.move(self.axis, 0)
+
+    def forced_retry(self, exhausted):
+        """Isolate motor-record retries from native settling and ownership."""
+        from .settings import number
+        rig = self.rig
+        axis = self.axis
+        saved_fields = self.save_fields('.RTRY', '.RMOD', '.RDBD', '.SPDB',
+                                        '.DLY', '.VELO', '.ACCL', '.BDST')
+        self.rig.move(axis, 0)
+        self.assertEqual(rig.stop_all(), [])
+        rig.wait_drive_disabled(axis)
+        transport = rig.open_text_commands()
+        self.addCleanup(rig.close_text_commands, transport)
+        axis_id = rig.profile['axes'][axis]
+        saved = {}
+        sm = rig.client.get(rig.prefix+'SM00-EnaCmd')
+
+        def config(key, value):
+            if key not in saved:
+                saved[key] = rig.text_command(f'GetAxis{key}({axis_id})', query=True)
+            rig.text_command(f'Cfg.SetAxis{key}({axis_id},{number(value)})')
+            self.assertAlmostEqual(rig.text_command(f'GetAxis{key}({axis_id})', query=True),
+                                   value, delta=max(1e-7, abs(value)*1e-6))
+
+        def restore():
+            errors = rig.stop_all()
+            rig.wait_drive_disabled(axis)
+            for key, value in reversed(tuple(saved.items())):
+                rig.text_command(f'Cfg.SetAxis{key}({axis_id},{number(value)})')
+            rig.client.put(rig.prefix+'SM00-EnaCmd', sm)
+            self.assertFalse(errors, str(errors))
+
+        self.addCleanup(restore)
+        rig.client.put(rig.prefix+'SM00-EnaCmd', 0)
+        rig.wait(lambda: rig.client.get(rig.prefix+'SM00-EnaCmd') == 0
+                 and rig.get(axis, '-TrjSrcTyp-RB') == 0,
+                 'independent physical trajectory for retry test', 5)
+        # Intentionally leave a residual positioning error using feedforward
+        # only. Keep the native AtTarget window larger than the motor record
+        # deadband so native completion can trigger the record's retry logic.
+        for key, value in (('AutoDisableAfterTime', 60), ('MonAtTargetTol', .15),
+                           ('MonPosLagTol', .3), ('CntrlKp', 0), ('CntrlKi', 0),
+                           ('CntrlKd', 0), ('CntrlKff', .7)):
+            config(key, value)
+        limit = 1 if exhausted else 5
+        deadband = .008
+        for field, value in (('.RTRY', limit), ('.RMOD', 0), ('.RDBD', deadband),
+                             ('.SPDB', .002), ('.DLY', .3), ('.BDST', 0),
+                             ('.VELO', .1), ('.ACCL', .4)):
+            self.put(field, value)
+        self.assertAlmostEqual(self.get('.RDBD'), deadband, delta=1e-6)
+        self.assertEqual(self.get('.RTRY'), limit)
+        self.assertEqual(self.get('.RMOD'), 0)
+        self.assertEqual(self.get('.RCNT'), 0)
+        target = .3
+        other = rig.plant.physical_position('TR_LO')
+
+        def safe():
+            self.healthy()
+            self.assertLess(abs(rig.plant.physical_position(axis)), .6)
+            self.assertAlmostEqual(rig.plant.physical_position('TR_LO'), other, delta=.003)
+            self.assertAlmostEqual(self.get('.RDBD'), deadband, delta=1e-6,
+                                   msg='native tolerance must not overwrite motor retry deadband')
+            return True
+
+        complete = rig.start_move(axis, target)
+        rig.wait(lambda: safe() and self.get('-Busy') == 1
+                 and self.get('-PosAct') > .04, 'original motor move active', 8)
+        rig.wait(lambda: safe() and self.get('.RCNT') >= 1,
+                 'motor record actually requests a retry', 15)
+        self.assertFalse(complete.is_set(), 'put-notify must remain pending during retry')
+        first_count = int(self.get('.RCNT'))
+        self.assertGreaterEqual(first_count, 1)
+        if not exhausted:
+            # Restore full feedforward and enable position correction on the
+            # selected feedback (internal counter or absolute encoder).
+            # Recovery may use a subsequent retry if the first is underway.
+            config('CntrlKff', 1)
+            config('CntrlKp', 2)
+        def terminal():
+            return (safe() and complete.is_set() and motor_idle(rig, rig.names)
+                    and self.status(done=True, moving=False, problem=False)
+                    and self.get('-AtTarget') == 1 and self.get('.LVIO') == 0)
+        rig.wait(terminal, 'retry sequence terminates with native AtTarget and motor completion', 30)
+        count, miss = int(self.get('.RCNT')), int(self.get('.MISS'))
+        error = target-self.get('.RBV')
+        self.assertTrue(retry_verdict(count, miss, error, limit, deadband, exhausted),
+                        f'retry terminal: RCNT={count}, MISS={miss}, error={error:g}, limit={limit}')
+        self.assertAlmostEqual(self.get('.VAL'), target, delta=.002)
+        if not exhausted:
+            self.assertEqual(self.get('.SEVR'), 0)
+        held = rig.plant.physical_position(axis)
+        rig.assert_stays(lambda: terminal() and self.get('.RCNT') == count
+                         and self.get('.MISS') == miss
+                         and abs(rig.plant.physical_position(axis)-held) < .003,
+                         'retry terminal state remains stable; no extra retry or replay', .6)
+        rig.trace.append({'action': 'forced motor retry verdict', 'exhausted': exhausted,
+                          'count': count, 'miss': miss, 'error': error,
+                          'snapshot': rig.snapshot()})
+        # Restore controller behaviour before issuing fresh motion. Do not
+        # reset or synchronize until the terminal verdict has been checked.
+        self.put('-EnaCmd', 0)
+        rig.wait_drive_disabled(axis)
+        for key, value in reversed(tuple(saved.items())):
+            rig.text_command(f'Cfg.SetAxis{key}({axis_id},{number(value)})')
+        self.put('.RTRY', 0)
+        self.put('.RDBD', max(saved_fields['.RDBD'], .015))
+        self.put('.DLY', 0)
+        rig.move(axis, -.15)
+        self.assertEqual(self.get('.RCNT'), 0)
+        self.assertEqual(self.get('.MISS'), 0)
+        rig.move(axis, 0)
+
+    def test_motor_compliance_retry_forced_recovery(self):
+        self.forced_retry(False)
+
+    def test_motor_compliance_retry_exhaustion(self):
+        self.forced_retry(True)
