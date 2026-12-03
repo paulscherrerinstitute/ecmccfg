@@ -597,7 +597,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 116)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 118)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)
@@ -653,7 +653,7 @@ class HardwareRunnerTests(unittest.TestCase):
     def test_all_cases_reference_zero_restore_velocities_and_use_expected_fields(self):
         code, report, xml = self.run_live_boundary()
         self.assertEqual(code, 0, report)
-        self.assertEqual(len(report['tests']), 102)
+        self.assertEqual(len(report['tests']), 104)
         self.assertTrue(report['tests'][0]['test'].endswith('.test_ethercat_slave_status'))
         self.assertTrue(report['tests'][2]['test'].endswith('.test_el7031_motor_current_readback'))
         self.assertTrue(all(t['status'] == 'passed' for t in report['tests']), report)

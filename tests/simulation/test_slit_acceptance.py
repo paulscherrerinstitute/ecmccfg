@@ -71,10 +71,10 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 524
+assert len(tests) == 532
 assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
 independent = list(make_suite(None, ('closed',), ('no_sm',)))
-assert len(independent) == 42
+assert len(independent) == 43
 assert all('.no_sm.Independent' in test.id() for test in independent)
 assert not any('coordinated_motion' in test.id() or 'center_and_gap' in test.id()
                for test in independent)
@@ -91,11 +91,11 @@ assert len(list(make_suite(None, ('closed',), ('feedback',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('noise',)))) == 2
 assert len(list(make_suite(None, ('closed',), ('torque',)))) == 5
 assert len(list(make_suite(None, ('closed',), ('native',)))) == 5
-assert len(list(make_suite(None, ('closed',), ('softlimit_sync',)))) == 3
+assert len(list(make_suite(None, ('closed',), ('softlimit_sync',)))) == 5
 assert len(list(make_suite(None, ('closed',), ('homing',)))) == 47
 
 assert len(list(make_suite(None, ('closed',), ('interfaces',)))) == 5
-assert len(list(make_suite(None, ('closed',), ('motor',)))) == 11
+assert len(list(make_suite(None, ('closed',), ('motor',)))) == 12
 assert len(list(make_suite(None, ('closed',), ('isolation',)))) == 4
 assert len(list(make_suite(None, ('closed',), ('target_write',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('encoder_power',)))) == 16
