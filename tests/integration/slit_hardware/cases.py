@@ -473,7 +473,6 @@ class ConcurrentTests(unittest.TestCase):
 
 
 GROUPS = {
-    'motor_compliance': (HardwareMotorTests, MOTOR_NAMES),
     'status': (StatusTests, ('test_ethercat_slave_status', 'test_idle_status_and_kinematics')),
     'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'command_burst': (CommandBurstTests, ('test_all_axes_command_burst_recovers',)),
@@ -527,6 +526,7 @@ for group in ('motion', 'native', 'target_write', 'motor', 'encoder_power', 'bra
         setattr(NoMasterSlaveTests, method.__name__, method)
         standalone_names.append(method.__name__)
 GROUPS['no_sm'] = (NoMasterSlaveTests, tuple(standalone_names))
+GROUPS['motor_compliance'] = (HardwareMotorTests, MOTOR_NAMES)
 
 
 def make_suite(rig, groups, patterns=()):

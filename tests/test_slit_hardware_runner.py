@@ -651,7 +651,13 @@ class HardwareRunnerTests(unittest.TestCase):
         return code, json.loads(report.read_text()), ET.parse(report.with_suffix('.xml')).getroot()
 
     def test_all_cases_reference_zero_restore_velocities_and_use_expected_fields(self):
-        code, report, xml = self.run_live_boundary()
+        # The legacy fake does not emulate raw motor fields or CNEN/MSTA.
+        # Keep executing all established cases; check new default selection
+        # separately rather than pretending this fake models the new tests.
+        self.assertIn('motor_compliance', run.DEFAULT_GROUPS)
+        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 112)
+        groups = tuple(g for g in run.DEFAULT_GROUPS if g != 'motor_compliance')
+        code, report, xml = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)
         self.assertEqual(len(report['tests']), 104)
         self.assertTrue(report['tests'][0]['test'].endswith('.test_ethercat_slave_status'))
