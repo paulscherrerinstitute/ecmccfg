@@ -71,7 +71,7 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 532
+assert len(tests) == 534
 assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
 independent = list(make_suite(None, ('closed',), ('no_sm',)))
 assert len(independent) == 43
@@ -91,7 +91,7 @@ assert len(list(make_suite(None, ('closed',), ('feedback',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('noise',)))) == 2
 assert len(list(make_suite(None, ('closed',), ('torque',)))) == 5
 assert len(list(make_suite(None, ('closed',), ('native',)))) == 5
-assert len(list(make_suite(None, ('closed',), ('softlimit_sync',)))) == 5
+assert len(list(make_suite(None, ('closed',), ('softlimit_sync',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('homing',)))) == 47
 
 assert len(list(make_suite(None, ('closed',), ('interfaces',)))) == 5

@@ -63,3 +63,4 @@ ecmcConfigOrDie "Cfg.SimSetValue(ec0.s14.driveStatus01,6145)"
 epicsEnvSet(TRG_EC_ENTRY,"ec0.s5.binaryOutput05.0")
 epicsEnvSet(TRG_DUR_S,"0.4")
 dbLoadRecords("./test-marker.db", "P=${ECMC_PREFIX}")
+dbLoadRecords("./dynamic-limits-plc.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")

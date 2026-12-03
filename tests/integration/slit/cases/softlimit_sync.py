@@ -188,3 +188,55 @@ class SoftLimitSyncTests(SlitCase):
         finally:
             for axis, original in originals.items():
                 self.restore(axis, original)
+
+    def test_dynamic_slit_runtime_disable_freezes_limits_and_resumes(self):
+        rig = self.rig
+        cmd = rig.prefix+'SIM:SlitTest:DynamicLimitsDisable'
+        rb = cmd+'-RB'
+        self.assertEqual(rig.client.get(rb), 0, 'fixture must start with dynamic limits enabled')
+        originals = {}
+
+        def toggle(value):
+            rig.client.put(cmd, value)
+            rig.wait(lambda: rig.client.get(rb) == value,
+                     'PLC runtime limit switch acknowledged', 5)
+
+        try:
+            for axis in ('TR_LO', 'TR_HI'):
+                originals[axis] = self.original(axis)
+            lo, hi = originals['TR_LO'][:2], originals['TR_HI'][:2]
+            self.dynamic_limits_match(0, 0, lo, hi)
+            toggle(1)
+            narrowed = (-.65, .45)
+            rig.put('TR_LO', '-CfgDLLM', narrowed[0])
+            rig.put('TR_LO', '-CfgDHLM', narrowed[1])
+            self.synchronized('TR_LO', *narrowed)
+            # Freeze is not just a readback of the switch: the actual physical
+            # limits change but both virtual limit pairs must retain old values.
+            self.dynamic_limits_match(0, 0, lo, hi)
+            rig.put('TR_LO', '-CfgDLLM-En', 0)
+            self.flags_match('TR_LO', 0, 1)
+            self.dynamic_limits_match(0, 0, lo, hi)
+            rig.put('TR_LO', '-CfgDLLM-En', 1)
+            self.flags_match('TR_LO', 1, 1)
+            # Only bounded in-range moves, with all physical limits enabled.
+            rig.move('CENTERY', .15)
+            rig.kinematics()
+            rig.move('GAPY', .2)
+            rig.kinematics()
+            self.assertAlmostEqual(rig.get('TR_LO', '-PosAct'), .05, delta=.025)
+            self.assertAlmostEqual(rig.get('TR_HI', '-PosAct'), .25, delta=.025)
+            self.dynamic_limits_match(0, 0, lo, hi)
+            toggle(0)
+            self.dynamic_limits_match(.15, .2, narrowed, hi)
+            rig.move('GAPY', 0)
+            rig.move('CENTERY', 0)
+            self.dynamic_limits_match(0, 0, narrowed, hi)
+        finally:
+            errors = rig.stop_all()
+            try:
+                toggle(0)
+            finally:
+                for axis, original in originals.items():
+                    self.restore(axis, original)
+            self.assertFalse(errors, str(errors))
