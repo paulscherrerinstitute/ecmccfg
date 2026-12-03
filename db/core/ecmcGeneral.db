@@ -64,6 +64,20 @@ record(asyn,"$(P)MCU-Cmd"){
   field(IMAX,"512")
 }
 
+# Independent long ASCII command transport; BOUT is process passive.
+record(asyn,"$(P)MCU-CmdLong"){
+  field(DTYP,"asynRecordDevice")
+  field(PORT,"$(PORT)")
+  field(ADDR,"$(ADDR)")
+  field(OMAX,"512")
+  field(IMAX,"512")
+  field(IFACE,"asynOctet")
+  field(TMOD,"Write/Read")
+  field(OFMT,"Hybrid")
+  field(IFMT,"ASCII")
+  field(SCAN,"Passive")
+}
+
 #### THREAD (Realtime)
 record(ai,"$(P)MCU-ThdLatMin"){
   field(PINI, "1")
