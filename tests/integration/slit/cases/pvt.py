@@ -290,3 +290,95 @@ class PVTTests(PVTInterruptions, SlitCase):
             rig.trace.append({'action': 'dual virtual PVT completed',
                               'excursion': excursion, 'profiles': profiles,
                               'snapshot': rig.snapshot()})
+
+    def fault_during_profile(self, injection, expected_error):
+        rig = self.rig
+        client, prefix = rig.client, rig.prefix
+        axis, other = 'TR_HI', 'TR_LO'
+        original = rig.get(axis, '-PosAct')
+        with self.dual_profile_settings():
+            origins, _, geometry = self.configure_dual_profile((axis,))
+            for x in geometry['extrema']:
+                self.assertLess(abs(original+x), .7)
+                self.assertLess(rig.get(axis, '-CfgDLLM-RB'), original+x)
+                self.assertLess(original+x, rig.get(axis, '-CfgDHLM-RB'))
+            client.put(prefix+'PVT-NumPulses', 3)
+            client.put(prefix+'PVT-StartPulses', 3)
+            client.put(prefix+'PVT-EndPulses', 5)
+            client.put(prefix+'PVT-Build', 1)
+            rig.wait(lambda: client.get(prefix+'PVT-BuildState') == 0
+                     and client.get(prefix+'PVT-BuildStatus') == 1,
+                     'fault-injection profile builds', 10)
+            rig.put(axis, '-EnaCmd', 1)
+            rig.wait(lambda: rig.get(axis, '-EnaAct') == 1,
+                     'drive enabled before PVT fault injection', 10)
+            client.put(prefix+'PVT-Execute', 1, wait=False, notify=False)
+            rig.wait(lambda: client.get(prefix+'PVT-ExecuteState') in (1, 2, 3),
+                     'PVT active before fault', 5)
+            client.put(prefix+'PVT-SftTrg.PROC', 1)
+            rig.wait(lambda: rig.get(axis, '-Busy') == 1
+                     and abs(rig.get(axis, '-PosAct')-original) > .035
+                     and client.get(prefix+'PVT-SftTrg') == 0,
+                     'real PVT movement before first trigger', geometry['duration'])
+            try:
+                rig.plant.inject(axis, **injection)
+                rig.fault_stopped(axis, expected_error)
+                def terminated():
+                    return (client.get(prefix+'PVT-ExecuteState') == 0
+                            and client.get(prefix+TRIGGER_READBACK) == 0
+                            and motor_idle(rig, origins))
+                rig.wait(terminated, 'PVT fault terminates all motor records', 10)
+                self.assertIn(client.get(prefix+'PVT-ExecuteStatus'), (2, 3, 4))
+                self.assertEqual(rig.get(axis, '-ErrId'), expected_error)
+                for a in origins:
+                    if a != axis:
+                        self.assertEqual(rig.get(a, '-ErrId'), 0)
+                stopped = {a: rig.plant.physical_position(a) for a in (axis, other)}
+                pulses = client.get(prefix+'PVT-SftTrg')
+                self.assertLess(pulses, 3, 'fault must interrupt the profile')
+                self.assertLess(abs(stopped[axis]), .7)
+                self.assertAlmostEqual(stopped[other], origins[other], delta=.015)
+
+                def held():
+                    return (terminated()
+                            and client.get(prefix+'PVT-SftTrg') == pulses
+                            and client.get(prefix+'PVT-ExecuteStatus') in (2, 3, 4)
+                            and all(abs(rig.plant.physical_position(a)-p) < .003
+                                    for a, p in stopped.items()))
+                rig.assert_stays(held, 'faulted PVT remains stopped without further triggers', .6)
+                rig.plant.clear_faults()
+                rig.wait(lambda: rig.encoder_status(axis) & 4
+                         and not rig.drive_status(axis) & 8,
+                         'restored encoder and drive status before reset', 5)
+                rig.assert_stays(held, 'clearing injection does not replay profile', .5)
+                controller_error = client.get(prefix+'MCU-ErrId')
+                self.assertIn(controller_error, (0, expected_error, 0x242003))
+                rig.reset()
+                if client.get(prefix+'MCU-ErrId'):
+                    client.put(prefix+'MCU-ErrRst', 1)
+                    rig.wait(lambda: client.get(prefix+'MCU-ErrId') == 0,
+                             'PVT controller error clears', 5)
+                rig.assert_stays(held, 'reset does not replay profile or pulses', .6)
+                rig.put(axis, '-EnaCmd', 1)
+                rig.wait(lambda: rig.get(axis, '-EnaAct') == 1,
+                         'drive enables after PVT fault', 10)
+                rig.assert_stays(held, 're-enable does not replay interrupted PVT', .6)
+                rig.trace.append({'action': 'PVT injected fault recovered',
+                                  'injection': injection, 'error': expected_error,
+                                  'pulses': pulses, 'positions': stopped})
+            finally:
+                rig.plant.clear_faults()
+        # A new profile must genuinely execute and produce new latched samples.
+        self.exercise(axis, triggers=True)
+        rig.move(axis, original)
+
+    def test_pvt_drive_fault_interruption(self):
+        self.fault_during_profile({'drive_fault': True}, 0x1460e)
+
+    def test_pvt_lost_enable_interruption(self):
+        self.fault_during_profile({'acknowledge_enable': False}, 0x14317)
+
+    def test_pvt_encoder_not_ready_interruption(self):
+        if self.loop != 'closed':
+            self.skipTest('requires primary EL5042 encoder feedback')
+        self.fault_during_profile({'ready': False}, 0x14417)
