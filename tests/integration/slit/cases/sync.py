@@ -1,4 +1,6 @@
 from .base import SlitCase
+from slit_recovery import motor_idle
+from slit_motion_checks import observe_motion
 
 
 class SyncTests(SlitCase):
@@ -65,3 +67,72 @@ class SyncTests(SlitCase):
         self.rig.wait(lambda: abs(self.rig.get('CENTERY', '-PosAct') - .6) < .02
                       and not self.rig.get('CENTERY', '-Busy'), 'master move completes', 10)
         self.rig.kinematics()
+
+    def test_repeated_master_slave_ownership_with_motor_completion(self):
+        rig = self.rig
+        physical = ('TR_LO', 'TR_HI')
+        virtual = ('CENTERY', 'GAPY')
+        axes = physical + virtual
+        # Deliberately alternate owners, including both masters and both
+        # blades, without RESET, SYNC or a fixture preparation between moves.
+        # All endpoints are inside the dedicated fixture's normal range.
+        for axis, target in (
+                ('CENTERY', .25), ('TR_LO', -.25),
+                ('GAPY', .3), ('TR_HI', -.25),
+                ('CENTERY', -.2), ('TR_HI', .25),
+                ('GAPY', -.25), ('TR_LO', .2),
+                ('GAPY', 0), ('CENTERY', 0)):
+            with self.subTest(axis=axis, target=target):
+                self.assertEqual(rig.client.get(rig.prefix+'SM00-EnaCmd'), 1)
+                initial = {a: rig.get(a, '-PosAct') for a in axes}
+                expected = ownership_endpoints(initial, axis, target)
+                rig.put(axis, '.VELO', .2)
+                with observe_motion(rig, axis, target):
+                    complete = rig.start_move(axis, target)
+                    def active():
+                        for a in axes:
+                            rig.check_native_error(a)
+                        if rig.get(axis, '-Busy') != 1:
+                            return False
+                        if complete.is_set():
+                            raise AssertionError(axis+': motor callback completed while busy')
+                        if axis in virtual:
+                            return all(rig.get(a, '-TrjSrcTyp-RB') == 1 for a in physical)
+                        other = next(a for a in physical if a != axis)
+                        self.assertAlmostEqual(rig.get(other, '-PosAct'), initial[other], delta=.015)
+                        return (rig.get(axis, '-TrjSrcTyp-RB') == 0
+                                and all(rig.get(a, '-Blocked') == 1 for a in virtual))
+                    rig.wait(active, axis+' acquires exclusive motion ownership', 5)
+                    def arrived():
+                        for a in axes:
+                            rig.check_native_error(a)
+                        return (complete.is_set() and motor_idle(rig, axes)
+                                and endpoints_match(rig, expected))
+                    rig.wait(arrived, axis+' completes and all motor flags settle', 12)
+                    self.assertEqual(rig.get(axis, '.LVIO'), 0)
+                    self.assertEqual(rig.get(axis, '.SEVR'), 0)
+                    rig.assert_stays(arrived, axis+' completed move does not replay', .3)
+                rig.kinematics()
+                rig.trace.append({'action': 'alternating ownership completed',
+                                  'axis': axis, 'target': target, 'expected': expected})
+
+
+def ownership_endpoints(initial, axis, target):
+    lo, hi = initial['TR_LO'], initial['TR_HI']
+    center, gap = (lo+hi)/2, hi-lo
+    if axis == 'CENTERY':
+        lo, hi = target-gap/2, target+gap/2
+    elif axis == 'GAPY':
+        lo, hi = center-target/2, center+target/2
+    elif axis == 'TR_LO':
+        lo = target
+    elif axis == 'TR_HI':
+        hi = target
+    else:
+        raise ValueError(axis)
+    return {'TR_LO': lo, 'TR_HI': hi, 'CENTERY': (lo+hi)/2, 'GAPY': hi-lo}
+
+
+def endpoints_match(rig, expected):
+    return all(abs(rig.get(axis, '-PosAct')-value) <= .025
+               for axis, value in expected.items())
