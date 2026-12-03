@@ -101,3 +101,90 @@ class SoftLimitSyncTests(SlitCase):
                             self.synchronized(axis, original[0], original[1])
             finally:
                 self.restore(axis, original)
+
+    def dynamic_limits_match(self, center, gap, lo, hi, flags=(1, 1)):
+        # A valid center must satisfy both blade intervals at fixed gap.
+        # A valid gap must satisfy both blade intervals at fixed center.
+        expected = {
+            'CENTERY': (max(lo[0]+gap/2, hi[0]-gap/2),
+                        min(lo[1]+gap/2, hi[1]-gap/2)),
+            'GAPY': (max(2*(center-lo[1]), 2*(hi[0]-center)),
+                     min(2*(center-lo[0]), 2*(hi[1]-center))),
+        }
+        def matches():
+            for axis in ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY'):
+                self.rig.check_native_error(axis)
+            for axis, pair in expected.items():
+                for field, value in zip(('-CfgDLLM-RB', '-CfgDHLM-RB',
+                                         '-SftLimBwdEna-RB', '-SftLimFwdEna-RB'),
+                                        (*pair, *flags)):
+                    if abs(self.rig.get(axis, field)-value) > .002:
+                        return False
+            return True
+        self.rig.wait(matches, 'central slit PLC publishes virtual limits '+str(expected)
+                      +' with enables '+str(flags), 5)
+        self.rig.assert_stays(matches, 'virtual limits remain coherent', .3)
+
+    def test_dynamic_slit_limits_follow_asymmetric_ranges_and_motion(self):
+        rig = self.rig
+        originals = {}
+        try:
+            for axis in ('TR_LO', 'TR_HI'):
+                originals[axis] = self.original(axis)
+            lo, hi = (-.65, .45), (-.35, .75)
+            for axis, pair in (('TR_LO', lo), ('TR_HI', hi)):
+                rig.put(axis, '-CfgDLLM', pair[0])
+                rig.put(axis, '-CfgDHLM', pair[1])
+                self.synchronized(axis, *pair)
+            self.dynamic_limits_match(0, 0, lo, hi)
+            # Both independently requested virtual coordinates change the
+            # permissible range of the other axis. Stay well within all limits.
+            for axis, target, center, gap in (
+                    ('CENTERY', .15, .15, 0),
+                    ('GAPY', .3, .15, .3),
+                    ('CENTERY', -.1, -.1, .3),
+                    ('GAPY', -.2, -.1, -.2),
+                    ('GAPY', 0, -.1, 0),
+                    ('CENTERY', 0, 0, 0)):
+                rig.move(axis, target)
+                rig.wait(lambda: abs(rig.get('CENTERY', '-PosSet')-center) < .002
+                         and abs(rig.get('GAPY', '-PosSet')-gap) < .002,
+                         'virtual setpoints reach independent expected coordinates', 5)
+                self.dynamic_limits_match(center, gap, lo, hi)
+                rig.kinematics()
+        finally:
+            errors = rig.stop_all()
+            for axis, original in originals.items():
+                self.restore(axis, original)
+            self.assertFalse(errors, str(errors))
+
+    def test_dynamic_slit_limit_enables_follow_both_blades(self):
+        rig = self.rig
+        originals = {}
+        try:
+            errors = rig.stop_all()
+            self.assertFalse(errors, str(errors))
+            for axis in ('TR_LO', 'TR_HI'):
+                rig.wait_drive_disabled(axis)
+                originals[axis] = self.original(axis)
+            lo = originals['TR_LO'][:2]
+            hi = originals['TR_HI'][:2]
+            self.dynamic_limits_match(0, 0, lo, hi)
+            positions = {a: rig.get(a, '-PosAct') for a in
+                         ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')}
+            for direction, field in enumerate(('-CfgDLLM-En', '-CfgDHLM-En')):
+                for axis in ('TR_LO', 'TR_HI'):
+                    rig.put(axis, field, 0)
+                    flags = [1, 1]
+                    flags[direction] = 0
+                    self.flags_match(axis, *flags)
+                    self.dynamic_limits_match(0, 0, lo, hi, flags)
+                    rig.put(axis, field, 1)
+                    self.flags_match(axis, 1, 1)
+                    self.dynamic_limits_match(0, 0, lo, hi)
+                    for name, position in positions.items():
+                        self.assertEqual(rig.get(name, '-EnaAct'), 0)
+                        self.assertAlmostEqual(rig.get(name, '-PosAct'), position, delta=.015)
+        finally:
+            for axis, original in originals.items():
+                self.restore(axis, original)
