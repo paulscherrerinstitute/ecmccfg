@@ -1,5 +1,6 @@
 """Homing through motor fields and native commands, using physical sensor geometry."""
 from .base import SlitCase
+from .motor_compliance import status_matches
 from ..plant import HomingInputs
 from collections import deque
 import json
@@ -69,7 +70,9 @@ class HomingTests(SlitCase):
         self.rig.check_native_error(self.axis)
         self.assertLess(abs(self.physical()), .8, 'physical homing travel must remain bounded')
         return (self.rig.get(self.axis, '-Busy') == 1 and self.rig.get(self.axis, '.DMOV') == 0
-                and self.rig.get(self.axis, '.MOVN') == 1 and self.rig.get(self.axis, '-Homed') == 0)
+                and self.rig.get(self.axis, '.MOVN') == 1 and self.rig.get(self.axis, '-Homed') == 0
+                and status_matches(self.rig.get(self.axis, '.MSTA'),
+                                   homed=False, moving=True, done=False, problem=False))
 
     def start_home(self, sequence, trigger, position=0, field='.HOMF', moving=True):
         self.rig.wait_native_stopped(self.axis)
@@ -112,6 +115,7 @@ class HomingTests(SlitCase):
         return (self.rig.get(self.axis, '-Busy') == 0 and self.rig.get(self.axis, '.DMOV') == 1
                 and self.rig.get(self.axis, '.MOVN') == 0 and self.rig.get(self.axis, '-SeqState') == 0
                 and self.rig._drive_stationary(self.axis)
+                and status_matches(self.rig.get(self.axis, '.MSTA'), done=True, moving=False)
                 and (self.complete is None or self.complete.is_set()))
 
     def finish_home(self, expected_position=None, stationary_at=None):
@@ -123,6 +127,7 @@ class HomingTests(SlitCase):
                 self.assertAlmostEqual(physical, stationary_at, delta=.003,
                                        msg='manual reference must not move the plant')
             return (self.finished_flags() and self.rig.get(self.axis, '-Homed') == 1
+                    and status_matches(self.rig.get(self.axis, '.MSTA'), homed=True, problem=False)
                     and (expected_position is None
                          or abs(self.rig.get(self.axis, '-PosAct') - expected_position) <= .002))
         description = 'homing completes: Busy=0 DMOV=1 MOVN=0 Homed=1'

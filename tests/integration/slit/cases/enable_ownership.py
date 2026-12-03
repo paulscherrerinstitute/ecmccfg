@@ -239,3 +239,26 @@ class EnableOwnershipTests(SlitCase):
             pos = rig.get(slave, '-PosAct')
             self.request(slave, pos+(-.15 if pos>0 else .15), 'motor')
             self.disable_all('native')
+
+    def test_enable_ownership_rapid_mixed_slave_enable_disable(self):
+        rig = self.rig
+        origin = self.initial()
+        for axis in PHYSICAL:
+            for first, second in (('motor', 'native'), ('native', 'motor')):
+                # No waiting for enable feedback between commands: cancel an
+                # in-flight amplifier/brake enable, then repeat with reversed
+                # interfaces. The last disable must win.
+                for _ in range(4):
+                    self.enable(axis, first, 1)
+                    self.enable(axis, second, 0)
+                    # CNEN uses ordinary CA writes; explicitly observe the
+                    # command readback before the next burst.
+                    rig.wait(lambda: rig.get(axis, '-EnaCmd-RB') == 0,
+                             'final disable acknowledged', 5)
+                self.wait_idle(origin, set(), 'mixed enable cancellation leaves idle group')
+                self.enable(axis, first, 1)
+                self.wait_idle(origin, {axis}, 'fresh enable after rapid cancellation')
+                pos = rig.get(axis, '-PosAct')
+                self.request(axis, pos+(-.15 if pos>0 else .15), second)
+                self.disable_all(second)
+                origin = self.positions()
