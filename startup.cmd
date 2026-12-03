@@ -30,6 +30,7 @@
 #- PVA               = YES / NO
 #- TMP_DIR           = directory for temporary files
 #- ENG_MODE          = 1/0. If ENG_MODE is set then PVs used for commissioning will be avaialble
+#- PLC_WRITE         = 0/1. Explicitly allow one-shot online PLC scalar writes (default 0).
 #- BEC_MODE          = 1/0. If BEC_MODE is set the all PVs will be throttled to a maximum of 10Hz  
 #- EC_TOOL_PATH      = Path to ethercat tool defaults to ethercat tool in ECmasterECMC_DIR, 
 #- otherwise            "/opt/etherlab/bin/ethercat"
@@ -193,6 +194,7 @@ epicsEnvSet("ECMC_EC_MASTER_ID" ,${MASTER_ID=0})
 ecmcEpicsEnvSetCalcTernary(ECMC_ENG_MODE_CMD, "${ENG_MODE=0}>0", "","#- ")
 epicsEnvShow(ECMC_ENG_MODE_CMD)
 epicsEnvSet(ECMC_ENG_MODE,${ENG_MODE=0})
+epicsEnvSet(ECMC_PLC_WRITE,${PLC_WRITE=0})
 
 #-------------------------------------------------------------------------------
 #- temp dir for file output
