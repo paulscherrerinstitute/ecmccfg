@@ -55,3 +55,22 @@ for axis, field, bad in (
     else:
         raise AssertionError('accepted incorrect virtual limit: '+axis+field)
 print('Dynamic slit limits: asymmetric bounds and both enable directions; incorrect readbacks rejected.')
+
+# Closed-loop preparation can leave nonzero trajectory coordinates even
+# when motor targets are zero. These are the logged failure coordinates.
+rig = Fake()
+rig.values['CENTERY'].update({'-PosSet': .0015869140625,
+    '-CfgDLLM-RB': -.9998779296875, '-CfgDHLM-RB': .9998779296875,
+    '-SftLimFwdEna-RB': 1})
+rig.values['GAPY'].update({'-PosSet': -.000244140625,
+    '-CfgDLLM-RB': -1.996826171875, '-CfgDHLM-RB': 1.996826171875,
+    '-SftLimFwdEna-RB': 1})
+case = SoftLimitSyncTests()
+case.rig = rig
+case.dynamic_limits_match(*case.slit_setpoints(), (-1.,1.), (-1.,1.))
+try:
+    case.dynamic_limits_match(0.,0.,(-1.,1.),(-1.,1.))
+except AssertionError:
+    pass
+else:
+    raise AssertionError('incorrect exact-zero assumption was accepted')

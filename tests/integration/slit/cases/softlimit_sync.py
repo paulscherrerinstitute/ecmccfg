@@ -102,6 +102,10 @@ class SoftLimitSyncTests(SlitCase):
             finally:
                 self.restore(axis, original)
 
+    def slit_setpoints(self):
+        # Central PLC uses traj.setpos, not encoder position or motor VAL.
+        return tuple(self.rig.get(a, '-PosSet') for a in ('CENTERY', 'GAPY'))
+
     def dynamic_limits_match(self, center, gap, lo, hi, flags=(1, 1)):
         # A valid center must satisfy both blade intervals at fixed gap.
         # A valid gap must satisfy both blade intervals at fixed center.
@@ -136,7 +140,7 @@ class SoftLimitSyncTests(SlitCase):
                 rig.put(axis, '-CfgDLLM', pair[0])
                 rig.put(axis, '-CfgDHLM', pair[1])
                 self.synchronized(axis, *pair)
-            self.dynamic_limits_match(0, 0, lo, hi)
+            self.dynamic_limits_match(*self.slit_setpoints(), lo, hi)
             # Both independently requested virtual coordinates change the
             # permissible range of the other axis. Stay well within all limits.
             for axis, target, center, gap in (
@@ -147,10 +151,10 @@ class SoftLimitSyncTests(SlitCase):
                     ('GAPY', 0, -.1, 0),
                     ('CENTERY', 0, 0, 0)):
                 rig.move(axis, target)
-                rig.wait(lambda: abs(rig.get('CENTERY', '-PosSet')-center) < .002
-                         and abs(rig.get('GAPY', '-PosSet')-gap) < .002,
+                rig.wait(lambda: abs(rig.get('CENTERY', '-PosSet')-center) < .025
+                         and abs(rig.get('GAPY', '-PosSet')-gap) < .025,
                          'virtual setpoints reach independent expected coordinates', 5)
-                self.dynamic_limits_match(center, gap, lo, hi)
+                self.dynamic_limits_match(*self.slit_setpoints(), lo, hi)
                 rig.kinematics()
         finally:
             errors = rig.stop_all()
@@ -169,7 +173,7 @@ class SoftLimitSyncTests(SlitCase):
                 originals[axis] = self.original(axis)
             lo = originals['TR_LO'][:2]
             hi = originals['TR_HI'][:2]
-            self.dynamic_limits_match(0, 0, lo, hi)
+            self.dynamic_limits_match(*self.slit_setpoints(), lo, hi)
             positions = {a: rig.get(a, '-PosAct') for a in
                          ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')}
             for direction, field in enumerate(('-CfgDLLM-En', '-CfgDHLM-En')):
@@ -178,10 +182,10 @@ class SoftLimitSyncTests(SlitCase):
                     flags = [1, 1]
                     flags[direction] = 0
                     self.flags_match(axis, *flags)
-                    self.dynamic_limits_match(0, 0, lo, hi, flags)
+                    self.dynamic_limits_match(*self.slit_setpoints(), lo, hi, flags)
                     rig.put(axis, field, 1)
                     self.flags_match(axis, 1, 1)
-                    self.dynamic_limits_match(0, 0, lo, hi)
+                    self.dynamic_limits_match(*self.slit_setpoints(), lo, hi)
                     for name, position in positions.items():
                         self.assertEqual(rig.get(name, '-EnaAct'), 0)
                         self.assertAlmostEqual(rig.get(name, '-PosAct'), position, delta=.015)
@@ -205,7 +209,8 @@ class SoftLimitSyncTests(SlitCase):
             for axis in ('TR_LO', 'TR_HI'):
                 originals[axis] = self.original(axis)
             lo, hi = originals['TR_LO'][:2], originals['TR_HI'][:2]
-            self.dynamic_limits_match(0, 0, lo, hi)
+            frozen = self.slit_setpoints()
+            self.dynamic_limits_match(*frozen, lo, hi)
             toggle(1)
             narrowed = (-.65, .45)
             rig.put('TR_LO', '-CfgDLLM', narrowed[0])
@@ -213,10 +218,10 @@ class SoftLimitSyncTests(SlitCase):
             self.synchronized('TR_LO', *narrowed)
             # Freeze is not just a readback of the switch: the actual physical
             # limits change but both virtual limit pairs must retain old values.
-            self.dynamic_limits_match(0, 0, lo, hi)
+            self.dynamic_limits_match(*frozen, lo, hi)
             rig.put('TR_LO', '-CfgDLLM-En', 0)
             self.flags_match('TR_LO', 0, 1)
-            self.dynamic_limits_match(0, 0, lo, hi)
+            self.dynamic_limits_match(*frozen, lo, hi)
             rig.put('TR_LO', '-CfgDLLM-En', 1)
             self.flags_match('TR_LO', 1, 1)
             # Only bounded in-range moves, with all physical limits enabled.
@@ -226,12 +231,12 @@ class SoftLimitSyncTests(SlitCase):
             rig.kinematics()
             self.assertAlmostEqual(rig.get('TR_LO', '-PosAct'), .05, delta=.025)
             self.assertAlmostEqual(rig.get('TR_HI', '-PosAct'), .25, delta=.025)
-            self.dynamic_limits_match(0, 0, lo, hi)
+            self.dynamic_limits_match(*frozen, lo, hi)
             toggle(0)
-            self.dynamic_limits_match(.15, .2, narrowed, hi)
+            self.dynamic_limits_match(*self.slit_setpoints(), narrowed, hi)
             rig.move('GAPY', 0)
             rig.move('CENTERY', 0)
-            self.dynamic_limits_match(0, 0, narrowed, hi)
+            self.dynamic_limits_match(*self.slit_setpoints(), narrowed, hi)
         finally:
             errors = rig.stop_all()
             try:

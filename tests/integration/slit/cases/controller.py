@@ -149,14 +149,17 @@ class ControllerTests(SettingsCase):
                 self.config('CntrlKff', gain)
                 def correct():
                     self.healthy()
-                    velocity = self.rig.get(self.axis, '-VelSet')
+                    # The staged trajectory has a known signed plateau speed.
+                    # VelSet is not an exported axis PV. Verify the independent
+                    # commanded speed on a sustained plateau, not actual feedback.
+                    velocity = sign*.1
                     ff = self.query('CntrlOutFFpart')
                     output = self.output()
                     return (self.rig.get(self.axis, '-Busy') == 1
-                            and abs(velocity-sign*.1) < .005
                             and abs(ff-gain*velocity) < .002
                             and abs(output-ff) < .002)
                 self.rig.wait(correct, 'signed feedforward equals gain times plateau velocity', 3)
+                self.rig.assert_stays(correct, 'signed feedforward holds on plateau', .15)
             self.rig.put(self.axis, '-StpCmd', 1)
             self.rig.wait_native_stopped(self.axis)
 

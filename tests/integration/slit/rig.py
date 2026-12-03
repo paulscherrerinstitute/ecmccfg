@@ -111,7 +111,7 @@ class Rig:
         result = {}
         for axis in self.names:
             result[axis] = {}
-            for suffix in ('-PosAct', '-PosSet', '-VelAct', '-VelSet', '-EnaAct', '-EnaCmd', '-EnaCmd-RB', '-ExeCmd-RB',
+            for suffix in ('-PosAct', '-PosSet', '-VelAct', '-EnaAct', '-EnaCmd', '-EnaCmd-RB', '-ExeCmd-RB',
                            '-Busy', '-AtTarget', '-Homed', '-HomeSwitch', '-SeqState', '-ErrId', '-LimFwd', '-LimBwd', '-TrjSrcTyp-RB',
                            '-LastIlock', '-SumIlockFwd', '-SumIlockBwd',
                            '-WrnId', '-SftLimFwdIlock', '-SftLimBwdIlock', '-SftLimFwdEna-RB', '-SftLimBwdEna-RB',
