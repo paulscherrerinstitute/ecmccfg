@@ -1,1 +1,1 @@
-include "axis_kin_slit.plc_inc"
+include "plc_lib/master_slave/axis_kin_slit.plc_inc"
