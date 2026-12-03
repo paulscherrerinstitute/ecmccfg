@@ -18,6 +18,9 @@ class MotorTests(SlitCase):
                 if cause == 'fault':
                     self.rig.plant.inject(axis, drive_fault=True)
                     self.rig.fault_stopped(axis, 0x1460e)
+                elif cause == 'lost_enable':
+                    self.rig.plant.inject(axis, acknowledge_enable=False)
+                    self.rig.fault_stopped(axis, 0x14317)
                 elif cause == 'disable':
                     self.rig.put(axis, '-EnaCmd', 0)
                 else:
@@ -31,13 +34,18 @@ class MotorTests(SlitCase):
                     lambda: complete.is_set() and motor_idle(self.rig, (axis,))
                     and abs(self.rig.plant.physical_position(axis)-stopped) < .003,
                     cause + ' stays complete without replay', .3)
-                if cause == 'fault':
+                if cause in ('fault', 'lost_enable'):
                     self.rig.plant.clear_faults()
                     # Fault injection and CA feedback publication are separate.
                     # Reset only after ECMC can observe the cleared drive bit.
                     self.rig.wait(lambda: not self.rig.drive_status(axis) & 8,
                                   'cleared drive alarm feedback before reset', 3)
                     self.rig.reset()
+                    self.rig.assert_stays(
+                        lambda: motor_idle(self.rig, (axis,)) and complete.is_set()
+                        and self.rig.get(axis, '-ErrId') == 0
+                        and abs(self.rig.plant.physical_position(axis)-stopped) < .003,
+                        'error reset must not resurrect cancelled motor motion', .6)
                 else:
                     self.assertEqual(self.rig.get(axis, '-ErrId'), 0)
                 if cause == 'disable': self.rig.wait_drive_disabled(axis)
@@ -52,6 +60,9 @@ class MotorTests(SlitCase):
 
     def test_motor_fault_completes_callback_and_recovers(self):
         self.interrupted_motor_move('fault')
+
+    def test_motor_lost_enable_completes_callback_and_recovers(self):
+        self.interrupted_motor_move('lost_enable')
 
     def test_immediate_motor_stop_completes_and_recovers(self):
         axis = self.axis
@@ -198,7 +209,7 @@ class MotorTests(SlitCase):
         # its cancelled target. Keep Stop selected until that callback completes.
         self.rig.wait(cancelled, 'motor acknowledges SPMG Stop and cancels user/dial targets', 5)
 
-    def zero_target_tolerance(self, trigger):
+    def zero_target_tolerance(self, trigger, disable=False):
         axis = self.axis
         saved_transport = self.rig.open_text_commands()
         self.addCleanup(self.rig.close_text_commands, saved_transport)
@@ -223,11 +234,16 @@ class MotorTests(SlitCase):
                     and (trigger != 'motor' or self.rig.get(axis, '.DMOV') == 0)
                     and (complete is None or not complete.is_set()))
         self.rig.assert_stays(incomplete, 'unfulfilled AtTarget must not complete motor request')
-        self.rig.put(axis, '-StpCmd', 1)
+        self.rig.put(axis, '-EnaCmd' if disable else '-StpCmd', 0 if disable else 1)
         self.rig.wait(lambda: self.rig.get(axis, '.DMOV') == 1
                       and self.rig.get(axis, '.MOVN') == 0
-                      and (complete is None or complete.is_set()),
-                      'STOP terminates a move even when AtTarget cannot assert', 5)
+                      and (complete is None or complete.is_set())
+                      and motor_idle(self.rig, (axis,))
+                      and (not disable or self.rig.get(axis, '-EnaAct') == 0),
+                      'abort terminates a move even when AtTarget cannot assert', 8)
+        self.rig.assert_stays(lambda: motor_idle(self.rig, (axis,))
+                              and (not disable or self.rig.get(axis, '-EnaAct') == 0),
+                              'terminal flags stay complete after abort', .3)
         command(f'Cfg.SetAxisMonAtTargetTol({number},{tolerance:.12g})')
         self.rig.move(axis, -.15)
         self.rig.move(axis, 0)
@@ -237,3 +253,6 @@ class MotorTests(SlitCase):
 
     def test_zero_at_target_tolerance_native(self):
         self.zero_target_tolerance('native')
+
+    def test_zero_at_target_tolerance_motor_disable(self):
+        self.zero_target_tolerance('motor', disable=True)
