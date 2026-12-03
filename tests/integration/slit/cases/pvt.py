@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from .base import SlitCase
 from slit_recovery import motor_idle
+from slit_motion_checks import observe_motion
 from slit_pvt import array_value, profile_geometry, TRIGGER_READBACK
 from slit_pvt import run_profile, run_interrupted_profile, PVTInterruptions
 
@@ -173,3 +174,119 @@ class PVTTests(PVTInterruptions, SlitCase):
                      and client.get(prefix+'PVT-BuildStatus') == 1
                      and client.get(prefix+'PVT-Build.SEVR') == 0,
                      'corrected fixed time builds successfully', 10)
+
+    def virtual_pvt(self, axis):
+        rig = self.rig
+        physical = ('TR_LO', 'TR_HI')
+        origin = {a: rig.get(a, '-PosAct') for a in physical}
+
+        def validate(name, target):
+            self.assertLess(abs(target), .7)
+            self.assertLess(rig.get(name, '-CfgDLLM-RB'), target)
+            self.assertLess(target, rig.get(name, '-CfgDHLM-RB'))
+            if name == 'CENTERY':
+                gap = origin['TR_HI']-origin['TR_LO']
+                blades = (target-gap/2, target+gap/2)
+            else:
+                center = (origin['TR_LO']+origin['TR_HI'])/2
+                blades = (center-target/2, center+target/2)
+            for blade, position in zip(physical, blades):
+                self.assertLess(abs(position), .7)
+                self.assertLess(rig.get(blade, '-CfgDLLM-RB'), position)
+                self.assertLess(position, rig.get(blade, '-CfgDHLM-RB'))
+
+        # The shared profile helper also verifies three pulse-latched
+        # readbacks, actual excursions in both directions and no trigger replay.
+        with observe_motion(rig, axis, rig.get(axis, '-PosAct')):
+            run_profile(rig, axis, .15, .2, validate, triggers=True)
+        for a in physical:
+            self.assertAlmostEqual(rig.get(a, '-PosAct'), origin[a], delta=.025)
+        rig.wait(lambda: motor_idle(rig, rig.profile['axes']),
+                 'all physical and virtual motor records complete after PVT', 10)
+        rig.kinematics()
+
+    def test_pvt_virtual_center_triggers(self):
+        self.virtual_pvt('CENTERY')
+
+    def test_pvt_virtual_gap_triggers(self):
+        self.virtual_pvt('GAPY')
+
+    def test_pvt_dual_virtual_axes_synchronized(self):
+        rig = self.rig
+        client, prefix = rig.client, rig.prefix
+        selected = ('CENTERY', 'GAPY')
+        with self.dual_profile_settings():
+            origins, profiles, geometry = self.configure_dual_profile(selected)
+            # Both virtual profiles share a scalar shape. Check actual cubic
+            # extrema, not merely the programmed endpoints, for both blades.
+            for x in geometry['extrema']:
+                center, gap = origins['CENTERY']+x, origins['GAPY']-.6*x
+                for a, target in (('CENTERY', center), ('GAPY', gap),
+                                  ('TR_LO', center-gap/2), ('TR_HI', center+gap/2)):
+                    self.assertLess(abs(target), .7)
+                    self.assertLess(rig.get(a, '-CfgDLLM-RB'), target)
+                    self.assertLess(target, rig.get(a, '-CfgDHLM-RB'))
+            client.put(prefix+'PVT-Build', 1)
+            rig.wait(lambda: client.get(prefix+'PVT-BuildState') == 0
+                     and client.get(prefix+'PVT-BuildStatus') == 1,
+                     'dual virtual profile builds', 10)
+            for a in selected:
+                rig.put(a, '-EnaCmd', 1)
+            rig.wait(lambda: all(rig.get(a, '-EnaAct') == 1 for a in origins),
+                     'virtual masters and physical blades enabled', 10)
+            client.put(prefix+'PVT-Execute', 1, wait=False, notify=False)
+            rig.wait(lambda: client.get(prefix+'PVT-ExecuteState') in (1, 2, 3),
+                     'dual virtual PVT starts', 5)
+            client.put(prefix+'PVT-SftTrg.PROC', 1)
+            excursion = {a: [0., 0.] for a in origins}
+            overlap = False
+
+            def finished():
+                nonlocal overlap
+                for a in origins:
+                    rig.check_native_error(a)
+                positions = {a: rig.get(a, '-PosAct') for a in origins}
+                for a, position in positions.items():
+                    self.assertLess(abs(position), .7)
+                    delta = position-origins[a]
+                    excursion[a][0] = min(excursion[a][0], delta)
+                    excursion[a][1] = max(excursion[a][1], delta)
+                # CA reads are not atomic. Check the measured relationship with
+                # tracking/publication margin, not a cycle-level timing claim.
+                center = positions['CENTERY']-origins['CENTERY']
+                gap = positions['GAPY']-origins['GAPY']
+                self.assertAlmostEqual(gap, -.6*center, delta=.06)
+                self.assertAlmostEqual(positions['TR_LO'],
+                                       positions['CENTERY']-positions['GAPY']/2, delta=.06)
+                self.assertAlmostEqual(positions['TR_HI'],
+                                       positions['CENTERY']+positions['GAPY']/2, delta=.06)
+                if all(rig.get(a, '-Busy') == 1 and abs(rig.get(a, '-VelAct')) > .01
+                       for a in selected):
+                    self.assertTrue(all(rig.get(a, '-TrjSrcTyp-RB') == 1
+                                        for a in ('TR_LO', 'TR_HI')))
+                    overlap = True
+                self.assertEqual(client.get(prefix+TRIGGER_READBACK), 0)
+                self.assertEqual(client.get(prefix+'PVT-SftTrg'), 0)
+                status = client.get(prefix+'PVT-ExecuteStatus')
+                self.assertNotIn(status, (2, 3, 4))
+                return (client.get(prefix+'PVT-ExecuteState') == 0 and status == 1
+                        and motor_idle(rig, origins)
+                        and all(abs(positions[a]-p) < .025 for a, p in origins.items()))
+
+            rig.wait(finished, 'dual virtual PVT completes all four axes',
+                     geometry['duration']+15)
+            self.assertTrue(overlap, 'both virtual trajectories must overlap')
+            for a, (low, high) in excursion.items():
+                self.assertLess(low, -.04, a+' negative excursion')
+                self.assertGreater(high, .04, a+' positive excursion')
+            client.put(prefix+'PVT-Readback', 1)
+            rig.wait(lambda: client.get(prefix+'PVT-ReadbackState') == 0
+                     and client.get(prefix+'PVT-ReadbackStatus') == 1,
+                     'dual virtual PVT readback succeeds', 10)
+            for a in selected:
+                self.assertGreaterEqual(len(array_value(client, prefix+a+'-PVT-Readbacks')), 2)
+            rig.assert_stays(finished, 'dual virtual PVT does not replay', .3)
+            rig.kinematics()
+            rig.trace.append({'action': 'dual virtual PVT completed',
+                              'excursion': excursion, 'profiles': profiles,
+                              'snapshot': rig.snapshot()})
