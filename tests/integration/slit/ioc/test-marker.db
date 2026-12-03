@@ -1,7 +1,7 @@
 # Identifies this isolated acceptance-test setup. Not an operator command.
 record(longin,"$(P)SIM:SlitTest:Schema") {
   field(DESC,"Slit acceptance-test schema")
-  field(INP,"4")
+  field(INP,"5")
   field(VAL,"5")
 }
 
@@ -10,4 +10,13 @@ record(longin,"$(P)SIM:SlitTest:HomingSchema") {
   field(DESC,"Slit homing fixture capability")
   field(INP,"3")
   field(VAL,"3")
+}
+
+record(longin,"$(P)SIM:SlitTest:StartupOrder") {
+  field(INP,"$(ORDER=0)")
+  field(VAL,"$(ORDER=0)")
+}
+record(longin,"$(P)SIM:SlitTest:StartupFault") {
+  field(INP,"$(FAULT=0)")
+  field(VAL,"$(FAULT=0)")
 }
