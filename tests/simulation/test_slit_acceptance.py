@@ -204,6 +204,7 @@ if DEFAULT_CONFIG.exists():
     assert profile['physical']['TR_LO']['encoder_power'] == {'slave': 5, 'channel': '03'}
     assert profile['physical']['TR_HI']['encoder_channel'] == '01'
     startup = (DEFAULT_CONFIG / 'startup.cmd').read_text()
+    assert 'PLC_WRITE=1' in next(line for line in startup.splitlines() if line.startswith('require ecmccfg '))
     assert 'SIM=1' in startup and 'SIM:SlitTest:Schema' in (DEFAULT_CONFIG / 'test-marker.db').read_text()
     for axis, number in profile['axes'].items():
         if axis not in profile['physical']: continue
