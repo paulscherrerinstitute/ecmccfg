@@ -597,7 +597,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 118)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 126)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)

@@ -3,6 +3,7 @@ import time
 import unittest
 from contextlib import ExitStack, contextmanager
 from .command_burst import CommandBurstTests
+from .motor_compliance import HardwareMotorTests, MOTOR_NAMES
 from .homing import HomingTests, HOMING_NAMES
 from .softlimits import SoftLimitModeTests, SOFT_LIMIT_NAMES
 from slit_recovery import concurrent_physical_moves, motor_idle, idle_disable_cycles
@@ -472,6 +473,7 @@ class ConcurrentTests(unittest.TestCase):
 
 
 GROUPS = {
+    'motor_compliance': (HardwareMotorTests, MOTOR_NAMES),
     'status': (StatusTests, ('test_ethercat_slave_status', 'test_idle_status_and_kinematics')),
     'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'command_burst': (CommandBurstTests, ('test_all_axes_command_burst_recovers',)),
@@ -544,6 +546,7 @@ def make_suite(rig, groups, patterns=()):
                 'test_gap_both_directions': ('GAPY',),
                 'test_real_encoder_sleep_wake_and_backup': ((rig.profile['encoder_power']['axis'],) if rig else ('TR_LO', 'TR_HI')),
             }.get(original, ('TR_LO',) if '_lo_' in name else ('TR_HI',) if '_hi_' in name else ())
+            if group == 'motor_compliance': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
             if group == 'concurrent': test.motion_axes = ('TR_LO', 'TR_HI')
             if group == 'virtual' and name in VIRTUAL_MOTION_NAMES: test.motion_axes = VIRTUAL_AXES
             if group == 'command_burst': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
