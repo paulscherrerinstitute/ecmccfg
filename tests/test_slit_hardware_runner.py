@@ -77,7 +77,7 @@ class HardwareBoundary:
                       '-Enc02-PwrState': 3, '-Enc02-PwrEnable-RB': 1, '-Enc02-Ready': 1,
                       '-Enc02-PwrOn': 1, '-Enc02-Absolute': 1, '-Enc01-Absolute': 0, '-Enc01-Ready': 1,
                       '-Enc01-Homed': 0, '-Enc02-Homed': 0, '.DLLM': -10, '.DHLM': 10, '.DVAL': 0, '.ACCS': 1,
-                      '-CfgSyncSftLim': 0, '-TrjSrcTyp-RB': 0, '-AutoExecuteOnTargetPos-RB': 0, '-ExeCmd-RB': 0,
+                      '-CfgSyncSftLim': 0, '-Blocked': 0, '-TrjSrcTyp-RB': 0, '-AutoExecuteOnTargetPos-RB': 0, '-ExeCmd-RB': 0,
                       '-MtnCmd': 3, '-MtnCmdData': 0, '-TgtVelCmd': 1, '-TgtPosCmd': 0,
                       '-PVT-UseAxis': 0, '-PVT-Positions': [], '-PVT-Readbacks': []}
             for field, value in fields.items(): self.values['HW:'+axis+field] = value
@@ -271,6 +271,9 @@ class HardwareBoundary:
         for event in self.pending: event.set()
         self.pending = []
         self.active = None
+        for blade in self.positions:
+            self.values['HW:'+blade+'-Blocked'] = 0
+            self.values['HW:'+blade+'-TrjSrcTyp-RB'] = 0
 
     def request_stop(self, axis):
         coordinated = (self.active is not None and self.active[0] in ('CENTERY', 'GAPY')
@@ -463,6 +466,13 @@ class HardwareBoundary:
         return self.begin_move(axis, target, **kwargs)
 
     def begin_move(self, axis, value, **kwargs):
+        if (self.active is not None and self.active[0] in ('CENTERY', 'GAPY')
+                and axis in self.positions and self.values['HW:'+axis+'-TrjSrcTyp-RB'] == 1):
+            # A conflicting blade target cannot replace the virtual trajectory.
+            if not kwargs.get('notify', True): return None
+            event = Event()
+            self.pending.append(event)
+            return event
         if (self.active is not None and axis in ('CENTERY', 'GAPY')
                 and self.active[0] in ('CENTERY', 'GAPY') and axis != self.active[0]):
             # Back-to-back writes arrive at the same fake clock tick.
@@ -493,7 +503,7 @@ class HardwareBoundary:
             self.destination.update(TR_LO=(low+high)/2-value/2, TR_HI=(low+high)/2+value/2)
         if axis in ('CENTERY', 'GAPY'):
             for a in self.positions:
-                for f, v in (('-EnaAct', 1), ('-TrjSrcTyp-RB', 1), ('-VelAct', .1), ('-Busy', 1), ('.DMOV', 0)):
+                for f, v in (('-EnaAct', 1), ('-TrjSrcTyp-RB', 1), ('-Blocked', 1), ('-VelAct', .1), ('-Busy', 1), ('.DMOV', 0)):
                     self.values['HW:'+a+f] = v
         self.active_started = self.clock.now
         duration = 3. if self.values['HW:'+axis+'.VELO'] < .3 and axis in self.positions else .5
@@ -597,7 +607,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 126)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 128)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)
@@ -655,11 +665,11 @@ class HardwareRunnerTests(unittest.TestCase):
         # Keep executing all established cases; check new default selection
         # separately rather than pretending this fake models the new tests.
         self.assertIn('motor_compliance', run.DEFAULT_GROUPS)
-        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 112)
+        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 114)
         groups = tuple(g for g in run.DEFAULT_GROUPS if g != 'motor_compliance')
         code, report, xml = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)
-        self.assertEqual(len(report['tests']), 104)
+        self.assertEqual(len(report['tests']), 106)
         self.assertTrue(report['tests'][0]['test'].endswith('.test_ethercat_slave_status'))
         self.assertTrue(report['tests'][2]['test'].endswith('.test_el7031_motor_current_readback'))
         self.assertTrue(all(t['status'] == 'passed' for t in report['tests']), report)
@@ -1102,7 +1112,7 @@ class HardwareRunnerTests(unittest.TestCase):
             self.assertEqual(self.client.values['HW:'+axis+'.MSTA'], 0)
 
     def test_physical_stop_ends_each_virtual_move_and_recovers(self):
-        code, report, _ = self.run_live_boundary(('--case', 'coupled_stop'))
+        code, report, _ = self.run_live_boundary(('--case', 'coupled_stop', '--test', '_stop_'))
         self.assertEqual(code, 0, report)
         self.assertEqual(len(report['tests']), 8)
         self.assertEqual(len([t for t in report['trace'] if t.get('action') == 'physical STOP interrupts virtual motion and recovers']), 8)
@@ -1112,6 +1122,13 @@ class HardwareRunnerTests(unittest.TestCase):
             for master in ('CENTERY', 'GAPY'):
                 self.assertEqual(trace['snapshot'][master]['-ErrId'], 0x14331)
 
+
+    def test_external_motor_move_rejected_without_interrupting_virtual_motion(self):
+        code, report, _ = self.run_live_boundary(('--case', 'coupled_stop', '--test', 'external_motor_move'))
+        self.assertEqual(code, 0, report)
+        self.assertEqual(len(report['tests']), 2)
+        traces = [t for t in report['trace'] if t.get('action') == 'conflicting blade command completed without disrupting master']
+        self.assertEqual({t['blade'] for t in traces}, {'TR_LO', 'TR_HI'})
 
     def test_limit_homing_and_post_move_use_el7031_and_complete_outside_limits(self):
         code, report, _ = self.run_live_boundary(('--case', 'homing'))
