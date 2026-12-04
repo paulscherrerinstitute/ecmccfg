@@ -54,7 +54,7 @@ class Probe(Rig):
         self.plant = self
         self.clock = 0
         self.flags = {'-Busy': 0, '.DMOV': 1, '.MOVN': 0, '-Homed': 1,
-                      '-SeqState': 0, '-ErrId': 0, '.LVIO': 0, '.SEVR': 0, '.MSTA': 0}
+                      '-SeqState': 0, '-ErrId': 0, '.LVIO': 0, '.SEVR': 0, '.MSTA': (1 << 1) | (1 << 14)}
         self.lag = False
     def get(self, axis, suffix):
         if self.lag and self.clock < 2 and suffix in ('.DMOV', '.MOVN'):
@@ -78,7 +78,8 @@ c = case(); c.rig.lag = True
 c.finish_home()
 assert c.rig.clock == 2, 'must allow motor flags to lag native completion'
 for flag, value in (('-Busy', 1), ('.DMOV', 0), ('.MOVN', 1), ('-Homed', 0),
-                    ('-ErrId', 0x14d04), ('.LVIO', 1), ('.SEVR', 2), ('-SeqState', 3)):
+                    ('-ErrId', 0x14d04), ('.LVIO', 1), ('.SEVR', 2), ('-SeqState', 3), ('.MSTA', 0), ('.MSTA', (1 << 1)),
+                    ('.MSTA', (1 << 14)), ('.MSTA', (1 << 1) | (1 << 14) | (1 << 9))):
     c = case(); c.rig.flags[flag] = value
     try: c.finish_home()
     except AssertionError: pass
@@ -124,9 +125,9 @@ for bad in (None, 'motor', '-Busy', '-SeqState', '-Homed', '-ErrId', 'drift', 'v
         assert c.rig.held
 print('Homing recovery: delayed motor flags settle; persistent flags, native restart, false Homed and drift fail.')
 
-for bad in (None, '-Busy', '.DMOV', '.MOVN', '-Homed'):
+for bad in (None, '-Busy', '.DMOV', '.MOVN', '-Homed', '.MSTA'):
     c = case()
-    c.rig.flags.update({'-Busy': 1, '.DMOV': 0, '.MOVN': 1, '-Homed': 0})
+    c.rig.flags.update({'-Busy': 1, '.DMOV': 0, '.MOVN': 1, '-Homed': 0, '.MSTA': 1 << 10})
     if bad: c.rig.flags[bad] = int(not c.rig.flags[bad])
     assert c.moving_flags() == (bad is None)
 
@@ -271,7 +272,7 @@ class RequestProbe(CleanupProbe):
         self.changed_request = changed_request
     def start_request(self, request):
         self.fields['-MtnCmdData'] = 1 if self.changed_request else request
-        self.flags.update({'-Busy': 1, '.DMOV': 0, '.MOVN': 1, '-Homed': 0})
+        self.flags.update({'-Busy': 1, '.DMOV': 0, '.MOVN': 1, '-Homed': 0, '.MSTA': 1 << 10})
     def put(self, axis, suffix, value):
         super().put(axis, suffix, value)
         if suffix == '-ExeCmd' and value: self.start_request(self.fields['-MtnCmdData'])

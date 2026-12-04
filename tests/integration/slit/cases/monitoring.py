@@ -159,3 +159,20 @@ class MonitoringTests(SettingsCase):
                       'latched first AtTarget edge completes auto-disable after later loss', timeout + 2)
         self.assertLess(time.monotonic() - edge_time, timeout + 1,
                         'latched auto-disable restarted its timer after AtTarget was lost')
+
+    def test_negative_max_velocity_trip_and_fresh_command(self):
+        self.config('MonMaxVel', .12)
+        self.config('MonEnableMaxVel', 1)
+        self.config('MonMaxVelTrajILDelay', 30)
+        self.config('MonMaxVelDriveILDelay', 50)
+        self.rig.native_move(self.axis, -.04, velocity=.08)
+        self.rig.stage_native(self.axis, 3, -.5, .3)
+        self.rig.execute_native(self.axis)
+        self.recover(0x14c07)
+        self.assertGreater(self.rig.plant.physical_position(self.axis), -.4)
+        self.config('MonEnableMaxVel', 0)
+        self.rig.native_move(self.axis, -.2, velocity=.3)
+        self.healthy()
+        self.config('MonEnableMaxVel', 1)
+        self.config('MonMaxVel', .4)
+        self.rig.native_move(self.axis, 0, velocity=.3)

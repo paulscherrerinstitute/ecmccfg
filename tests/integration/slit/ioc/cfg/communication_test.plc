@@ -1,0 +1,4 @@
+// Test-only variables; no axis or EtherCAT writes.
+static.echo := static.long_variable_name_for_testing;
+static.globalEcho := global.slitCommunicationTest;
+static.counter := static.counter + 1;

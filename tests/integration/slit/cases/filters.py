@@ -24,47 +24,22 @@ class FilterTests(SettingsCase):
         return self.rig.get(self.axis, '-Enc02-PosAct')
 
     def capture_encoder_noise(self):
-        # Plant updates are slower than the IOC. Bypassed velocity is a
-        # one-cycle pulse at each position update, so CA polling can miss it.
-        client = self.rig.client
-        prefix = self.rig.prefix + 'MCU-Sampler-'
-        samples = 1500
-        self.rig.wait(lambda: client.get(prefix + 'State') == 0, 'RT sampler idle', 3)
-        session = client.get(prefix + 'Session')
-        self.assertEqual(self.rig.get(self.axis, '-SetEncIdCmd-RB'), 2,
-                         'noise capture requires encoder 2 as active feedback')
-        sources = (f'ax{self.number}.enc.actpos', f'ax{self.number}.enc.actvel')
-        for channel, source in enumerate(sources, 1):
-            client.put(prefix + f'Source{channel}', list(source.encode('ascii')) + [0])
-        client.put(prefix + 'Divisor', 1)
-        client.put(prefix + 'Samples', samples)
-        client.put(prefix + 'Cmd', 1)
-
-        def state():
-            client.put(prefix + 'State.PROC', 1)
-            return client.get(prefix + 'State')
-
-        try:
-            self.rig.wait(lambda: self.healthy() and client.get(prefix + 'Session') != session
-                          and state() in (3, 4, 5), 'encoder noise capture completes', 6)
-            self.assertEqual(state(), 3, 'encoder noise capture did not finish normally')
-            values = []
-            for channel in (1, 2):
-                name = prefix + f'Data{channel}'
-                client.put(name + '.PROC', 1)
-                self.assertEqual(client.get(name + '.NORD'), samples, name)
-                data = client.pv(name).get(count=samples, use_monitor=False, timeout=client.timeout)
-                self.assertIsNotNone(data, name)
-                self.assertEqual(len(data), samples, name)
-                self.assertTrue(all(math.isfinite(value) for value in data), name)
-                values.append(data)
-            return values
-        finally:
-            if state() in (1, 2):
-                client.put(prefix + 'Cmd', 0)
-                self.rig.wait(lambda: state() in (3, 4, 5), 'RT sampler stops', 3)
-            if state() in (3, 4, 5):
-                client.put(prefix + 'Cmd', 2)
+        # Continuous sampler: Samples is a read-only block length, not a
+        # finite capture command. Match frame IDs and accumulate fresh blocks.
+        from .sampler import SamplerSession
+        sampler = SamplerSession(self.rig)
+        self.assertEqual(self.rig.get(self.axis, '-SetEncIdCmd-RB'), 2)
+        sources = {1: f'ax{self.number}.enc.actpos', 2: f'ax{self.number}.enc.actvel'}
+        with sampler.configured(sources, divisor=1, publish_rate=10):
+            session = sampler.start()
+            blocks = sampler.frames((1, 2), session, blocks=15, timeout=10)
+            position, velocity = [], []
+            for pos, vel in blocks:
+                self.assertEqual(pos[:6], vel[:6])
+                position.extend(pos[6:])
+                velocity.extend(vel[6:])
+            self.assertGreaterEqual(len(position), 1500)
+            return position, velocity
 
     def test_position_filter_smooths_a_step_then_bypasses(self):
         self.closed()
@@ -111,3 +86,28 @@ class FilterTests(SettingsCase):
         self.assertAlmostEqual(self.rig.plant.physical_position(self.axis), mechanics, delta=.0005)
         self.rig.trace.append({'action': 'encoder velocity filter noise comparison',
                               'rms_unfiltered': unfiltered, 'rms_filtered': filtered, 'rms_bypass': bypass})
+
+    def test_position_filter_window_resize_changes_step_duration(self):
+        self.closed()
+        import time
+        mechanics = self.rig.plant.physical_position(self.axis)
+        self.config('EncPosFilterEnable', 1)
+        durations = []
+        for size in (200, 800):
+            self.config('EncPosFilterSize', size)
+            self.rig.plant.inject(self.axis, encoder_bias_mm=0)
+            self.rig.assert_stays(lambda: self.healthy(), 'filter window warm-up', 1.1)
+            origin = self.position()
+            start = time.monotonic()
+            self.rig.plant.inject(self.axis, encoder_bias_mm=.012)
+            self.rig.wait(lambda: self.healthy() and self.position()-origin >= .0108,
+                          'position filter reaches 90 percent of step', 3)
+            durations.append(time.monotonic()-start)
+            self.rig.wait(lambda: abs(self.position()-origin-.012) < .001,
+                          'position filter settles at complete step', 3)
+        # CA/plant scheduling adds uncertainty; distinguish the two windows
+        # by a broad margin, not an exact RT-cycle count.
+        self.assertGreater(durations[1], durations[0]+.2)
+        self.assertAlmostEqual(self.rig.plant.physical_position(self.axis), mechanics, delta=.0005)
+        self.rig.trace.append({'action': 'position filter window timing',
+                              'sizes': [200, 800], 'seconds_to_90_percent': durations})

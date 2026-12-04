@@ -106,8 +106,8 @@ the profile's physical envelope. Native soft limits must be enabled. The state
 machine must already be enabled. Zero-reference preparation and the encoder-power group require Startup configuration
 mode with Force ON released and encoder power control enabled.
 
-The default run contains 100 live hardware cases. The EtherCAT status check runs first, followed by the idle and kinematics check and the SDO readback.
-Full-stroke homing and soft-limit reconfiguration remain opt-in. To select
+The default run contains 112 live hardware cases, including the eight motor compliance cases. The EtherCAT status check runs first, followed by the idle and kinematics check and the SDO readback.
+Full-stroke homing and soft-limit reconfiguration remain opt-in. The motor_compliance group runs by default; select it separately with --case motor_compliance. To select
 individual groups:
 
 ```sh

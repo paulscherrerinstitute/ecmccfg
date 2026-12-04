@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT/'tests/integration'))
 from slit_hardware.cases import GROUPS, make_suite
 from slit_hardware.rig import Client, Rig, validate_profile
 
+DEFAULT_GROUPS = tuple(g for g in GROUPS if g not in ('homing', 'softlimits'))
 DEFAULT_PROFILE = Path(__file__).with_name('profile.json')
 DEFAULT_REPORT = ROOT/'test-results/slit-hardware/slit-hardware-report.json'
 DOMAIN_FAILURE_COUNTER = 'm0-Dom-FailCntrTot'
@@ -93,8 +94,7 @@ def main(argv=None):
     if args.startat < 1: parser.error('--startat must be at least 1')
     profile = json.loads(args.profile.read_text())
     validate_profile(profile)
-    opt_in = ('homing', 'softlimits')
-    groups = list(dict.fromkeys(args.case or [g for g in GROUPS if g not in opt_in]))
+    groups = list(dict.fromkeys(args.case or DEFAULT_GROUPS))
     if 'homing' in groups and len(groups) != 1:
         parser.error('full-stroke homing must run alone with --case homing')
     suite = make_suite(None, groups, args.test)

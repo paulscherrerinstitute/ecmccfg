@@ -1,0 +1,17 @@
+record(ai,"$(P)SIM:SlitTest:PLC:echo") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc2.static.echo?")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)SIM:SlitTest:PLC:globalEcho") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc2.static.globalEcho?")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)SIM:SlitTest:PLC:counter") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc2.static.counter?")
+  field(SCAN,"I/O Intr")
+}

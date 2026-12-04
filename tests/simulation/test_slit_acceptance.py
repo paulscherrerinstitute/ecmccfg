@@ -71,10 +71,10 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 516
+assert len(tests) == 634
 assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
 independent = list(make_suite(None, ('closed',), ('no_sm',)))
-assert len(independent) == 40
+assert len(independent) == 43
 assert all('.no_sm.Independent' in test.id() for test in independent)
 assert not any('coordinated_motion' in test.id() or 'center_and_gap' in test.id()
                for test in independent)
@@ -91,16 +91,21 @@ assert len(list(make_suite(None, ('closed',), ('feedback',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('noise',)))) == 2
 assert len(list(make_suite(None, ('closed',), ('torque',)))) == 5
 assert len(list(make_suite(None, ('closed',), ('native',)))) == 5
-assert len(list(make_suite(None, ('closed',), ('softlimit_sync',)))) == 3
+assert len(list(make_suite(None, ('closed',), ('softlimit_sync',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('homing',)))) == 47
 
 assert len(list(make_suite(None, ('closed',), ('interfaces',)))) == 5
-assert len(list(make_suite(None, ('closed',), ('motor',)))) == 9
+assert len(list(make_suite(None, ('closed',), ('motor',)))) == 12
 assert len(list(make_suite(None, ('closed',), ('isolation',)))) == 4
 assert len(list(make_suite(None, ('closed',), ('target_write',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('encoder_power',)))) == 16
 assert len(list(make_suite(None, ('closed',), ('encoder_handover',)))) == 7
-assert len(list(make_suite(None, ('closed',), ('pvt',)))) == 16
+assert len(list(make_suite(None, ('closed',), ('pvt',)))) == 27
+assert len(list(make_suite(None, ('closed',), ('sampler',)))) == 3
+assert len(list(make_suite(None, ('closed',), ('plc_communication',)))) == 3
+assert len(list(make_suite(None, ('closed',), ('randomized',)))) == 3
+assert len(list(make_suite(None, ('closed',), ('motor_compliance',)))) == 19
+assert len(list(make_suite(None, ('closed',), ('enable_ownership',)))) == 6
 
 
 single = list(make_suite(None, ('open',), ('homing',), ('test_native_sequence_15',)))
@@ -196,11 +201,12 @@ with tempfile.TemporaryDirectory() as directory:
 
 if DEFAULT_CONFIG.exists():
     profile = json.loads((DEFAULT_CONFIG / 'profile.json').read_text())
-    assert profile['schema'] == 4
+    assert profile['schema'] == 5
     assert {k: v for k, v in profile['physical']['TR_LO'].items() if k != 'encoder_power'} == CONFIG
     assert profile['physical']['TR_LO']['encoder_power'] == {'slave': 5, 'channel': '03'}
     assert profile['physical']['TR_HI']['encoder_channel'] == '01'
     startup = (DEFAULT_CONFIG / 'startup.cmd').read_text()
+    assert 'PLC_WRITE=1' in next(line for line in startup.splitlines() if line.startswith('require ecmccfg '))
     assert 'SIM=1' in startup and 'SIM:SlitTest:Schema' in (DEFAULT_CONFIG / 'test-marker.db').read_text()
     for axis, number in profile['axes'].items():
         if axis not in profile['physical']: continue

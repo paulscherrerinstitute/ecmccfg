@@ -138,6 +138,7 @@ class ToleranceProbe:
     def __init__(self, bad=None):
         self.bad, self.tolerance, self.stopped = bad, .01, False
         self.event, self.moves = threading.Event(), []
+        self.enabled = 1
     def open_text_commands(self): return {}
     def close_text_commands(self, saved): pass
     def text_command(self, command, query=False):
@@ -148,22 +149,26 @@ class ToleranceProbe:
     def execute_native(self, axis): pass
     def get(self, axis, suffix):
         done = self.stopped or self.bad == 'early_done'
-        return {'-PosAct': .2, '-AtTarget': 0, '.DMOV': int(done), '.MOVN': int(not done)}[suffix]
+        return {'-PosAct': .2, '-AtTarget': 0, '.DMOV': int(done), '.MOVN': int(not done),
+                '-Busy': 0, '-VelAct': 0, '.MIP': 0 if done else 1,
+                '.PACT': int(not done), '-EnaAct': self.enabled}[suffix]
     def _drive_stationary(self, axis): return True
     def check_native_error(self, axis): pass
     def wait(self, predicate, description, timeout=15): assert predicate(), description
     def assert_stays(self, predicate, description, seconds=1): assert predicate(), description
     def put(self, axis, suffix, value):
-        assert suffix == '-StpCmd' and value == 1
-        if self.bad != 'ignored_stop': self.stopped = True; self.event.set()
+        assert (suffix, value) in (('-StpCmd', 1), ('-EnaCmd', 0))
+        if self.bad != 'ignored_stop':
+            self.stopped = True; self.event.set()
+            if suffix == '-EnaCmd': self.enabled = 0
     def move(self, axis, target):
         assert self.tolerance == .01
         self.moves.append(target)
 
-for trigger in ('motor', 'native'):
+for trigger, disable in (('motor', False), ('native', False), ('motor', True)):
     for bad in (None, 'early_done', 'ignored_stop'):
         c = MotorTests('test_zero_at_target_tolerance_motor'); c.rig = ToleranceProbe(bad)
-        try: c.zero_target_tolerance(trigger)
+        try: c.zero_target_tolerance(trigger, disable=disable)
         except AssertionError:
             assert bad == 'ignored_stop' or (bad == 'early_done' and trigger == 'motor')
         else:

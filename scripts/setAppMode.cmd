@@ -63,6 +63,11 @@ ecmcEpicsEnvSetCalcTernary(ECMC_START_EPICS_FIRST_EFFECTIVE,"${ECMC_START_EPICS_
 ecmcEpicsEnvSetCalcTernary(ECMC_START_EPICS_FIRST_CMD,"${ECMC_START_EPICS_FIRST_EFFECTIVE}=1","","#-")
 ecmcEpicsEnvSetCalcTernary(ECMC_START_ECMC_FIRST_CMD,"${ECMC_START_EPICS_FIRST_EFFECTIVE}=0","","#-")
 
+#- Explicit commissioning opt-in; default does not require new ECMC commands.
+ecmcEpicsEnvSetCalcTernary(ECMC_PLC_WRITE_CMD,"${ECMC_PLC_WRITE=0}=1","","#-")
+${ECMC_PLC_WRITE_CMD}ecmcConfigOrDie "Cfg.SetOnlinePlcWrites(1)"
+epicsEnvUnset(ECMC_PLC_WRITE_CMD)
+
 #- Start RT thread
 ecmcConfigOrDie "Cfg.SetStartupGate(${ECMC_STARTUP_GATE=1})"
 ${ECMC_START_ECMC_FIRST_CMD}ecmcConfigOrDie "Cfg.SetAppMode(1)"
