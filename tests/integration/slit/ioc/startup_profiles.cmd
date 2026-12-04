@@ -25,10 +25,12 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd "COMP=Encoder-RLS-LA11-26bit-BISS
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd "SLAVE_ID=12,HW_DESC=EL7031"
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd "COMP=Motor-Generic-2Phase-Stepper,MACROS='I_MAX_MA=1000,I_STDBY_MA=500,U_NOM_MV=24000,R_COIL_MOHM=1230'"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/profile_axis_ax6_HI.yaml,DRV_SLAVE=12,ENC_SLAVE=12,ENC_CHANNEL=01,M_ID=0"
+epicsEnvSet("ENC_CH","1")
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlEnc.cmd "FILE=./cfg/profile_biss-c.yaml,DEV=${IOC},ENC_SID=9,ENC_CH=01,ENC_PWR_CH=04"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd "SLAVE_ID=14,HW_DESC=EL7041-0052"
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd "COMP=Motor-Generic-2Phase-Stepper,MACROS='I_MAX_MA=1000,I_STDBY_MA=500,U_NOM_MV=48000,R_COIL_MOHM=1230'"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/profile_axis_ax5_LO.yaml,DRV_SLAVE=14,ENC_SLAVE=14,ENC_CHANNEL=01,M_ID=0"
+epicsEnvSet("ENC_CH","2")
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlEnc.cmd "FILE=./cfg/profile_biss-c.yaml,DEV=${IOC},ENC_SID=9,ENC_CH=02,ENC_PWR_CH=03"
 # Independent DS402 probe axis; deliberately outside the slit kinematic groups.
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd "SLAVE_ID=20,HW_DESC=EL7062_OPT,OPT='MODE=CSV,TP=1,TP_DC=1,INPUTS=0,ENC2_1=0,ENC2_2=1,DIAG=0,AUTOTUNE=0'"
@@ -40,7 +42,9 @@ ecmcConfigOrDie "Cfg.SimSetValue(ec0.s20.driveStatus01,${TEST_PROBE_STATUS=64})"
 # EL5102 uses the legacy latch control/status PDOs; EL7062 uses touch probe 1.
 epicsEnvSet("ECMC_AXIS_NO",6)
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd "SLAVE_ID=22,HW_DESC=EL5102"
+epicsEnvSet("ENC_CH","1")
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlEnc.cmd "FILE=./cfg/profile_enc_el5102_index.yaml,ENC_SID=22,ENC_CH=01"
+epicsEnvSet("ENC_CH","2")
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlEnc.cmd "FILE=./cfg/profile_enc_el7062_index.yaml,ENC_SID=20,ENC_CH=02"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/axis_vax5_YCEN.yaml,AX_ID=12,M_ID=0,DRV_SLAVE=14"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/axis_vax6_YGAP.yaml,AX_ID=13,M_ID=0,DRV_SLAVE=14"
