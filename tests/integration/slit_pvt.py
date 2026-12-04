@@ -268,11 +268,10 @@ def interrupt_and_verify(rig, axis, method, phase, geometry, validate):
                 value = rig.get(name, suffix)
                 if value != expected:
                     return f'{name}{suffix}={value}, expected {expected}'
-        velocity = rig.get(axis, '-VelAct')
-        if not abs(velocity) < .005:
-            return f'{axis}-VelAct={velocity}, expected magnitude below 0.005'
         return None
-    rig.wait(lambda: standstill_blocker() is None,
+    def velocity_quiet():
+        return abs(rig.get(axis, '-VelAct')) < .005
+    rig.wait(lambda: standstill_blocker() is None and velocity_quiet(),
              axis+' PVT '+method+' reaches standstill and lowers trigger', stop_timeout)
     status = client.get(prefix+'PVT-ExecuteStatus')
     if status == 1: raise AssertionError('interrupted PVT was incorrectly reported as successful completion')
@@ -307,8 +306,21 @@ def interrupt_and_verify(rig, axis, method, phase, geometry, validate):
             client.put(prefix+axis+'-EnaCmd', 1)
             rig.wait(lambda: no_replay() and rig.get(axis, '-EnaAct') == 1,
                      axis+' re-enables without replaying cancelled profile', 10)
-        end = time.monotonic()+hold
-        rig.wait(lambda: no_replay() and time.monotonic() >= end,
+        # Independently published velocity can briefly exceed the noise
+        # threshold on stationary hardware. Restart the quiet dwell, but
+        # never tolerate a command restart, position drift or extra trigger.
+        quiet_since = None
+        def quiet_dwell():
+            nonlocal quiet_since
+            no_replay()
+            if not velocity_quiet():
+                quiet_since = None
+                return False
+            now = time.monotonic()
+            if quiet_since is None:
+                quiet_since = now
+            return now-quiet_since >= hold
+        rig.wait(quiet_dwell,
                  axis+' cancelled profile remains stopped after '+('enable' if reenable else 'interruption'), hold+5)
     result = {'action': 'PVT interrupted', 'axis': axis, 'method': method, 'phase': phase,
               'request': request, 'stopped_position': position, 'travel_bound': travel_bound,
