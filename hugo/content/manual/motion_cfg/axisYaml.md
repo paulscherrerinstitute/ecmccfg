@@ -195,6 +195,22 @@ axis:
   # parameters: powerAutoOnOff=2;powerOnDelay=6.0;powerOffDelay=1.0;
 ```
 
+### Asyn publication group
+
+The optional integer `axis.asynGroup` synchronizes periodic scalar PV
+publication with other axes or EtherCAT slaves in the same group, provided
+their sampling periods match and balanced staggering is enabled.
+
+```yaml
+axis:
+  id: 1
+  asynGroup: 1000
+```
+
+Omit the key or use `-1` for independent automatic balancing. Explicit IDs
+range from 0 to 2147483647 and are unrelated to motion axis groups.
+See [PV processing rate and publication groups]({{< relref "/manual/general_cfg/startup/PVProcessingRate.md" >}}).
+
 ### Auto enable/disable
 
 #### ecmc native (preferred way)
