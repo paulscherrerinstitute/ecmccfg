@@ -64,7 +64,7 @@ def environment():
     return env
 
 
-def render_case(case, override=None):
+def render_case(case, override=None, legacy=False):
     mapping = {
         "AX_ID": case["id"], "AX_NAME": case["name"],
         "DRV_SLAVE": case["drive"], "ENC_SLAVE": case["enc"],
@@ -79,6 +79,8 @@ def render_case(case, override=None):
                       else "axis_el70xx_openloop.yaml" if case["template"] == "openloop"
                       else "axis_csv.yaml")
     document = expand_macros(yaml.safe_load(filename.read_text()), mapping)
+    if legacy:
+        document = explicit_legacy(case, document)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "axis.yaml"
         path.write_text(yaml.safe_dump(document, sort_keys=False))
@@ -89,7 +91,50 @@ def render_case(case, override=None):
             return axis.axisTemplate.product
 
 
+def explicit_legacy(case, document):
+    """Independent explicit PDO configuration, without invoking the resolver."""
+    drive, enc = document["drive"], document["encoder"]
+    slaves = {s["id"]: s["desc"] for s in MATRIX["slaves"]}
+    d, e = slaves[case["drive"]], slaves[case["enc"]]
+    dp, ep = f"ec0.s{case['drive']}.", f"ec0.s{case['enc']}."
+    ds = f"{case['chan']:02d}" if d == "EL7062" else "01"
+    es = f"{case['chan']:02d}" if e in ("EL7062", "EL5042", "EL5102") else "01"
+    drive_defaults = dict(type=0 if d.startswith(("EL703", "EL704")) else 1,
+                          control=dp+"driveControl"+ds, status=dp+"driveStatus"+ds,
+                          setpoint=dp+("positionSetpoint" if case["template"]=="csp" else "velocitySetpoint")+ds)
+    if drive_defaults["type"] == 0:
+        drive_defaults.update(enable=0, enabled=1)
+    if d == "EL7062":
+        drive_defaults["denominator"] = 2147483648
+    elif d.startswith("EL7041"):
+        drive_defaults["denominator"] = 32768
+    enc_defaults = dict(type=1 if e == "EL5042" else 0, source=0,
+                        bits=64 if e=="EL5042" else 16 if e.startswith(("EL703","EL704","EL5101")) else 32,
+                        position=ep+"positionActual"+es+("_2" if e=="EL7062" and case["fb"]=="incremental" else ""))
+    if e.startswith(("EL703","EL704")):
+        enc_defaults["denominator"] = 12800
+    elif e == "EL7062":
+        enc_defaults["denominator"] = 1048576
+    for section, defaults in ((drive, drive_defaults), (enc, enc_defaults)):
+        for key in ("slave", "channel", "master", "feedback"):
+            section.pop(key, None)
+        for key, value in defaults.items():
+            section.setdefault(key, value)
+    if d == "EL7062":
+        limit = document["input"]["limit"]
+        limit.pop("swap", None)
+        bit = 0 if case["swap"] else 1
+        limit.setdefault("forward", dp+f"binaryInputs{ds}.{bit}")
+        limit.setdefault("backward", dp+f"binaryInputs{ds}.{1-bit}")
+    return document
+
+
 class HardwareProfileSimulation(unittest.TestCase):
+    def test_profile_matches_explicit_legacy_commands(self):
+        for case in MATRIX["cases"]:
+            with self.subTest(axis=case["name"]):
+                self.assertEqual(render_case(case), render_case(case, legacy=True))
+
     def test_ioc_is_simulation_only_and_covers_matrix(self):
         startup = (IOC / "startup.cmd").read_text()
         self.assertIn("SIM=1", startup)
