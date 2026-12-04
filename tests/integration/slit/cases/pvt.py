@@ -528,6 +528,52 @@ class PVTTests(PVTInterruptions, SlitCase):
                     self.build_array_profile(positions, times)
                     self.execute_array_profile(origin, sum(times)+1, .035)
 
+    def assert_invalid_profile_cannot_execute(self):
+        rig = self.rig
+        client, prefix = rig.client, rig.prefix
+        origins = {a: rig.get(a, '-PosAct') for a in rig.profile['axes']}
+        # Execute the invalidated profile on purpose. Do not pre-enable axes:
+        # an incorrectly accepted stale profile would enable them itself.
+        self.assertNotEqual(client.get(prefix+'PVT-BuildStatus'), 1)
+        client.put(prefix+'PVT-Execute', 1, wait=False, notify=False)
+        rig.wait(lambda: client.get(prefix+'PVT-Execute.SEVR') >= 2,
+                 'invalidated profile execute rejected', 5)
+        def idle():
+            self.assertEqual(client.get(prefix+'PVT-ExecuteState'), 0)
+            self.assertEqual(client.get(prefix+TRIGGER_READBACK), 0)
+            self.assertTrue(motor_idle(rig, rig.profile['axes']))
+            for a, origin in origins.items():
+                rig.check_native_error(a)
+                self.assertAlmostEqual(rig.get(a, '-PosAct'), origin, delta=.015)
+            return True
+        rig.assert_stays(idle, 'invalidated profile cannot start motion', .6)
+
+    def test_pvt_oversized_profile_rejected(self):
+        rig = self.rig
+        client, prefix = rig.client, rig.prefix
+        origin = rig.get('TR_LO', '-PosAct')
+        positions = [origin+x for x in (0, 0, .1, -.1, 0, 0)]
+        times = [2.]*len(positions)
+        with self.dual_profile_settings():
+            self.build_array_profile(positions, times)
+            max_points = int(client.get(prefix+'PVT-MaxSize'))
+            # EPICS longout clamps requests at DRVH. Test the public record
+            # boundary as well as the driver's rejection of insufficient data.
+            client.put(prefix+'PVT-NumPoints', max_points+1)
+            requested = int(client.get(prefix+'PVT-NumPoints'))
+            self.assertLessEqual(requested, max_points)
+            self.assertGreater(requested, len(times))
+            rig.wait(lambda: client.get(prefix+'PVT-BuildStatus') == 0,
+                     'oversized point request invalidates build', 5)
+            self.assert_invalid_profile_cannot_execute()
+            client.put(prefix+'PVT-Build', 1, wait=False, notify=False)
+            rig.wait(lambda: client.get(prefix+'PVT-BuildState') == 0
+                     and client.get(prefix+'PVT-BuildStatus') == 2,
+                     'insufficient waveform data rejected with terminal failure', 5)
+            self.assert_invalid_profile_cannot_execute()
+            self.build_array_profile(positions, times)
+            self.execute_array_profile(origin, sum(times)+1, .04)
+
     def test_pvt_invalid_array_time_and_length_rejected(self):
         rig = self.rig
         client, prefix = rig.client, rig.prefix
@@ -547,6 +593,7 @@ class PVTTests(PVTInterruptions, SlitCase):
                          or client.get(prefix+'PVT-BuildStatus') == 2,
                          'invalid time array rejected', 5)
                 self.assertNotEqual(client.get(prefix+'PVT-BuildStatus'), 1)
+                self.assert_invalid_profile_cannot_execute()
                 self.assertEqual(client.get(prefix+'PVT-ExecuteState'), 0)
                 self.assertEqual(client.get(prefix+TRIGGER_READBACK), 0)
                 self.assertTrue(motor_idle(rig, rig.profile['axes']))
