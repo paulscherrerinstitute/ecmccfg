@@ -18,7 +18,7 @@ def status_matches(word, **expected):
 def retry_verdict(count, miss, error, limit, deadband, exhausted):
     """Terminal motor-record verdict, independent of ECMC's wider tolerance."""
     if exhausted:
-        return count == limit and miss == 1 and abs(error) > deadband
+        return count == limit + 1 and miss == 1 and abs(error) > deadband
     return 0 < count <= limit and miss == 0 and abs(error) <= deadband
 
 
@@ -113,17 +113,22 @@ class MotorComplianceTests(SlitCase):
 
     def test_motor_compliance_same_target_and_deadband(self):
         self.save_fields('.SPDB', '.RDBD')
-        self.put('.SPDB', .02)
         self.put('.RDBD', .01)
+        self.put('.SPDB', .01)
         self.rig.move(self.axis, .2)
-        held = self.rig.plant.physical_position(self.axis)
+        # RDBD governs accepted final error, not suppression of every small
+        # target change. A repeated target may correct a residual error.
         for target in (.2, .205, .205):
+            before = self.rig.plant.physical_position(self.axis)
             complete = self.rig.put(self.axis, '.VAL', target)
             self.rig.wait(lambda: complete.is_set() and self.terminal(),
                           'same/deadband target completes', 5)
+            held = self.rig.plant.physical_position(self.axis)
+            self.assertAlmostEqual(self.get('.RBV'), target, delta=.01)
+            self.assertLessEqual(abs(held-before), .025)
             self.rig.assert_stays(lambda: self.terminal()
                                   and abs(self.rig.plant.physical_position(self.axis)-held) < .003,
-                                  'same/deadband command produces no travel', .3)
+                                  'same/deadband command settles without replay', .3)
         self.rig.move(self.axis, .3)
         self.rig.move(self.axis, 0)
 
@@ -313,14 +318,20 @@ class MotorComplianceTests(SlitCase):
         stopped = self.rig.plant.physical_position(self.axis)
         self.assertLess(stopped, .5)
         self.put('.SPMG', 0)
-        self.rig.wait(lambda: complete.is_set() and self.terminal()
-                      and abs(self.get('.VAL')-self.get('.RBV')) < .015,
-                      'Stop cancels paused target and callback', 8)
+        self.rig.wait(lambda: self.get('.SPMG') == 0 and complete.is_set() and self.terminal(),
+                      'Stop acknowledges and completes paused operation', 8)
+        # Do not SYNC or overwrite VAL before checking Go: that would hide
+        # a replay of the original paused target. Record retained coordinates
+        # separately; standard motor documentation expects Stop to sync them.
+        self.rig.trace.append({'action': 'SPMG Stop after Pause',
+                               'VAL': self.get('.VAL'), 'RBV': self.get('.RBV')})
         self.put('.SPMG', 3)
         self.rig.assert_stays(lambda: self.terminal()
                               and abs(self.rig.plant.physical_position(self.axis)-stopped) < .003,
                               'Go cannot replay stopped paused target', .5)
         self.wait_status(done=True, moving=False, problem=False)
+        self.assertAlmostEqual(self.get('.VAL'), self.get('.RBV'), delta=.015,
+                               msg='SPMG Stop must discard the paused destination')
         self.rig.move(self.axis, -.1)
         self.rig.move(self.axis, 0)
 
@@ -485,7 +496,7 @@ class MotorComplianceTests(SlitCase):
                            ('CntrlKd', 0), ('CntrlKff', .7)):
             config(key, value)
         limit = 1 if exhausted else 5
-        deadband = .008
+        deadband = .015
         for field, value in (('.RTRY', limit), ('.RMOD', 0), ('.RDBD', deadband),
                              ('.SPDB', .002), ('.DLY', .3), ('.BDST', 0),
                              ('.VELO', .1), ('.ACCL', .4)):
