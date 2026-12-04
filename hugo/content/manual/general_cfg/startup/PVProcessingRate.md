@@ -78,3 +78,30 @@ scheduling work. It applies only in balanced mode, not legacy or off mode.
 Cycle-rate parameters, forced refreshes and waveform publication retain their
 existing behavior. This does not change motion execution or EtherCAT process
 data exchange, nor guarantee atomic EPICS record processing or CA delivery.
+
+### Inspecting configured groups
+
+Use the read-only ASCII command to query the configured group of an axis or
+EtherCAT slave:
+
+```text
+GetAsynGroup(ax1)
+GetAsynGroup(ec0.s3)
+```
+
+The result is an integer: for example, 1000 for a configured group or -1 for
+independent automatic balancing. Malformed object paths are rejected.
+The query reports configuration metadata, not object existence, the assigned
+publication phase or whether balanced scheduling is enabled. Changing the
+configuration requires an IOC restart; there is no runtime group setter.
+
+The IOC shell commands `ecmcGrepParam` and `ecmcReport` include the
+`asyn_group` field for axis and slave parameters, including compact reports:
+
+```yaml
+name: ax1.enc.actpos
+asyn_group: 1000
+```
+
+In `ecmc_cfg_tool`, the Axis Expert and Slave Expert display this group as
+read-only metadata. Older IOCs without the query may display it as unavailable.
