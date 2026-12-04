@@ -39,3 +39,42 @@ The command takes two optional macros:
 ```
 ${SCRIPTEXEC} ${ecmccfg_DIR}setProcHook.cmd "PROC_HOOK=TEST:TRIGG.PROC,T_SMP_HOOK_MS=1"
 ```
+
+## Synchronizing periodic PV publication (asyn groups)
+
+ECMC v11.2.3 introduces optional publication groups in the balanced startup
+scheduler. By default (`ECMC_ASYN_STAGGER=balanced`), scalar axis and
+EtherCAT slave parameters are distributed across RT cycles to reduce peak
+callback workload.
+
+To publish related objects in the same RT cycle, assign the same group ID.
+For example, add the following to each of two axis YAML configurations:
+
+```yaml
+axis:
+  id: 1
+  asynGroup: 1000
+```
+
+Use the appropriate unique axis ID in the second file, but retain
+`asynGroup: 1000`. An associated EtherCAT slave can join that same group:
+
+```bash
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd, "HW_DESC=EL5042,SLAVE_ID=3,ASYN_GROUP=1000"
+```
+
+The `ASYN_GROUP` macro is also supported by `configureSlave.cmd`.
+
+- Omitted group or `-1`: independent automatic balancing (default).
+- IDs `0` through `2147483647`: explicit shared groups; IDs need not be consecutive.
+- Axes and slaves share the group ID namespace within an IOC.
+- Only eligible scalar parameters with the same sampling period are assigned
+  the same publication phase. Different sampling periods remain unchanged.
+- All remaining objects are still balanced automatically around the combined
+  workload. Very large groups can increase peak callback execution time.
+
+Group assignment is performed during startup; there is no extra cyclic
+scheduling work. It applies only in balanced mode, not legacy or off mode.
+Cycle-rate parameters, forced refreshes and waveform publication retain their
+existing behavior. This does not change motion execution or EtherCAT process
+data exchange, nor guarantee atomic EPICS record processing or CA delivery.
