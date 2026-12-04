@@ -5,6 +5,7 @@ on:
     branches:
       - jinaj2
       - v7.1
+      - integration/hardware-profiles-v11.2.3
   pull_request:
 
 jobs:
@@ -28,3 +29,9 @@ jobs:
             pip install pyyaml jinja2-cli pytest yamllint Cerberus
       - name: Run tests with pytest
         run: pytest
+
+      - name: Compare legacy axis output against pinned release
+        if: github.head_ref == 'integration/hardware-profiles-v11.2.3' || github.ref == 'refs/heads/integration/hardware-profiles-v11.2.3'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/ecmccfg-baseline" 160bf527f94ded44d115af5b4173d7a7a3e63435
+          python tests/compare_legacy_axis_rendering.py "$RUNNER_TEMP/ecmccfg-baseline"
