@@ -34,6 +34,14 @@ def expand_macros(value, env):
             if name not in env and default is None:
                 raise ValueError("Missing fixture macro " + name)
             return str(env.get(name, default))
+        match = MACRO.fullmatch(value)
+        if match:
+            name, default = match.group(1), match.group(2)
+            if name not in env and default is None:
+                raise ValueError("Missing fixture macro " + name)
+            result = env.get(name, default)
+            # IOC substitution occurs before YAML parsing; preserve scalar types.
+            return yaml.safe_load(result) if isinstance(result, str) else result
         return MACRO.sub(replace, value)
     if isinstance(value, dict):
         return {k: expand_macros(v, env) for k, v in value.items()}
@@ -155,7 +163,8 @@ class HardwareProfileSimulation(unittest.TestCase):
             with self.subTest(axis=case["name"]):
                 rendered = render_case(case)
                 self.assertIn("Cfg.CreateAxis(", rendered)
-                self.assertIn(f"ec0.s{case['drive']}.driveControl01", rendered)
+                drive_channel = case["chan"] if case["template"] == "el7062" else 1
+                self.assertIn(f"ec0.s{case['drive']}.driveControl{drive_channel:02d}", rendered)
                 setpoint = ("positionSetpoint01" if case["template"] == "csp"
                             else f"velocitySetpoint{case['chan']:02d}" if case["template"] == "el7062"
                             else "velocitySetpoint01")
