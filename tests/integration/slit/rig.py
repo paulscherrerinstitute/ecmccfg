@@ -19,10 +19,20 @@ class Client:
         return self.pvs[name]
 
     def get(self, name):
-        value = self.pv(name).get(use_monitor=False, timeout=self.timeout)
-        if value is None or not math.isfinite(value):
-            raise RuntimeError('cannot read numeric PV: ' + name)
-        return value
+        pv = self.pv(name)
+        # A connected CA channel can occasionally time out under IOC load.
+        # Retry only missing read replies, never motion writes, nonfinite
+        # values, or disconnected channels. Keep the extra delay bounded.
+        for attempt in range(2):
+            value = pv.get(use_monitor=False, timeout=self.timeout)
+            if value is not None:
+                if not math.isfinite(value):
+                    raise RuntimeError('nonfinite numeric PV: ' + name)
+                return value
+            if not pv.connected:
+                raise RuntimeError('numeric PV disconnected: ' + name)
+        raise RuntimeError(f'cannot read numeric PV: {name}, connected={pv.connected}, '
+                           f'two read attempts, timeout={self.timeout}s per attempt')
 
     def put(self, name, value, *, wait=True, notify=True):
         pv = self.pv(name)
