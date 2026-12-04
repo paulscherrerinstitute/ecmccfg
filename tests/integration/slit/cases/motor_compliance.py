@@ -414,9 +414,8 @@ class MotorComplianceTests(SlitCase):
     def test_motor_compliance_ca_client_reconnect_during_motion(self):
         # A separate observer disconnects; the independent plant and command
         # client stay alive. This is not an IOC or network outage test.
-        from epics import PV
-        from ..rig import Client
-        observer = Client(PV)
+        from ..observer import IsolatedObserver
+        observer = IsolatedObserver()
         self.addCleanup(observer.close)
         name = self.rig.name(self.axis, '.MSTA')
         self.assertTrue(status_matches(observer.get(name), done=True, moving=False))
@@ -426,7 +425,8 @@ class MotorComplianceTests(SlitCase):
                       and self.status(moving=True, done=False),
                       'motion before observer disconnect', 8)
         observer.close()
-        observer.pvs.clear()
+        observer = IsolatedObserver()
+        self.addCleanup(observer.close)
         self.rig.wait(lambda: self.healthy() and self.get('-PosAct') > .12,
                       'motion progresses without observer', 5)
         self.rig.wait(lambda: status_matches(observer.get(name), moving=True, done=False)
