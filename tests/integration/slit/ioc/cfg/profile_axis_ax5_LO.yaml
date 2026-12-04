@@ -1,0 +1,116 @@
+axis:
+  id: 5
+  group: realAxes
+  mode: CSV
+  features:
+    allowSrcChangeWhenEnabled: true
+  autoEnable:
+    disableTimeout: 2.0
+    enableTimeout: 2.0
+
+epics:
+  name: TR_LO
+  precision: 4
+  unit: mm
+  motorRecord:
+    pvt:
+      npoints: 64
+      nreadback: 256
+    description: "Low"
+    fieldInit: "SPAM=0,DIR=Pos,OFF=0,RTRY=0,FOFF=Frozen,TWV=1"
+
+drive:
+  slave: 14
+  master: 0
+  numerator: 10                 # max velo in EGU/s
+  denominator: 32768            # MAX_INT for a 16-bit register, always this for this stepper drive!
+  reset: 1                    # EL70xx control bit 1 resets the drive fault
+  error:
+    - 3                       # EL70xx status bit 3 -> drive alarm 0
+  reduceTorque: 2                                     # Reduce torque bit in drive control word
+  reduceTorqueEnable: True                            # Enable reduce torque functionality
+
+  # RT cycles at 1000 Hz: 250 ms release, 200 ms close-ahead.
+  brake:
+    enable: true
+    output: ec0.s5.binaryOutput01
+    openDelay: 250
+    closeAhead: 200
+
+encoder:
+  slave: 14
+  master: 0
+  desc: Openloop
+  numerator: 1          # 1egu = 1mm
+  denominator: 12800    # Number of ticks when motor moves numerator (=1mm): 1 mm / 50 nm = 20000
+  type: 0               # Type: 0=Incremental, 1=Absolute
+  bits: 16              # Total bit count of encoder raw data
+  absBits: 0            # Absolute bit count (for abs enc) always least significant part of 'bits'
+  absOffset: 0          # Encoder offset in eng units (for absolute encoders)
+
+  # Also makes ecmccfg load the motor homing command records.
+  homing:
+    type: 1
+    position: 0
+    velocity:
+      to: 0.2
+      from: 0.1
+    acceleration: 1
+    deceleration: 1
+    latchCount: 1
+    postMoveEnable: false
+    timeout: 12
+
+controller:
+  Kp: 2.00
+  Ki: 0.000
+  Kd: 0.000
+  Kff: 1.00
+
+trajectory:
+  axis:
+    velocity: 1.0
+    acceleration: 1.0
+    deceleration: 1.0
+
+input:
+  limit:
+    forward: ec${M_ID=0}.s$(DRV_SLAVE).driveStatus01.12   # 1119994 cnts // 55.9997 mm
+    backward: ec${M_ID=0}.s$(DRV_SLAVE).driveStatus01.11  #   98010 cnts //  4.9005 mm
+  home: ec${M_ID=0}.s$(DRV_SLAVE).driveStatus01.13
+  homePolarity: 0
+  interlock: ec${M_ID=0}.s-1.ONE.0                   # unused
+
+softlimits:
+  enable: true
+  backwardEnable: true
+  forwardEnable: true
+  forward: 1.0
+  backward: -1.0
+
+monitoring:
+  lag:
+    enable: true
+    tolerance: 0.04
+    time: 100
+  target:
+    enable: true
+    tolerance: 0.01
+    time: 100
+  velocity:
+    enable: true
+    max: 5
+    time:
+      trajectory: 100
+      drive: 200
+
+plc:
+  enable: true
+  externalCommands: true
+  velocity_filter:
+    encoder:
+      enable: false
+      size: 1
+    trajectory:
+      enable: false
+      size: 1
