@@ -202,6 +202,7 @@ class Schema:
             'feedSwitchesOutput': {'type': 'string'},
             'feedSwitchesValue': {'type': 'integer'},
             'group': {'type': 'string'},
+            'asynGroup': {'type': 'integer', 'min': -1, 'max': 2147483647},
             'tweakDist': {'type': 'float','default': 1.0},
             'autoEnable': {'type': 'dict', 'schema': {
                 'enableTimeout': {'type': 'float','default': -1.0},
