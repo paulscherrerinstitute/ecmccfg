@@ -8,6 +8,10 @@
     ecmcConfigOrDie "Cfg.CreateAxis(${ECMC_AXIS_NO},{{ axis.type }},0 ,{{ trajectory.type }})"
 {%- endif %}
 
+{%- if axis.asynGroup is defined %}
+    epicsEnvSet(ECMC_ASYN_GROUP_AX${ECMC_AXIS_NO},{{ axis.asynGroup }})
+{%- endif %}
+
 {%- if axis.type == 2 %}
     ecmcConfigOrDie "Cfg.SetAxisTrajStartPos(${ECMC_AXIS_NO},0)"
 {%- endif %}
