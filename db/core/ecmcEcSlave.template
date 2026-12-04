@@ -236,6 +236,6 @@ record(stringin,"$(ECMC_P)PnlTyp") {
 record(lsi,"${ECMC_P}HWOptions") {
   field(DESC,"Resolved hardware options")
   field(SIZV,"1024")
-  field(INP,["${HWOptions=}"])
+  field(VAL,"${HWOptions=}")
   field(UDF,"0")
 }
