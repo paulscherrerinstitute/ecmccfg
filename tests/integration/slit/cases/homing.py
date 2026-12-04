@@ -396,8 +396,7 @@ class HomingTests(SlitCase):
         stopped = self.physical()
         self.verify_abort_recovery(stopped)
         # A new explicit request must work, without restarting the old search.
-        self.rig.plant.configure_homing(self.axis, HomingInputs())
-        self.rig.native_move(self.axis, .25)
+        self.configure_sensors(.25)
         self.start_home(7, trigger)
         self.finish_home()
 
