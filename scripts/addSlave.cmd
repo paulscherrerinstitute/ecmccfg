@@ -9,6 +9,7 @@
 #-d   \file
 #-d   \param HW_DESC Hardware descriptor, i.e. EL1008
 #-d   \param SLAVE_ID (optional) bus position
+#-d   \param ASYN_GROUP (optional) publication group ID, default -1 (independent balancing)
 #-d   \param SUBST_FILE (optional) substitution file
 #-d   \param P_SCRIPT (optional) naming convention prefix script
 #-d   \param NELM (optional) Used for oversampling cards. Defaults to 1
@@ -65,6 +66,8 @@ epicsEnvUnset(ECMC_EC_COMP_TYPE)
 #- add ${HW_DESC} to the bus at position ${SLAVE_ID}
 ecmcFileExist("${ECMC_CONFIG_ROOT}ecmc${HW_DESC}.cmd",1)
 ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}ecmc${HW_DESC}.cmd" "NELM=${NELM=1},${OPT=}"
+
+epicsEnvSet(ECMC_ASYN_GROUP_EC${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM},${ASYN_GROUP=-1})
 
 #- deduce what the prefix should be
 ecmcFileExist("${ECMC_CONFIG_ROOT}ecmc${P_SCRIPT}.cmd",1)
