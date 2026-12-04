@@ -411,13 +411,35 @@ class PVTTests(PVTInterruptions, SlitCase):
                            ('Acceleration', .5), ('MoveMode', 0)):
             client.put(prefix+'PVT-'+key, value)
         client.put(prefix+'PVT-Times', times)
+        names = [prefix+'PVT-Times'] + [prefix+a+'-PVT-Positions'
+                                      for a in rig.profile['axes']]
+        lengths = {name: {'capacity': int(client.get(name+'.NELM')),
+                          'written': int(client.get(name+'.NORD'))}
+                   for name in names}
+        self.assertTrue(all(v['written'] == len(times) for v in lengths.values()),
+                        f'PVT waveform length mismatch: requested={len(times)}, actual={lengths}')
         rig.wait(lambda: client.get(prefix+'PVT-BuildStatus') == 0,
                  'array profile data invalidates old build', 5)
         client.put(prefix+'PVT-Build', 1)
-        rig.wait(lambda: client.get(prefix+'PVT-BuildState') == 0
-                 and client.get(prefix+'PVT-BuildStatus') == 1
-                 and client.get(prefix+'PVT-Build.SEVR') == 0,
-                 'array profile builds', 10)
+        def diagnostics():
+            result = {key: client.get(prefix+'PVT-'+key)
+                      for key in ('BuildState', 'BuildStatus', 'Build.SEVR',
+                                  'NumPoints', 'MaxSize')}
+            raw = client.pv(prefix+'PVT-BuildMessage').get(
+                use_monitor=False, timeout=client.timeout, as_string=True)
+            result.update(message=str(raw), waveforms=lengths)
+            return result
+        def built():
+            state = client.get(prefix+'PVT-BuildState')
+            status = client.get(prefix+'PVT-BuildStatus')
+            severity = client.get(prefix+'PVT-Build.SEVR')
+            if status == 2 or severity >= 2:
+                self.fail(f'PVT build rejected: {diagnostics()}')
+            return state == 0 and status == 1 and severity == 0
+        try:
+            rig.wait(built, 'array profile builds', 10)
+        except AssertionError as error:
+            raise AssertionError(f'{error}\nPVT build diagnostics: {diagnostics()}') from error
 
     def execute_array_profile(self, origin, duration, minimum_excursion):
         rig = self.rig
@@ -483,18 +505,28 @@ class PVTTests(PVTInterruptions, SlitCase):
 
     def test_pvt_maximum_profile_points(self):
         rig = self.rig
+        client, prefix = rig.client, rig.prefix
         origin = rig.get('TR_LO', '-PosAct')
-        count = int(rig.client.get(rig.prefix+'PVT-MaxSize'))
+        allocated = int(client.get(prefix+'PVT-MaxSize'))
+        # MaxSize is shared driver storage for positions, readbacks and pulses.
+        # CA trajectory capacity is limited separately by each waveform NELM.
+        capacities = {name: int(client.get(name+'.NELM'))
+                      for name in [prefix+'PVT-Times'] +
+                      [prefix+a+'-PVT-Positions' for a in rig.profile['axes']]}
+        count = min([allocated]+list(capacities.values()))
+        rig.trace.append({'action': 'PVT capacity', 'driver': allocated,
+                          'waveforms': capacities, 'trajectory': count})
         self.assertGreaterEqual(count, 8)
         self.assertLessEqual(count, 256, 'dedicated fixture has bounded test duration')
-        # Slow bounded sinusoidal excursion, with zero-slope end segments.
         import math
-        positions = [origin] + [origin+.08*math.sin(2*math.pi*i/(count-3))
-                                for i in range(count-2)] + [origin]
-        times = [.25]*count
         with self.dual_profile_settings():
-            self.build_array_profile(positions, times)
-            self.execute_array_profile(origin, sum(times)+1, .035)
+            for size in (count-1, count):
+                with self.subTest(points=size):
+                    positions = [origin] + [origin+.08*math.sin(2*math.pi*i/(size-3))
+                                             for i in range(size-2)] + [origin]
+                    times = [.25]*size
+                    self.build_array_profile(positions, times)
+                    self.execute_array_profile(origin, sum(times)+1, .035)
 
     def test_pvt_invalid_array_time_and_length_rejected(self):
         rig = self.rig
