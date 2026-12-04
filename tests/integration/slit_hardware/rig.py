@@ -269,8 +269,17 @@ class Rig(Operations):
         self.motion_expectation = MotionExpectation(self, axis)
         complete = self.put(axis, '.VAL', self.user_position(axis, target))
         if require_busy:
-            self.wait(lambda: self.get(axis, '-Busy') == 1 or self.get(axis, '.DMOV') == 0,
-                      axis + ' motion starts')
+            try:
+                self.wait(lambda: self.get(axis, '-Busy') == 1 or self.get(axis, '.DMOV') == 0,
+                          axis + ' motion starts')
+            except AssertionError as error:
+                # Capture the live state before the case's cleanup sends STOP.
+                observed = {'axis': axis, 'target': target,
+                            'put_complete': complete is not None and complete.is_set(),
+                            'snapshot': self.snapshot()}
+                self.trace.append({'action': 'motion did not start', **observed})
+                raise AssertionError(str(error) + '\\nStart conditions before STOP:\\n'
+                                     + json.dumps(observed, indent=2)) from error
         if self.get(axis, '.LVIO'): raise AssertionError(axis + ': move rejected by motor limits')
         return complete
 

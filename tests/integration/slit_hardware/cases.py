@@ -213,6 +213,19 @@ class DmovLifecycleTests(unittest.TestCase):
                                        delta=rig.profile['tolerance'])
                 time.sleep(.02)
             rig.sync_motor(axis)
+            # Interruption may occur only a few microns from the origin.
+            # Always prove a new, observable movement before returning.
+            # Use the opposite side of the already preflighted test envelope.
+            recovery = origin - rig.profile['step']/2
+            rig.validate_target(axis, recovery)
+            self.assertGreater(abs(recovery-rig.get(axis, '-PosAct')),
+                               2*rig.profile['tolerance'])
+            rig.trace.append({'action': 'interrupted motor recovery',
+                              'axis': axis, 'disable': disable,
+                              'origin': origin, 'interrupted_position': stopped,
+                              'recovery_target': recovery,
+                              'snapshot': rig.snapshot()})
+            rig.move(axis, recovery)
             rig.move(axis, origin)
 
     def test_motor_lo_disable_completes_and_recovers(self):
