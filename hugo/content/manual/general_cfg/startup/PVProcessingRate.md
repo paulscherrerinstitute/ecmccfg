@@ -73,8 +73,10 @@ The `ASYN_GROUP` macro is also supported by `configureSlave.cmd`.
 - All remaining objects are still balanced automatically around the combined
   workload. Very large groups can increase peak callback execution time.
 
-Group assignment is performed during startup; there is no extra cyclic
-scheduling work. It applies only in balanced mode, not legacy or off mode.
+**Asyn group membership is static and cannot be changed at runtime.**
+The startup scheduler assigns publication phases once. Change the YAML or
+slave macro and restart the IOC to change a group. There is no runtime setter
+and no extra cyclic scheduling work. It applies only in balanced mode, not legacy or off mode.
 Cycle-rate parameters, forced refreshes and waveform publication retain their
 existing behavior. This does not change motion execution or EtherCAT process
 data exchange, nor guarantee atomic EPICS record processing or CA delivery.
@@ -103,5 +105,13 @@ name: ax1.enc.actpos
 asyn_group: 1000
 ```
 
-In `ecmc_cfg_tool`, the Axis Expert and Slave Expert display this group as
-read-only metadata. Older IOCs without the query may display it as unavailable.
+The passive Soft Channel `longin` PVs expose the configured group ID:
+
+- Axis: `$(P)$(AXIS_NAME)-AsynGrpId` (e.g. `TEST:M1-AsynGrpId`).
+- Slave: `$(ECMC_P)AsynGrpId` (e.g. `TEST:m0s003-AsynGrpId`).
+
+They are initialized at IOC startup, not backed by asyn, and have no cyclic
+callbacks. `ecmc_cfg_tool` reads these PVs directly in the expert panels.
+Older IOCs without the PV display unavailable. Treat them as read-only
+metadata: site access security can enforce this; writing a record value or
+changing an environment variable does not change the active schedule.
