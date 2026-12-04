@@ -83,6 +83,32 @@ class YamlParityTests(unittest.TestCase):
             with self.subTest(fixture=source.name):
                 self.compare(source)
 
+    def test_asyn_publication_groups(self):
+        base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
+        for group in (None, -1, 0, 1000, 2147483647):
+            with self.subTest(group=group), tempfile.TemporaryDirectory() as tmp:
+                document = copy.deepcopy(base)
+                if group is not None:
+                    document['axis']['asynGroup'] = group
+                source = Path(tmp) / 'axis.yaml'
+                source.write_text(self.yaml.safe_dump(document))
+                generated = self.compare(source)
+                lines = [line for line in generated if 'ECMC_ASYN_GROUP_AX' in line]
+                expected = [] if group is None else [
+                    f'epicsEnvSet(ECMC_ASYN_GROUP_AX${{ECMC_AXIS_NO}},{group})']
+                self.assertEqual(lines, expected)
+
+    def test_invalid_asyn_publication_groups(self):
+        base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
+        for group in (-2, 2147483648, 1.5, 'invalid'):
+            with self.subTest(group=group), tempfile.TemporaryDirectory() as tmp:
+                document = copy.deepcopy(base)
+                document['axis']['asynGroup'] = group
+                source = Path(tmp) / 'axis.yaml'
+                source.write_text(self.yaml.safe_dump(document))
+                for name, result, _ in self.render(source, Path(tmp)):
+                    self.assertNotEqual(result.returncode, 0, name)
+
     def test_realtime_data_links(self):
         base = self.yaml.safe_load((FIXTURES / 'physical_csv.yaml').read_text())
         for source_name in ('plcs.plc0.static.position', 'ax2.enc.actpos',
