@@ -20,6 +20,8 @@ epics:
     fieldInit: "SPAM=0,RTRY=0,FOFF=Frozen"
 
 drive:
+  reduceTorque: 2
+  reduceTorqueEnable: true
   reset: 1
   warning: 2
   error:

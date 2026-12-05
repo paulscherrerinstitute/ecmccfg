@@ -2,9 +2,7 @@
 {# Standard EX70XX stepper PDOs shared by EL7031/7037/7041/7047. #}
 {% if part == 'drive' %}
 {% set _ = cfg.defaults.update({'type': 0, 'control': 'ec' ~ master ~ '.s' ~ slave ~ '.driveControl01', 'status': 'ec' ~ master ~ '.s' ~ slave ~ '.driveStatus01', 'enable': 0, 'enabled': 1, 'reset': 1, 'warning': 2, 'error': [3, 7, 13] if component.startswith(('EL7037','EL7047')) else [3, 13]}) %}
-{% if 'reduceTorqueEnable' in user %}
-{% set _ = cfg.defaults.update({'reduceTorque': 2}) %}
-{% endif %}
+{% set _ = cfg.defaults.update({'reduceTorque': 2, 'reduceTorqueEnable': true}) %}
 {% elif part == 'encoder' %}
 {% set _ = cfg.defaults.update({'type': 0, 'source': 0, 'absBits': 0, 'bits': 16, 'denominator': 12800, 'position': 'ec' ~ master ~ '.s' ~ slave ~ '.positionActual01'}) %}
 {% endif %}

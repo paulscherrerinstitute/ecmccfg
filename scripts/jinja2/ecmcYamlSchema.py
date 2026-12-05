@@ -276,7 +276,7 @@ class Schema:
             'control': {'required': True, 'type': 'string'},
             'status': {'type': 'string'},
             'reduceTorqueEnable': {'type': 'boolean', 'coerce': normalize_boolean, 'dependencies': ['control', 'reduceTorque']},
-            'reduceTorque': {'type': 'integer', 'min': 0, 'dependencies': ['control', 'reduceTorqueEnable']},
+            'reduceTorque': {'type': 'integer', 'min': 0, 'dependencies': ['control']},
             'enable': {'type': 'integer', 'min': 0, 'dependencies': ['control']},
             'enabled': {'type': 'integer', 'min': 0, 'dependencies': ['status']},
             'brake': {

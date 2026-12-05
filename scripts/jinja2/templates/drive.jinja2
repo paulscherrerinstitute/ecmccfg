@@ -53,11 +53,9 @@
 {%- endif %}
 ecmcFileExist("${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd",1)
 ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}addEcSlaveAxisName.cmd" "EC_PATH={{ drive.setpoint }},ROLE=Drv,AX_NAME={{ epicsName }}"
-{%- if drive.reduceTorqueEnable is defined %}
-    {%- if drive.reduceTorque is defined %}
+{%- if drive.reduceTorque is defined %}
         ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.control }}.{{ drive.reduceTorque }}","ax${ECMC_AXIS_NO}.drv.reducetorque")"
-        ecmcConfigOrDie "Cfg.SetAxisDrvReduceTorqueEnable(${ECMC_AXIS_NO}, {{ drive.reduceTorqueEnable|int }})"
-    {%- endif %}
+        ecmcConfigOrDie "Cfg.SetAxisDrvReduceTorqueEnable(${ECMC_AXIS_NO}, {{ drive.reduceTorqueEnable|default(false)|int }})"
 {%- endif %}
 {%- if drive.reset is defined %}
     ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ drive.control }}.{{ drive.reset }}","ax${ECMC_AXIS_NO}.drv.reset")"

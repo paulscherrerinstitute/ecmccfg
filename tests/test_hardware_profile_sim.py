@@ -113,8 +113,8 @@ def explicit_legacy(case, document):
     if drive_defaults["type"] == 0:
         drive_defaults.update(enable=0, enabled=1, reset=1, warning=2,
                               error=[3, 7, 13] if d.startswith(('EL7037', 'EL7047')) else [3, 13])
-    if drive_defaults["type"] == 0 and "reduceTorqueEnable" in drive:
-        drive_defaults["reduceTorque"] = 2
+    if drive_defaults["type"] == 0:
+        drive_defaults.update(reduceTorque=2, reduceTorqueEnable=True)
     if d == "EL7062":
         drive_defaults["denominator"] = 2147483648
     elif d.startswith(("EL7031", "EL7037", "EL7041", "EL7047")):
