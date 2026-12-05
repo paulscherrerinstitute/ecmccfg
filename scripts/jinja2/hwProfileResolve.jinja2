@@ -49,18 +49,14 @@
         {% set cfg.error = 'EL7062 index homing requires encoder.feedback: incremental and configured touch-probe index trigger' %}
       {% elif part == 'drive' and family in ['EL5042','EL5102','EL5101','EL5021'] %}
         {% set cfg.error = 'Encoder-only hardware cannot be selected as drive: ' ~ component %}
+      {% elif part == 'drive' and family == 'EL70xx' and (mode != 'CSV' or variant != 'CSV') %}
+        {% set cfg.error = 'EL70xx hardware profiles support CSV only: ' ~ script ~ ' / ' ~ mode %}
       {% elif part == 'drive' and ('OPT' in script|upper or 'POSIF' in script|upper or 'CST' in script|upper or mode != variant) %}
         {% set cfg.error = 'Hardware drive PDO variant/mode mismatch: ' ~ script ~ ' / ' ~ mode %}
       {% endif %}
       {% if not cfg.error %}
         {% if family == 'EL70xx' %}
           {% include 'hwProfileEL70xx.jinja2' %}
-          {% if component.startswith(('EL7041','EL7047')) and part == 'drive' and variant == 'CSV' %}
-            {% set _ = cfg.defaults.update({'denominator': 32768}) %}
-          {% elif component.startswith('EL7041') and part == 'drive' %}
-            {# Preserve the existing EL7041 CSP fallback for compatibility. #}
-            {% set _ = cfg.defaults.update({'denominator': 32768}) %}
-          {% endif %}
         {% elif family == 'EL7062' %}
           {% include 'hwProfileEL7062.jinja2' %}
         {% elif family == 'EL72xx' %}

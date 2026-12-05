@@ -7,9 +7,5 @@
 {% endif %}
 
 {% if part == 'drive' %}
-{% if variant == 'CSV' %}
-{% set _ = cfg.defaults.update({'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.velocitySetpoint01'}) %}
-{% elif variant == 'CSP' %}
-{% set _ = cfg.defaults.update({'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.positionSetpoint01'}) %}
-{% endif %}
+{% set _ = cfg.defaults.update({'denominator': 32768, 'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.velocitySetpoint01'}) %}
 {% endif %}

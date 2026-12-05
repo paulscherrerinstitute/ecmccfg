@@ -87,16 +87,18 @@ class HardwareProfileTests(unittest.TestCase):
             render({"encoder": {"slave": 7, "homing": {"type": 12}}},
                    {"ECMC_HW_M0_S7": "EL7062"})
 
-    def test_el7047_csp(self):
-        got = render({"axis": {"mode": "CSP"},
-                      "drive": {"slave": 7, "numerator": 1.0}},
-                     {"ECMC_HW_M0_S7": "EL7047",
-                      "ECMC_HW_SCRIPT_M0_S7": "EL7047_CSP"})
-        self.assertEqual(got["drive"]["setpoint"], "ec0.s7.positionSetpoint01")
-        with self.assertRaisesRegex(ValueError, "mismatch"):
-            render({"axis": {"mode": "CSV"}, "drive": {"slave": 7}},
-                   {"ECMC_HW_M0_S7": "EL7047",
-                    "ECMC_HW_SCRIPT_M0_S7": "EL7047_CSP"})
+    def test_el70xx_csv_only(self):
+        for model in ("EL7031", "EL7037", "EL7041", "EL7047"):
+            with self.subTest(model=model):
+                env = {"ECMC_HW_M0_S7": model}
+                got = render({"drive": {"slave": 7}}, env)
+                self.assertEqual(got["drive"]["denominator"], 32768)
+                self.assertEqual(got["drive"]["setpoint"], "ec0.s7.velocitySetpoint01")
+                self.assertEqual(render({"drive": {"slave": 7, "denominator": 99}}, env)["drive"]["denominator"], 99)
+                for script, mode in ((model, "CSP"), (model + "_CSP", "CSV"), (model + "_CSP", "CSP")):
+                    with self.assertRaisesRegex(ValueError, "CSV only"):
+                        render({"axis": {"mode": mode}, "drive": {"slave": 7}},
+                               {"ECMC_HW_M0_S7": model, "ECMC_HW_SCRIPT_M0_S7": script})
 
     def test_el7062_feedback_and_swapped_inputs(self):
         axis = {"axis": {"mode": "CSV"},

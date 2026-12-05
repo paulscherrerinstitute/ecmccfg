@@ -114,7 +114,7 @@ def explicit_legacy(case, document):
         drive_defaults.update(enable=0, enabled=1)
     if d == "EL7062":
         drive_defaults["denominator"] = 2147483648
-    elif d.startswith("EL7041"):
+    elif d.startswith(("EL7031", "EL7037", "EL7041", "EL7047")):
         drive_defaults["denominator"] = 32768
     enc_defaults = dict(type=1 if e == "EL5042" or e.startswith(("EL7201", "EL7211", "EL7221")) else 0, source=0,
                         bits=64 if e=="EL5042" else 16 if e.startswith(("EL703","EL704","EL5101")) else 32,
