@@ -15,8 +15,8 @@ epics:
       fieldInit: 'RTRY=0,FOFF=Frozen'                 # Extra config for Motor record
 
 drive:
-  numerator: 1                                        # Fastest speed in eng. units (360*8000Hz)
-  denominator: 1048576                                # Scaling denominator example 4096 ticks per 360 degree
+  numerator: 1                                        # CSP position scaling: engineering units per motor revolution
+  denominator: 1048576                                # CSP position counts per motor revolution
   type: 1                                             # Stepper: 0. DS402: 1 (DS402 = servos and advanced stepper drives)
   setpoint: ec0.s$(DRV_SID).positionSetpoint${DRV_CH=01}  # Velocity setpoint if CSV. Position setpoint if CSP
   control: ec0.s$(DRV_SID).driveControl${DRV_CH=01}       # Control word EtherCAT entry
@@ -55,11 +55,12 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0   # EtherCAT entry for low limit switch input
-    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1  # EtherCAT entry for high limit switch input
-  home: 'ec0.s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
-  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
+    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0   # EtherCAT entry for forward limit switch input
+    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1  # EtherCAT entry for backward limit switch input
+  home: 'ec0.s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
+  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # Placeholder: no physical input configured
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false                                       # Enable soft limits
   forward: 100                                        # Soft limit position fwd
@@ -71,9 +72,9 @@ monitoring:
   lag:
     enable: true                                      # Enable position lag monitoring (following error)
     tolerance: 1                                     # Allowed tolerance
-    time: 100                                         # Allowed time outside tolerance  target:
+    time: 100                                         # Allowed time outside tolerance
   velocity:
-    enable: false                                     # Enable velocity monitoring
+    enable: true                                     # Enable velocity monitoring
     max: 8                                            # Allowed max velocity
     time:
       trajectory: 100                                 # Time allowed outside max velo before system init halt

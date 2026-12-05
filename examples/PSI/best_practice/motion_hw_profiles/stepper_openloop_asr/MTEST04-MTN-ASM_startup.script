@@ -1,4 +1,4 @@
-require ecmccfg "ENG_MODE=1,MASTER_ID=0"
+require ecmccfg "ENG_MODE=1,MASTER_ID=0,ECMC_STARTUP_GATE=1"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
 #require ecmccfg "ENG_MODE=1,MASTER_ID=0"
 

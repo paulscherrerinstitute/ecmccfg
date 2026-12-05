@@ -48,6 +48,7 @@ trajectory:
     deceleration: 10000
     jerk: 10
 
+# Constant ONE links are placeholders, not physical travel/interlock protection.
 input:
   limit:
     forward: ec0.s$(MCS2_SLAVE_NUM).ONE.0
@@ -55,6 +56,7 @@ input:
   home: 'ec0.s$(MCS2_SLAVE_NUM).ONE.0'
   interlock: 'ec0.s$(MCS2_SLAVE_NUM).ONE.0'
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false
   forward: 100
@@ -72,8 +74,8 @@ monitoring:
     tolerance: 20
     time: 100
   velocity:
-    enable: false
-    max: 100
+    enable: true
+    max: 15000
     time:
       trajectory: 100
       drive: 200

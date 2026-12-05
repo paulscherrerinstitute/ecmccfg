@@ -78,6 +78,7 @@ input:
   home: 'ec0.s$(DRV_SID).ONE.0'                       # Placeholder home switch input
   interlock: 'ec0.s$(DRV_SID).ONE.0'                  # Placeholder interlock switch input
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false                                       # Enable soft limits
   forward: 100                                        # Forward soft limit
@@ -91,7 +92,7 @@ monitoring:
     tolerance: 0.5                                    # Allowed tolerance
     time: 10                                          # Allowed time outside tolerance
   velocity:
-    enable: false                                     # Enable velocity monitoring
+    enable: true                                     # Enable velocity monitoring
     max: 8                                            # Allowed max velocity
     time:
       trajectory: 100

@@ -18,8 +18,8 @@ drive:
   slave: $(HP_DRV_SID)
   master: 0
   channel: $(HP_DRV_CH=1)
-  numerator: 1                                        # Fastest speed in eng. units (360*8000Hz)
-  denominator: 1048576                                # Scaling denominator example 4096 ticks per 360 degree
+  numerator: 1                                        # CSP position scaling: engineering units per motor revolution
+  denominator: 1048576                                # CSP position counts per motor revolution
 
 encoder:
   slave: $(HP_ENC_SID)
@@ -56,11 +56,12 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0   # EtherCAT entry for low limit switch input
-    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1  # EtherCAT entry for high limit switch input
-  home: 'ec0.s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
-  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
+    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0   # EtherCAT entry for forward limit switch input
+    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1  # EtherCAT entry for backward limit switch input
+  home: 'ec0.s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
+  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # Placeholder: no physical input configured
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false                                       # Enable soft limits
   forward: 100                                        # Soft limit position fwd
@@ -72,9 +73,9 @@ monitoring:
   lag:
     enable: true                                      # Enable position lag monitoring (following error)
     tolerance: 1                                     # Allowed tolerance
-    time: 100                                         # Allowed time outside tolerance  target:
+    time: 100                                         # Allowed time outside tolerance
   velocity:
-    enable: false                                     # Enable velocity monitoring
+    enable: true                                     # Enable velocity monitoring
     max: 8                                            # Allowed max velocity
     time:
       trajectory: 100                                 # Time allowed outside max velo before system init halt

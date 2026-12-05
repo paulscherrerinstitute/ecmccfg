@@ -58,6 +58,7 @@ trajectory:
     acceleration: 10
     deceleration: 10
 
+# Constant ONE links are placeholders, not physical travel/interlock protection.
 input:
   limit:
     forward: ec0.s$(DRV_ID).ONE.1
@@ -65,6 +66,7 @@ input:
   home: ec0.s$(DRV_ID).ONE.0
   interlock: ec0.s$(DRV_ID).ONE.0
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: no
   backwardEnable: yes

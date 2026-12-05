@@ -54,6 +54,7 @@ input:
   home: 'ec0.s$(DRV_SLAVE).ONE.0'
   interlock: 'ec0.s$(DRV_SLAVE).ONE.0'
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false
   forward: 100
@@ -64,11 +65,11 @@ softlimits:
 monitoring:
   lag:
     enable: true
-    tolerance: 3
+    tolerance: 3  # Lab value; internal step counter cannot detect motor stalls.
     time: 10
   velocity:
-    enable: false
-    max: 100
+    enable: true
+    max: 8
     time:
       trajectory: 100
       drive: 200

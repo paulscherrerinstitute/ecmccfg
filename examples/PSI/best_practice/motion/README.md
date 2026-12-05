@@ -48,3 +48,18 @@ fixed topology, numeric selectors may be used instead.
 
 See [hardware profile documentation](../../../../documentation/axis-hardware-profiles.md)
 for supported hardware, selector syntax and overrides.
+
+## Commissioning and safety
+
+These examples illustrate configuration patterns, not verified machine limits.
+Before enabling motion, verify engineering-unit scaling, encoder direction,
+limit-switch assignment and polarity, travel range, motor currents, and
+following-error and velocity thresholds on the actual hardware. Where software
+limits remain disabled, no validated travel range is assumed; establish it
+before enabling motion. Constant ONE links are placeholders, not protective
+inputs. Software monitoring is not a substitute for independent safety systems.
+
+The enabled velocity monitoring thresholds are illustrative (including 1080
+deg/s for the 720 deg/s EL7062 examples). Adjust to the physical machine.
+The autosave example uses degrees and the startup gate; existing saved values
+must be checked for unit compatibility before restoring them.

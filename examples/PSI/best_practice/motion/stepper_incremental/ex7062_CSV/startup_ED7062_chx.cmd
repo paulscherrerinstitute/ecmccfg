@@ -1,5 +1,5 @@
-require ecmccfg sandst_a "ENG_MODE=1, ECMC_VER=sandst_a"
-require ecmccomp sandst_a
+require ecmccfg "ENG_MODE=1"
+require ecmccomp
 
 #- Choose channel to use and not to use
 epicsEnvSet(CH_USED,02)
@@ -15,7 +15,7 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Drive-Generic-Ctrl-Params,
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Encoder-Generic-INC,          CH_ID=${CH_USED=01}, MACROS='ST_ENC_RES=2000,TP1_POS_SRC=SEC,TP1_TRG=INDEX'"
 
 #- Must tell ecmc that channel is not in use
-${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Generic-Ch-Not-Used,          CH_ID=${CH_NOT_USED=02}'"
+${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Generic-Ch-Not-Used,          CH_ID=${CH_NOT_USED=02}"
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd,   "FILE=./cfg/axis_chx.yaml,          DEV=${IOC}, AX_NAME=M1, AXIS_ID=1, DRV_SID=${ECMC_EC_SLAVE_NUM},DRV_CH=${CH_USED=01}, ENC_SID=${ECMC_EC_SLAVE_NUM}, ENC_CH=${CH_USED=01}"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlEnc.cmd,    "FILE=./cfg/enc_openloop.yaml,      DEV=${IOC}, ENC_SID=${ECMC_EC_SLAVE_NUM}, ENC_CH=${CH_USED=01}"

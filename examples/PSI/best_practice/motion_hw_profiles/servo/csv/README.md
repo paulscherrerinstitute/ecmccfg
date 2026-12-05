@@ -76,3 +76,8 @@ axis:
   id: ${AX_ID=1}
   feedSwitchesOutput: ec0.s$(BO_ID).binaryOutput01.0 # EtherCAT entry for feed switches
 ```
+
+## Hardware profiles
+
+The actual axis YAML uses the registered EL7211_OCT profile via HP_DRV_ID.
+The explicit PDO snippets above illustrate the equivalent low-level mapping.

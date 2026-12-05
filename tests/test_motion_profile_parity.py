@@ -169,3 +169,40 @@ def test_motion_profile_command_parity(rel, channel):
                 legacy.remove(w)
     import difflib
     assert profile == legacy, "\n" + "\n".join(difflib.unified_diff(legacy, profile, fromfile="legacy", tofile="profile"))
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """Reject duplicate mapping keys in example configurations."""
+
+
+def unique_mapping(loader, node):
+    loader.flatten_mapping(node)
+    result = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node)
+        if key in result:
+            raise ValueError(f"Duplicate YAML key {key!r} at line {key_node.start_mark.line + 1}")
+        result[key] = loader.construct_object(value_node)
+    return result
+
+
+UniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
+
+
+@pytest.mark.parametrize("rel", sorted(configs(MOTION)))
+def test_example_configuration_consistency(rel):
+    for root in (MOTION, PROFILES):
+        doc = yaml.load((root / rel).read_text(), Loader=UniqueKeyLoader)
+        if "axis" not in doc:
+            continue
+        velocity = doc.get("monitoring", {}).get("velocity", {})
+        trajectory = doc.get("trajectory", {}).get("axis", {})
+        if velocity.get("enable") and isinstance(velocity.get("max"), (int, float)):
+            for value in (trajectory.get("velocity"), doc.get("trajectory", {}).get("jog", {}).get("velocity")):
+                if isinstance(value, (int, float)):
+                    assert velocity["max"] >= abs(value), (root, rel, velocity, value)
+        limits = doc.get("softlimits", {})
+        if limits.get("enable") and limits.get("forwardEnable") and limits.get("backwardEnable"):
+            if all(isinstance(limits.get(k), (int, float)) for k in ("forward", "backward")):
+                assert limits["forward"] > limits["backward"], (root, rel, limits)

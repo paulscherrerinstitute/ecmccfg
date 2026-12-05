@@ -1,6 +1,6 @@
 require ecmccfg "ENG_MODE=1"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
-require ecmccomp sandst_a
+require ecmccomp
 
 #- Choose channel to use and not to use
 epicsEnvSet(CH_USED,02)
@@ -16,7 +16,7 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Drive-Generic-Ctrl-Params,
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Encoder-Generic-INC,          CH_ID=${CH_USED=01}, MACROS='ST_ENC_RES=2000,TP1_POS_SRC=SEC,TP1_TRG=INDEX'"
 
 #- Must tell ecmc that channel is not in use
-${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Generic-Ch-Not-Used,          CH_ID=${CH_NOT_USED=02}'"
+${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd  "COMP=Generic-Ch-Not-Used,          CH_ID=${CH_NOT_USED=02}"
 
 epicsEnvSet("HP_DRV_SID","${ECMC_EC_SLAVE_NUM}")
 epicsEnvSet("HP_ENC_SID","${ECMC_EC_SLAVE_NUM}")

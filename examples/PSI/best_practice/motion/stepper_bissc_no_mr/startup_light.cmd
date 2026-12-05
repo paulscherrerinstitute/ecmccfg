@@ -1,7 +1,7 @@
 ##############################################################################
 ## Example config for EL7041 and EL5042
 
-require ecmccfg sandst_a, "ENG_MODE=1,MASTER_ID=0,ECMC_VER=test_softlim"
+require ecmccfg "ENG_MODE=1,MASTER_ID=0"
 
 # EL2819    16Ch digital output
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=2,HW_DESC=EL2819"

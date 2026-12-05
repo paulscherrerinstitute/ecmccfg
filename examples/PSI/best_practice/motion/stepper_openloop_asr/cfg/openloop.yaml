@@ -9,12 +9,12 @@ epics:
   name: Axis1                                         # Axis anme
   precision: 3                                        # Decimal count
   description: very important motor axis              # Axis description
-  unit: mm                                            # Unit
+  unit: deg                                            # Unit
   motorRecord:
     # Optional: restoreMotorSoftLims=1 already enables synchronization.
 #    syncSoftLimits: True
-    # Temporary restore diagnostics from record initialization.
-    fieldInit: "SPAM=8"
+    # Enable SPAM=8 temporarily when investigating restore.
+    fieldInit: "SPAM=0"
 
 drive:
   numerator: 3600                                     # Fastest speed in engineering units
@@ -29,7 +29,7 @@ drive:
 
 encoder:
   numerator: 360                                      # Scaling numerator example 360 deg/rev
-  denominator: 12800                                  # Scaling denominator example 4096 ticks per 360 degree
+  denominator: 12800                                  # Configured counter counts per revolution; verify motor/microstepping
   type: 0                                             # Type: 0=Incremental, 1=Absolute
   bits: 16                                            # Total bit count of encoder raw da
   position: ec0.s$(DRV_SLAVE).positionActual01        # EtherCAT entry for actual position input (encoder)
@@ -58,12 +58,13 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SLAVE).driveStatus01.12       # EtherCAT entry for low limit switch input
-    backward: ec0.s$(DRV_SLAVE).driveStatus01.11      # EtherCAT entry for high limit switch input
+    forward: ec0.s$(DRV_SLAVE).driveStatus01.12       # EtherCAT entry for forward limit switch input
+    backward: ec0.s$(DRV_SLAVE).driveStatus01.11      # EtherCAT entry for backward limit switch input
   home: 'ec0.s$(DRV_SLAVE).ONE.0'                     # EtherCAT entry for home switch
   interlock: 'ec0.s$(DRV_SLAVE).ONE.0'                # EtherCAT entry for interlock switch input
 
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false                                       # Enable soft limits
   forward: 100                                        # Soft limit position fwd
@@ -75,7 +76,7 @@ monitoring:
   lag:
     enable: true                                      # Enable position lag monitoring (following error)
     tolerance: 5                                      # Allowed tolerance
-    time: 10                                          # Allowed time outside tolerance  target:
+    time: 10                                          # Allowed time outside tolerance
   velocity:
     enable: true                                     # Enable velocity monitoring
     max: 1000                                          # Allowed max velocity
