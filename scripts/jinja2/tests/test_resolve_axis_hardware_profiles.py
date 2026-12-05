@@ -145,7 +145,8 @@ class HardwareProfileTests(unittest.TestCase):
 
     def test_mode_specific_denominator_defaults(self):
         for component, csv, csp in (("EL7062", 2147483648, 1048576),
-                                     ("EL7211_OCT", 2147483648, 1048576)):
+                                     ("EL7211_OCT", 2147483648, 1048576),
+                                     ("EL7201_RES", 2147483648, 1048576)):
             for mode, denominator in (("CSV", csv), ("CSP", csp)):
                 env = {"ECMC_HW_M0_S7": component,
                        "ECMC_HW_SCRIPT_M0_S7": component + "_" + mode}
@@ -162,7 +163,9 @@ class HardwareProfileTests(unittest.TestCase):
         got = render({"drive": {"slave": 7}}, {"ECMC_HW_M0_S7": "EL7047"})
         self.assertEqual(got["drive"]["denominator"], 32768)
         got = render({"encoder": {"slave": 7}}, {"ECMC_HW_M0_S7": "EL7201_RES"})
-        self.assertNotIn("denominator", got["encoder"])
+        self.assertEqual(got["encoder"]["denominator"], 1048576)
+        self.assertEqual(got["encoder"]["type"], 1)
+        self.assertEqual(got["encoder"]["absBits"], 32)
 
     def test_opt_requires_explicit_mapping(self):
         with self.assertRaisesRegex(ValueError, "mismatch"):
