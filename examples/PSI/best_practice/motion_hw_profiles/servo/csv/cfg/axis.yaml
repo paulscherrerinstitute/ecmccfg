@@ -2,15 +2,13 @@
 #  AX_ID    : This axis id
 #  AX_NAME  : This axis name
 #  DRV_ID   : Slave id of drive
+#  HP_DRV_ID: Slave id exported for Jinja hardware profile selection
 #  BO_ID    : Slave Id of binary output for feeding switches
 #  OFFSET   : Offset
 
 axis:
   id: ${AX_ID=1}
   #feedSwitchesOutput: ec0.s$(BO_ID).binaryOutput01.0 # EtherCAT entry for feed switches  
-  autoEnable:
-    enableTimeout: 5.0
-    disableTimeout: 5.0
   tweakDist: 0.5
   autoEnable:
     enableTimeout: 10.0
@@ -30,18 +28,17 @@ epics:
 # * 6 pole: Max scale is 8000revs/s (in this case 8000mm/s)
 # * 8 pole: Max scale is 6000revs/s
 drive:
+  slave: $(HP_DRV_ID)
+  master: 0
   numerator: 8000  # mm/s, Max speed is 8000 rev/sec for drive with 6 pole motor
   denominator: 2147483648
-  type: 1                            # Stepper: 0, DS402: 1 (servos)
-  control: ec0.s$(DRV_ID).driveControl01
-  status: ec0.s$(DRV_ID).driveStatus01
-  setpoint: ec0.s$(DRV_ID).velocitySetpoint01
   reset: 7
 
 # The encoder on most motors is 20-bit single-turn and 12-bit multi-turn (4096 turns)
 encoder:
+  slave: $(HP_DRV_ID)
+  master: 0
   type: 1
-  position: ec0.s$(DRV_ID).positionActual01
   numerator: 1
   denominator: 1048576  # 20bits
   bits: 32

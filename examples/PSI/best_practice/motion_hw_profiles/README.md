@@ -28,8 +28,13 @@ release is selected. Review the module versions before starting hardware.
 | stepper_openloop_mr_rtry_bissc | EL7041 and EL5042, motor-record retry |
 | syncs/mirror | Physical EL7041/EL5042 axes; explicit virtual axes |
 | syncs/slit | Physical EL7041 axes; explicit virtual axes |
-| servo/csv | Retained explicit: source selects master 1 but links ec0; review before migrating |
+| servo/csv | EP7211-0034_STD CSV (registered EL7211_OCT component), absolute encoder |
 | smaract/mcs2 | Retained explicit: no MCS2 profile |
+
+The offline parity test `python -m pytest -vv tests/test_motion_profile_parity.py`
+compares the generated executable commands for both trees. Only the two exact
+legacy warnings for implicit Beckhoff enable/status bits are permitted to disappear
+when a profile supplies those bits explicitly.
 
 The original examples are available for reference and comparison. These are
 example configurations, not a certification of machine safety or live

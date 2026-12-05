@@ -75,7 +75,10 @@ def fixture(rel, channel=1):
     """Representative topology for each actual example, independent of resolver."""
     drive, encoder = 14, 9
     drive_hw, encoder_hw = "EL7041-0052", "EL5042"
-    if rel.startswith(("pvt/", "stepper_openloop_asr/", "syncs/slit/")):
+    if rel.startswith("servo/csv/"):
+        drive = encoder = 0
+        drive_hw = encoder_hw = "EP7211-0034_STD"
+    elif rel.startswith(("pvt/", "stepper_openloop_asr/", "syncs/slit/")):
         encoder, encoder_hw = drive, drive_hw
     elif rel.startswith("stepper_incremental/el7047"):
         drive, encoder = 2, 3
@@ -102,12 +105,12 @@ def fixture(rel, channel=1):
                DRV_CH=f"{channel:02d}", BO_SID="5", BO_ID="5", BO_CH="01",
                AX_ID="1", AXIS_ID="1", AX_NAME="M1",
                MCS2_CHID="1", MCS2_SLAVE_NUM="15")
-    for name in ("DRV_SID", "DRV_SLAVE", "ENC_SID", "ENC_SLAVE",
+    for name in ("DRV_SID", "DRV_SLAVE", "DRV_ID", "ENC_SID", "ENC_SLAVE",
                  "DRV_CH", "ENC_CH", "ENC_CHANNEL"):
         env["HP_" + name] = str(int(env[name]))
     for sid, hw in ((drive, drive_hw), (encoder, encoder_hw)):
         component = {"EL7041-0052": "EL7041", "EL7062_CSP": "EL7062",
-                     "ED7062": "EL7062"}.get(hw, hw)
+                     "ED7062": "EL7062", "EP7211-0034_STD": "EL7211_OCT"}.get(hw, hw)
         env[f"ECMC_HW_M0_S{sid}"] = component
         env[f"ECMC_HW_SCRIPT_M0_S{sid}"] = hw
     return env
@@ -152,4 +155,17 @@ def test_motion_profile_command_parity(rel, channel):
     legacy = render(MOTION / rel, env)
     profile = render(PROFILES / rel, env)
     assert legacy, f"No commands rendered for {rel}"
-    assert profile == legacy
+    # These exact warnings are redundant when a profile explicitly supplies
+    # the same fallback bits. Never filter links, configuration commands,
+    # or any other warnings. Check that profiles did not introduce them.
+    redundant = {
+        'ecmcLogBufferWrite("WARNING","Drive enable bit not defined. Using Beckhoff default bit, 0, for enable in control word.")',
+        'ecmcLogBufferWrite("WARNING","Drive status bit not defined. Using Beckhoff default bit, 1, for enabled in status word.")',
+    }
+    if has_selectors(PROFILES / rel):
+        assert all(profile.count(w) <= legacy.count(w) for w in redundant)
+        for w in redundant:
+            if legacy.count(w) > profile.count(w):
+                legacy.remove(w)
+    import difflib
+    assert profile == legacy, "\n" + "\n".join(difflib.unified_diff(legacy, profile, fromfile="legacy", tofile="profile"))
