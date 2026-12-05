@@ -111,15 +111,19 @@ def explicit_legacy(case, document):
                           control=dp+"driveControl"+ds, status=dp+"driveStatus"+ds,
                           setpoint=dp+("positionSetpoint" if case["template"]=="csp" else "velocitySetpoint")+ds)
     if drive_defaults["type"] == 0:
-        drive_defaults.update(enable=0, enabled=1, reset=1, reduceTorque=2, warning=2,
+        drive_defaults.update(enable=0, enabled=1, reset=1, warning=2,
                               error=[3, 7, 13] if d.startswith(('EL7037', 'EL7047')) else [3, 13])
+    if drive_defaults["type"] == 0 and "reduceTorqueEnable" in drive:
+        drive_defaults["reduceTorque"] = 2
     if d == "EL7062":
         drive_defaults["denominator"] = 2147483648
     elif d.startswith(("EL7031", "EL7037", "EL7041", "EL7047")):
         drive_defaults["denominator"] = 32768
     enc_defaults = dict(type=1 if e == "EL5042" or e.startswith(("EL7201", "EL7211", "EL7221")) else 0, source=0,
-                        bits=64 if e=="EL5042" else 16 if e.startswith(("EL703","EL704","EL5101")) else 32,
+                        bits=16 if e.startswith(("EL703","EL704","EL5101")) else 32,
                         position=ep+"positionActual"+es+("_2" if e=="EL7062" and case["fb"]=="incremental" else ""))
+    if e == "EL5042":
+        enc_defaults.update(status=ep+"encoderStatus"+es, ready=2, warning=0, error=[1, 13])
     if e.startswith(("EL7201", "EL7211", "EL7221")):
         enc_defaults.update(absBits=32, denominator=1048576)
     elif e != "EL5042":

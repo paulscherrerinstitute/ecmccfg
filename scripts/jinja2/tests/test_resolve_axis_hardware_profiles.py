@@ -94,7 +94,11 @@ class HardwareProfileTests(unittest.TestCase):
                 got = render({"drive": {"slave": 7}}, env)
                 self.assertEqual(got["drive"]["denominator"], 32768)
                 self.assertEqual(got["drive"]["reset"], 1)
-                self.assertEqual(got["drive"]["reduceTorque"], 2)
+                self.assertNotIn("reduceTorque", got["drive"])
+                for enabled in (True, False):
+                    torque = render({"drive": {"slave": 7, "reduceTorqueEnable": enabled}}, env)["drive"]
+                    self.assertEqual(torque["reduceTorque"], 2)
+                    self.assertEqual(torque["reduceTorqueEnable"], enabled)
                 self.assertEqual(got["drive"]["warning"], 2)
                 self.assertEqual(got["drive"]["error"], [3, 7, 13] if model in ("EL7037", "EL7047") else [3, 13])
                 self.assertNotIn("reduceTorqueEnable", got["drive"])
@@ -120,13 +124,26 @@ class HardwareProfileTests(unittest.TestCase):
         self.assertNotIn("swap", got["input"]["limit"])
 
     def test_encoder_terminals(self):
-        for model, bits in [("EL5042", 64), ("EL5102", 32)]:
+        for model, bits in [("EL5042", 32), ("EL5102", 32)]:
             with self.subTest(model=model):
                 got = render({"encoder": {"slave": 5, "channel": 2, "numerator": 360.0}},
                              {"ECMC_HW_M0_S5": model})
                 self.assertEqual(got["encoder"]["position"], "ec0.s5.positionActual02")
                 self.assertEqual(got["encoder"]["bits"], bits)
                 self.assertEqual(got["encoder"]["numerator"], 360.0)
+
+    def test_el5042_diagnostics_and_width_override(self):
+        for channel in (1, 2):
+            env = {"ECMC_HW_M0_S5": "EL5042"}
+            for width in (32, 33):
+                enc = {"slave": 5, "channel": channel, "absBits": width}
+                if width != 32:
+                    enc["bits"] = width
+                got = render({"encoder": enc}, env)["encoder"]
+                self.assertEqual(got["bits"], width)
+                self.assertEqual(got["absBits"], width)
+                self.assertEqual(got["status"], f"ec0.s5.encoderStatus{channel:02d}")
+                self.assertEqual((got["ready"], got["warning"], got["error"]), (2, 0, [1, 13]))
 
     def test_el5021_sincos_encoder(self):
         got = render({"encoder": {"slave": 11, "numerator": 360.0,
