@@ -27,7 +27,6 @@ encoder:
   desc: BISS-C
   numerator: 1                                        # Scaling numerator example 1 mm/rev
   denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
-  type: 1                                             # Type: 0=Incremental, 1=Absolute
   bits: 32                                            # Total bit count of encoder raw data
   absBits: 26                                         # Absolute bit count (for absolute encoders) always least significant part of 'bits'
   absOffset: -15626.058

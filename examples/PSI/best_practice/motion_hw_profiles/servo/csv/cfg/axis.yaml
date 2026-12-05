@@ -37,10 +37,7 @@ drive:
 encoder:
   slave: $(HP_DRV_ID)
   master: 0
-  type: 1
   numerator: 1
-  bits: 32
-  absBits: 32
   absOffset: $(OFFSET=0)
 
 controller:

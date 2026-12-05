@@ -4,9 +4,6 @@ encoder:
   desc: Open loop
   unit: mm
   numerator: 1                                        # Scaling numerator
-  type: 0                                             # Type: 0=Incremental, 1=Absolute
-  bits: 16                                            # Total bit count of encoder raw data
-  absBits: 0                                          # Absolute bit count
   absOffset: 0                                        # Encoder offset
   homing:
     refToEncIDAtStartup: 1                            # Ref open-loop encoder to encoder 1 at startup

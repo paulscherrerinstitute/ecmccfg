@@ -32,8 +32,6 @@ encoder:
   master: 0
   desc: Open loop step counter
   numerator: 1
-  type: 0
-  bits: 16
   control: ec0.s$(DRV_SLAVE).encoderControl01
   status: ec0.s$(DRV_SLAVE).encoderStatus01
 

@@ -35,9 +35,6 @@ encoder:
   unit: mm
   numerator: 1                                        # Scaling numerator
   denominator: 4096                                   # Example: 4096 counts per mm
-  type: 0                                             # Type: 0=Incremental, 1=Absolute
-  bits: 32                                            # Total bit count of encoder raw data
-  absBits: 0                                          # Absolute bit count
   status: ec0.s$(ENC_SID).encoderStatus${ENC_CH=01}   # Encoder status word
   control: ec0.s$(ENC_SID).encoderControl${ENC_CH=01} # Encoder control word
   primary: True
