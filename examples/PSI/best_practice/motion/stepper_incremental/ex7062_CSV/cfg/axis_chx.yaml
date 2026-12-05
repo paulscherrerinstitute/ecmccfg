@@ -1,7 +1,7 @@
 axis:
   id: ${AXIS_ID=1}                                    # Axis id
   #feedSwitchesOutput: ec0.s${BO_SID}.binaryOutput${BO_CH=01} # EtherCAT entry for feed switches
-  tweakDist: 1  # Conservative manual commissioning increment in degrees
+  tweakDist: 90  # Manual tweak increment in degrees (quarter revolution)
   autoEnable:
     enableTimeout: 2
     disableTimeout: 2
