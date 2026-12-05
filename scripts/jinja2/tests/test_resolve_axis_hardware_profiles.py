@@ -169,6 +169,30 @@ class HardwareProfileTests(unittest.TestCase):
         self.assertEqual(got["encoder"]["type"], 1)
         self.assertEqual(got["encoder"]["absBits"], 32)
 
+    def test_el5112_abc_profiles(self):
+        for model in ("EL5112_ABC", "EL5112_ABC_DC32", "EL5112_ABC_DC64"):
+            with self.subTest(model=model):
+                env = {"ECMC_HW_M0_S7": model, "ECMC_HW_SCRIPT_M0_S7": model}
+                got = render({"encoder": {"slave": 7}}, env)["encoder"]
+                self.assertEqual((got["type"], got["bits"], got["absBits"]), (0, 32, 0))
+                self.assertEqual(got["position"], "ec0.s7.positionActual01")
+                self.assertNotIn("denominator", got)
+                self.assertNotIn("latch", got)
+                for seq in (11, 12):
+                    enc = {"slave": 7, "denominator": 4096, "homing": {"type": seq}}
+                    got = render({"encoder": enc}, env)["encoder"]
+                    self.assertEqual(got["control"], "ec0.s7.encoderControl01")
+                    self.assertEqual(got["status"], "ec0.s7.encoderStatus01")
+                    self.assertEqual(got["latch"], {"position": "ec0.s7.encoderLatchPosition01",
+                                     "control": 0, "status": 0, "armCmd": 1, "armBits": 1})
+                    self.assertEqual(got["denominator"], 4096)
+                with self.assertRaisesRegex(ValueError, "Unsupported channel"):
+                    render({"encoder": {"slave": 7, "channel": 2}}, env)
+                with self.assertRaisesRegex(ValueError, "Encoder-only"):
+                    render({"drive": {"slave": 7}}, env)
+        with self.assertRaisesRegex(ValueError, "Unsupported hardware"):
+            render({"encoder": {"slave": 7}}, {"ECMC_HW_M0_S7": "EL5112_AB"})
+
     def test_opt_requires_explicit_mapping(self):
         with self.assertRaisesRegex(ValueError, "mismatch"):
             render({"axis": {"mode": "CSV"}, "drive": {"slave": 7}},

@@ -28,7 +28,7 @@
       {% set reg = 'M' ~ master ~ '_S' ~ slave %}
       {% set component = hardware_env.get('ECMC_HW_' ~ reg, '') %}
       {% set script = hardware_env.get('ECMC_HW_SCRIPT_' ~ reg, component) %}
-      {% set family = 'EL7062' if component.startswith('EL7062') else 'EL70xx' if component.startswith(('EL7031','EL7037','EL7041','EL7047')) else 'EL72xx' if component.startswith(('EL7201','EL7211','EL7221')) else 'EL5042' if component.startswith('EL5042') else 'EL5102' if component.startswith('EL5102') else 'EL5101' if component.startswith('EL5101') else 'EL5021' if component.startswith('EL5021') else '' %}
+      {% set family = 'EL7062' if component.startswith('EL7062') else 'EL70xx' if component.startswith(('EL7031','EL7037','EL7041','EL7047')) else 'EL72xx' if component.startswith(('EL7201','EL7211','EL7221')) else 'EL5042' if component.startswith('EL5042') else 'EL5112' if (component in ['EL5112_ABC','EL5112_ABC_DC32','EL5112_ABC_DC64'] or script in ['EL5112_ABC','EL5112_ABC_DC32','EL5112_ABC_DC64']) else 'EL5102' if component.startswith('EL5102') else 'EL5101' if component.startswith('EL5101') else 'EL5021' if component.startswith('EL5021') else '' %}
       {% set variant = 'CSP' if 'CSP' in script|upper else 'CSV' %}
       {% set mode = (axis_config.get('axis') or {}).get('mode', 'CSV')|upper %}
       {% set index_home = part == 'encoder' and (user.get('homing') or {}).get('type', 0)|string in ['11','12'] %}
@@ -47,7 +47,7 @@
         {% set cfg.error = 'EL5101-0011 oversampling does not provide a scalar index-latch PDO' %}
       {% elif index_home and family == 'EL7062' and feedback != 'incremental' %}
         {% set cfg.error = 'EL7062 index homing requires encoder.feedback: incremental and configured touch-probe index trigger' %}
-      {% elif part == 'drive' and family in ['EL5042','EL5102','EL5101','EL5021'] %}
+      {% elif part == 'drive' and family in ['EL5042','EL5102','EL5101','EL5021','EL5112'] %}
         {% set cfg.error = 'Encoder-only hardware cannot be selected as drive: ' ~ component %}
       {% elif part == 'drive' and family == 'EL70xx' and (mode != 'CSV' or variant != 'CSV') %}
         {% set cfg.error = 'EL70xx hardware profiles support CSV only: ' ~ script ~ ' / ' ~ mode %}
@@ -65,6 +65,8 @@
           {% include 'hwProfileEL5021.jinja2' %}
         {% elif family == 'EL5042' %}
           {% include 'hwProfileEL5042.jinja2' %}
+        {% elif family == 'EL5112' %}
+          {% include 'hwProfileEL5112.jinja2' %}
         {% elif family == 'EL5101' %}
           {% include 'hwProfileEL5101.jinja2' %}
         {% elif family == 'EL5102' %}
