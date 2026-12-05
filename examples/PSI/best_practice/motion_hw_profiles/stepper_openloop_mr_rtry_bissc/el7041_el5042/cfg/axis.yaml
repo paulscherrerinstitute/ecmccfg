@@ -1,0 +1,94 @@
+axis:
+  id: ${AXIS_ID=1}                                    # Axis id
+  feedSwitchesOutput: ec0.s${BO_SID}.binaryOutput${BO_CH=01} # EtherCAT entry for feed switches
+  autoEnable:
+    enableTimeout: 5.0
+    disableTimeout: 5.0
+  tweakDist: 0.5
+
+epics:
+  name: ${AX_NAME=M1}                                 # Axis name
+  precision: 3                                        # Decimal count
+  description: Test cfg                               # Axis description
+  unit: mm                                            # Unit  
+  motorRecord:
+    desc: 'My Axis'
+    syncSoftLimits: False
+    # Use readback link from encoder 01
+    fieldInit: 'FOFF=Frozen,RRES=1.0,RTRY=2,RMOD=1,UEIP=0,RDBD=0.1,URIP=1,RDBL=$(IOC):${AX_NAME=M1}-Enc${RTRY_ENC_CH=01}-PosAct' # Extra config for Motor record
+
+drive:
+  slave: $(HP_DRV_SID)
+  master: 0
+  numerator: 10                                       # Fastest speed in eng. units (2000 Fullsteps/s==10mm/s)
+  denominator: 32768                                  # I/O range for ECMC_EC_ALIAS_DRV_VELO_SET (normally +-16bit)
+  reset: 1                                            # Reset bit in control word (if no drive reset bit then leave empty)
+  reduceTorque: 2                                     # Reduce torque bit in drive control word
+  reduceTorqueEnable: True                            # Enable reduce torque functionality
+  warning: 2                                          # Warning bit in status word (if no drive warning bit then leave empty)
+  error:                                              # max 3 error bits in status word
+    - 3                                               # Error 0 (if no drive error bit then leave empty)
+    - 7                                               # Error 1 (if no drive error bit then leave empty)
+    - 14                                              # Error 2 (if no drive error bit then leave empty)
+
+encoder:
+  slave: $(HP_ENC_SID)
+  master: 0
+  channel: $(HP_ENC_CH=1)
+  desc: BISS-C
+  numerator: 1                                        # Scaling numerator example 1 mm/rev
+  denominator: 4096                                   # Scaling denominator example 4096 ticks per 360 degree
+  type: 1                                             # Type: 0=Incremental, 1=Absolute
+  bits: 32                                            # Total bit count of encoder raw data
+  absBits: 26                                         # Absolute bit count (for absolute encoders) always least significant part of 'bits'
+  absOffset: -15611                                    # Encoder offset in eng units (for absolute encoders)
+  status: ec0.s$(ENC_SID).encoderStatus${ENC_CH=01}     # mandatory only if 'warning' or 'error' are used
+  ready: 2                                            # Bit in encoder status word for encoder ready
+  warning: 0                                          # Warning (optional)
+  error:                                              # max 3 (optional)
+    - 1                                               # Error 0
+
+controller:
+  Kp: 1                                               # Kp proportinal gain
+  Ki: 0                                               # Ki integral gain
+  Kd: 0                                               # Kd derivative gain
+
+trajectory:
+  axis:
+    velocity: 2                                       # Default velo for axis
+    acceleration: 2                                   # Default acc for axis
+    deceleration: 2                                   # Default dec for axis
+    emergencyDeceleration: 5                          # Deceleration when axis in error state
+    jerk: 10                                          # Default jerk for axis
+  jog:
+    velocity: 1                                       # Default velo fro JOG (motor record)
+
+input:
+  limit:
+    forward: ec0.s$(DRV_SID).driveStatus01.12         # EtherCAT entry for low limit switch input
+    backward: ec0.s$(DRV_SID).driveStatus01.11        # EtherCAT entry for high limit switch input
+  home: 'ec0.s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
+  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
+
+softlimits:
+  enable: false                                       # Enable soft limits
+  forward:  0                                        # Soft limit position fwd
+  forwardEnable: true                                # Soft limit position fwd enable
+  backward: 0                                      # Soft limit position bwd
+  backwardEnable: true                               # Soft limit position bwd enable
+
+monitoring:
+  lag:
+    enable: true                                      # Enable position lag monitoring (following error)
+    tolerance: 0.1                                    # Allowed tolerance
+    time: 10                                          # Allowed time outside tolerance  target:
+  velocity:
+    enable: false                                     # Enable velocity monitoring
+    max: 8                                            # Allowed max velocity
+    time:
+      trajectory: 100                                 # Time allowed outside max velo before system init halt
+      drive: 200                                      # Time allowed outside max velo before system disables drive
+  target:
+    enable: true                                      # Enable at target monitoring (needs to be enabled if using motor record)
+    tolerance: 0.01                                   # Allowed tolerance
+    time: 10                                          # Filter time inside tolerance to be at target
