@@ -35,13 +35,7 @@ encoder:
   unit: mm
   numerator: 1                                        # Scaling numerator
   denominator: 4096                                   # Example: 4096 counts per mm
-  status: ec0.s$(ENC_SID).encoderStatus${ENC_CH=01}   # Encoder status word
-  control: ec0.s$(ENC_SID).encoderControl${ENC_CH=01} # Encoder control word
   primary: True
-  latch:
-    position: ec0.s$(ENC_SID).encoderLatchPosition$(ENC_CH=01) # Latched position used by index homing
-    control: 0                                        # Latch arm bit in encoder control word
-    status: 0                                         # Latch event bit in encoder status word
   homing:
     type: 11                                          # Homing sequence type
     position: 0                                       # Position to reference encoder to
@@ -50,7 +44,6 @@ encoder:
       from: 1                                         # Velocity while searching for index
     acceleration: 1                                   # Acceleration during homing
     deceleration: 1                                   # Deceleration during homing
-    latchCount: 1                                     # Ref on first index after the limit transition
 
 controller:
   Kp: 2                                               # Proportional gain
