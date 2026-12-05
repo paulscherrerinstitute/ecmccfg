@@ -28,9 +28,6 @@ encoder:
   feedback: incremental
   desc: Inc
   numerator: 360                                           # Engineering units per revolution (deg)
-  type: 0                                                  # Type: 0=Incremental, 1=Absolute
-  bits: 32                                                 # Total bit count of encoder raw data
-  absBits: 0                                               # Absolute bit count (for absolute encoders) always least significant part of 'bits'
   status: ec0.s$(ENC_SID).touchProbeStatus${ENC_CH=01}
   control: ec0.s$(ENC_SID).touchProbeControl${ENC_CH=01}
   latch:
