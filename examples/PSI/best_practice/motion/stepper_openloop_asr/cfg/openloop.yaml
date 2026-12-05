@@ -17,6 +17,11 @@ epics:
     fieldInit: "SPAM=0"
 
 drive:
+  reset: 1
+  warning: 2
+  error:
+    - 3
+    - 13
   numerator: 3600                                     # Fastest speed in engineering units
   denominator: 32768                                  # I/O range for ECMC_EC_ALIAS_DRV_VELO_SET
   control: ec0.s$(DRV_SLAVE).driveControl01           # Control word EtherCAT entry

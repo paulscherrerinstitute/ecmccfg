@@ -20,6 +20,11 @@ epics:
     fieldInit: "SPAM=0,RTRY=0,FOFF=Frozen"
 
 drive:
+  reset: 1
+  warning: 2
+  error:
+    - 3
+    - 13
   numerator: 10                # max velo in EGU/s
   denominator: 32768            # MAX_INT for a 16-bit register, always this for this stepper drive!
   type: 0
