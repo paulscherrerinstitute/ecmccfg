@@ -527,6 +527,47 @@
       "groups": [
         {
           "keys": [
+            "drive.slave"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "Registered EtherCAT slave selector; supplies hardware defaults before validation.",
+          "entries": [
+            {
+              "key": "drive.slave",
+              "summary": ""
+            }
+          ]
+        },
+        {
+          "keys": [
+            "drive.master"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "EtherCAT master selector; input may inherit drive selection.",
+          "entries": [
+            {
+              "key": "drive.master",
+              "summary": "",
+              "default": "ECMC_EC_MASTER_ID or 0"
+            }
+          ]
+        },
+        {
+          "keys": [
+            "drive.channel"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "One-based hardware profile channel; input may inherit drive selection.",
+          "entries": [
+            {
+              "key": "drive.channel",
+              "summary": "",
+              "default": "1"
+            }
+          ]
+        },
+        {
+          "keys": [
             "drive.numerator"
           ],
           "requirement": "optional; configure scaling explicitly",
@@ -639,7 +680,7 @@
             "drive.reduceTorque"
           ],
           "requirement": "optional",
-          "description": "Reduce-torque control bit; requires reduceTorqueEnable and control.",
+          "description": "Reduce-torque control bit; requires control. Jinja links the bit even when torque reduction is disabled. ECB uses its existing schema.",
           "entries": [
             {
               "key": "drive.reduceTorque",
@@ -652,7 +693,7 @@
             "drive.reduceTorqueEnable"
           ],
           "requirement": "optional",
-          "description": "Enable reduce-torque handling; requires reduceTorque and control.",
+          "description": "Enable reduce-torque handling; requires reduceTorque and control. EL70xx hardware profiles default to true; explicit Jinja YAML with only reduceTorque defaults to disabled.",
           "entries": [
             {
               "key": "drive.reduceTorqueEnable",
@@ -834,6 +875,61 @@
     {
       "name": "encoder",
       "groups": [
+        {
+          "keys": [
+            "encoder.feedback"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "EL7062 feedback selector: openloop or incremental.",
+          "entries": [
+            {
+              "key": "encoder.feedback",
+              "summary": "",
+              "default": "openloop"
+            }
+          ]
+        },
+        {
+          "keys": [
+            "encoder.slave"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "Registered EtherCAT slave selector; supplies hardware defaults before validation.",
+          "entries": [
+            {
+              "key": "encoder.slave",
+              "summary": ""
+            }
+          ]
+        },
+        {
+          "keys": [
+            "encoder.master"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "EtherCAT master selector; input may inherit drive selection.",
+          "entries": [
+            {
+              "key": "encoder.master",
+              "summary": "",
+              "default": "ECMC_EC_MASTER_ID or 0"
+            }
+          ]
+        },
+        {
+          "keys": [
+            "encoder.channel"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "One-based hardware profile channel; input may inherit drive selection.",
+          "entries": [
+            {
+              "key": "encoder.channel",
+              "summary": "",
+              "default": "1"
+            }
+          ]
+        },
         {
           "keys": [
             "encoder.numerator"
@@ -2426,6 +2522,61 @@
     {
       "name": "input",
       "groups": [
+        {
+          "keys": [
+            "input.limit.swap"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "Swap inherited hardware profile forward/backward limit inputs.",
+          "entries": [
+            {
+              "key": "input.limit.swap",
+              "summary": "",
+              "default": "false"
+            }
+          ]
+        },
+        {
+          "keys": [
+            "input.slave"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "Registered EtherCAT slave selector; supplies hardware defaults before validation.",
+          "entries": [
+            {
+              "key": "input.slave",
+              "summary": ""
+            }
+          ]
+        },
+        {
+          "keys": [
+            "input.master"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "EtherCAT master selector; input may inherit drive selection.",
+          "entries": [
+            {
+              "key": "input.master",
+              "summary": "",
+              "default": "ECMC_EC_MASTER_ID or 0"
+            }
+          ]
+        },
+        {
+          "keys": [
+            "input.channel"
+          ],
+          "requirement": "optional; Jinja hardware profiles only",
+          "description": "One-based hardware profile channel; input may inherit drive selection.",
+          "entries": [
+            {
+              "key": "input.channel",
+              "summary": "",
+              "default": "1"
+            }
+          ]
+        },
         {
           "keys": [
             "input.limit.forward"
