@@ -8,7 +8,7 @@ import jinja2
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts" / "jinja2"
 FAMILIES = ("EL70xx", "EL7062", "EL72xx", "EL5021",
-            "EL5042", "EL5101", "EL5102")
+            "EL5042", "EL5101", "EL5102", "EL5112")
 
 
 class InstalledJinjaProfiles(unittest.TestCase):
@@ -39,6 +39,7 @@ class InstalledJinjaProfiles(unittest.TestCase):
             ("EL5042", "EL5042", "EL5042"),
             ("EL5101", "EL5101", "EL5101"),
             ("EL5102", "EL5102", "EL5102"),
+            ("EL5112", "EL5112_ABC", "EL5112_ABC"),
         ]:
             with self.subTest(family=family):
                 section = "drive" if family in ("EL70xx", "EL7062", "EL72xx") else "encoder"

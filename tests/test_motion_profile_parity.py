@@ -82,7 +82,7 @@ def fixture(rel, channel=1):
         encoder, encoder_hw = drive, drive_hw
     elif rel.startswith("stepper_incremental/el7047"):
         drive, encoder = 2, 3
-        drive_hw, encoder_hw = "EL7047", "EL5102"
+        drive_hw, encoder_hw = "EL7047", "EL5112_ABC" if "el7047_el5112" in rel else "EL5102"
     elif rel.startswith("stepper_bissc/el7062"):
         drive_hw = "EL7062_CSP"
     elif rel.startswith("stepper_incremental/ex7062"):

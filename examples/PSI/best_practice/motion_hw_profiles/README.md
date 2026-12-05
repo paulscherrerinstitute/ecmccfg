@@ -22,6 +22,7 @@ release is selected. Review the module versions before starting hardware.
 | stepper_bissc_hw_subst | EL7041 and EL5042, substitution-based hardware |
 | stepper_bissc_no_mr | EL7041 and EL5042, motor record disabled |
 | stepper_incremental/el7047_el5102 | EL7047 and EL5102 |
+| stepper_incremental/el7047_el5112 | EL7047 and EL5112 ABC index homing |
 | stepper_incremental/ex7062_CSP | EL7062 CSP and incremental encoder |
 | stepper_incremental/ex7062_CSV | ED7062 CSV (registered EL7062 component) |
 | stepper_openloop_asr | EL7041, autosave/restore |
