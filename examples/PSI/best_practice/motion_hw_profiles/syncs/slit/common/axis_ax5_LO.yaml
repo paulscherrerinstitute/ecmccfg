@@ -29,9 +29,6 @@ encoder:
   master: 0
   channel: $(HP_ENC_CHANNEL=1)
   numerator: 1          # 1egu = 1mm
-  type: 0               # Type: 0=Incremental, 1=Absolute
-  bits: 16              # Total bit count of encoder raw data
-  absBits: 0          # Absolute bit count (for abs enc) always least significant part of 'bits'
   absOffset: 0.0000     # Encoder offset in eng units (for absolute encoders)
 
 controller:

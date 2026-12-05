@@ -7,7 +7,6 @@ encoder:
   master: $(MASTER_ID=0)
   type: 1               # Type (0=Incremental, 1=Absolute)
   numerator: 0.025      # 0.025 mm/rev
-  bits: 16              # Total bit count of encoder raw data
   absBits: 16           # Absolute bit count (for absolute encoders)
   absOffset: 0.0        # Encoder offset in eng units (for absolute encoders)
   primary: 0

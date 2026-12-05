@@ -42,7 +42,6 @@ encoder:
   slave: $(HP_ENC_SLAVE)
   master: $(MASTER_ID=0)
   channel: $(HP_ENC_CHANNEL=1)
-  type: 1               # Type (0=Incremental, 1=Absolute)
   numerator: 5          # 5 nm
   denominator: 1000000  # 
   bits: 32              # Total bit count of encoder raw data
