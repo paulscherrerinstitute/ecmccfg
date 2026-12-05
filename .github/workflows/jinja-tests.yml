@@ -6,6 +6,7 @@ on:
       - jinaj2
       - v7.1
       - integration/hardware-profiles-v11.2.3
+      - v11.2.3_RC1
   pull_request:
 
 jobs:
@@ -29,6 +30,10 @@ jobs:
             pip install pyyaml jinja2-cli pytest pytest-dependency yamllint Cerberus
       - name: Run tests with pytest
         run: python -m pytest scripts/jinja2/pytest scripts/jinja2/tests tests/test_hardware_profile_install.py tests/test_hardware_profile_sim.py
+
+      - name: Compare best-practice motion profile commands
+        if: ${{ !cancelled() }}
+        run: python -m pytest -vv tests/test_motion_profile_parity.py
 
       - name: Compare legacy axis output against pinned release
         if: ${{ !cancelled() && (github.head_ref == 'integration/hardware-profiles-v11.2.3' || github.ref == 'refs/heads/integration/hardware-profiles-v11.2.3') }}
