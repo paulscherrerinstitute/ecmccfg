@@ -19,7 +19,6 @@ drive:
   slave: $(HP_DRV_SID)
   master: 0
   numerator: 10                                       # Fastest speed in eng. units (2000 Fullsteps/s==10mm/s)
-  denominator: 32768                                  # I/O range for ECMC_EC_ALIAS_DRV_VELO_SET (normally +-16bit)
   reset: 1                                            # Reset bit in control word (if no drive reset bit then leave empty)
   reduceTorque: 2                                     # Reduce torque bit in drive control word
   reduceTorqueEnable: True                            # Enable reduce torque functionality

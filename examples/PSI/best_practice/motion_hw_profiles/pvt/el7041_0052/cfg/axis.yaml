@@ -18,7 +18,6 @@ drive:
   slave: $(HP_DRV_SLAVE)
   master: 0
   numerator: 10
-  denominator: 32768
   reset: 1
   reduceTorque: 2
   reduceTorqueEnable: true
@@ -33,7 +32,6 @@ encoder:
   master: 0
   desc: Open loop step counter
   numerator: 1
-  denominator: 12800
   type: 0
   bits: 16
   control: ec0.s$(DRV_SLAVE).encoderControl01

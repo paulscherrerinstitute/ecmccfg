@@ -1,7 +1,7 @@
 {# EL7062: installed-flat family template. Included by hwProfileResolve.jinja2. #}
 {% set suffix = '%02d'|format(channel|int) %}
 {% if part == 'drive' %}
-{% set _ = cfg.defaults.update({'type': 1, 'denominator': 2147483648, 'control': 'ec' ~ master ~ '.s' ~ slave ~ '.driveControl' ~ suffix, 'status': 'ec' ~ master ~ '.s' ~ slave ~ '.driveStatus' ~ suffix}) %}
+{% set _ = cfg.defaults.update({'type': 1, 'control': 'ec' ~ master ~ '.s' ~ slave ~ '.driveControl' ~ suffix, 'status': 'ec' ~ master ~ '.s' ~ slave ~ '.driveStatus' ~ suffix}) %}
 {% elif part == 'encoder' %}
 {% set _ = cfg.defaults.update({'type': 0, 'source': 0, 'bits': 32, 'denominator': 1048576, 'position': 'ec' ~ master ~ '.s' ~ slave ~ '.positionActual' ~ suffix}) %}
 {% if index_home and feedback == 'incremental' %}
@@ -15,8 +15,8 @@
 
 {% if part == 'drive' %}
 {% if variant == 'CSV' %}
-{% set _ = cfg.defaults.update({'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.velocitySetpoint' ~ '%02d'|format(channel|int)}) %}
+{% set _ = cfg.defaults.update({'denominator': 2147483648, 'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.velocitySetpoint' ~ '%02d'|format(channel|int)}) %}
 {% elif variant == 'CSP' %}
-{% set _ = cfg.defaults.update({'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.positionSetpoint' ~ '%02d'|format(channel|int)}) %}
+{% set _ = cfg.defaults.update({'denominator': 1048576, 'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.positionSetpoint' ~ '%02d'|format(channel|int)}) %}
 {% endif %}
 {% endif %}

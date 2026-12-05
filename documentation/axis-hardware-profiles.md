@@ -84,16 +84,15 @@ For EL7062, optional `input.limit.swap` exchanges the mapped limit inputs.
 
 For drive profiles, `HW_DESC` must identify a standard CSV/CSP mapping
 consistent with `axis.mode`. OPT, PosIF and CST mappings are not inferred:
-configure those with explicit PDO paths. Servo scaling remains explicitly
-motor-specific, and terminal-specific input PDO capabilities must be checked.
+configure those with explicit PDO paths. Servo numerators remain explicitly motor-specific, and terminal-specific input PDO capabilities must be checked.
 The legacy `ecb` backend still accepts fully specified axis YAML but does
 **not** support the new compact hardware selectors; select the Jinja backend
 to use this abstraction.
 
 ## Notes
 
-- EL7062 example denominators (drive 2147483648, encoder 1048576) follow the
-  existing EL7062 open-loop IOC example and must be checked for the motor.
+- EL7062 and standard EL72xx OCT defaults: CSV drive denominator 2147483648; CSP position denominator 1048576; encoder denominator 1048576. EL72xx non-OCT encoder/CSP resolution remains explicit. Verify configured position resolution; explicit YAML always overrides defaults.
+- EL7041/EL7047 standard CSV drive denominator: 32768.
 - Example denominators and scaling must match the
   motor, encoder, microstepping and engineering units.
 - The EL7062 incremental encoder PDO suffix `_2` indicates the encoder
@@ -117,8 +116,7 @@ For the EL7031, EL7037, EL7041 and EL7047 open-loop encoder, the
 hardware-family default is `encoder.denominator: 12800` (16-bit counter),
 unless explicitly overridden by axis YAML. This is a counter scale used by
 the current test model, not a universal motor/mechanics calibration.
-Drive scaling and other encoder engineering scaling remain the responsibility
-of the axis YAML. For EL5042 the physical
+Numerators and encoder scaling that differs from the profile default remain the responsibility of the axis YAML. For EL5042 the physical
 BiSS-C encoder resolution (`absBits`) must also be specified explicitly.
 No default limit wiring is assumed for EL70xx or EL72xx, so include explicit
 `input.limit.forward` and `input.limit.backward` paths.
@@ -157,17 +155,15 @@ encoder:
 ```
 
 ```yaml
-# EL7211 OCT standard CSV: motor-specific scaling intentionally explicit
+# EL7211 OCT standard CSV: standard denominator defaults
 axis:
   mode: CSV
 drive:
   slave: 7
   numerator: 360.0
-  denominator: 2147483648
 encoder:
   slave: 7
   numerator: 360.0
-  denominator: 1048576
 input:
   limit:
     forward: ec0.s8.binaryInput01.0

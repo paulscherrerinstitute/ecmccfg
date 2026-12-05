@@ -143,6 +143,27 @@ class HardwareProfileTests(unittest.TestCase):
                               "ECMC_HW_SCRIPT_M0_S7": "EL7211-9014_STD"})
                 self.assertEqual(got["drive"]["setpoint"], "ec0.s7.velocitySetpoint01")
 
+    def test_mode_specific_denominator_defaults(self):
+        for component, csv, csp in (("EL7062", 2147483648, 1048576),
+                                     ("EL7211_OCT", 2147483648, 1048576)):
+            for mode, denominator in (("CSV", csv), ("CSP", csp)):
+                env = {"ECMC_HW_M0_S7": component,
+                       "ECMC_HW_SCRIPT_M0_S7": component + "_" + mode}
+                axis = {"axis": {"mode": mode}, "drive": {"slave": 7},
+                        "encoder": {"slave": 7}}
+                got = render(axis, env)
+                self.assertEqual(got["drive"]["denominator"], denominator)
+                self.assertEqual(got["encoder"]["denominator"], 1048576)
+                axis["drive"]["denominator"] = 123
+                axis["encoder"]["denominator"] = 456
+                got = render(axis, env)
+                self.assertEqual(got["drive"]["denominator"], 123)
+                self.assertEqual(got["encoder"]["denominator"], 456)
+        got = render({"drive": {"slave": 7}}, {"ECMC_HW_M0_S7": "EL7047"})
+        self.assertEqual(got["drive"]["denominator"], 32768)
+        got = render({"encoder": {"slave": 7}}, {"ECMC_HW_M0_S7": "EL7201_RES"})
+        self.assertNotIn("denominator", got["encoder"])
+
     def test_opt_requires_explicit_mapping(self):
         with self.assertRaisesRegex(ValueError, "mismatch"):
             render({"axis": {"mode": "CSV"}, "drive": {"slave": 7}},

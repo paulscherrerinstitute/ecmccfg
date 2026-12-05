@@ -20,7 +20,6 @@ drive:
   master: 0
   channel: $(HP_DRV_CH=1)
   numerator: 2880000                                  # CSV velocity setpoint scaling in deg/s
-  denominator: 2147483648                             # Signed 32-bit velocity setpoint scale
 
 encoder:
   slave: $(HP_ENC_SID)
@@ -29,7 +28,6 @@ encoder:
   feedback: incremental
   desc: Inc
   numerator: 360                                           # Engineering units per revolution (deg)
-  denominator: 1048576                                     # Configured position counts per revolution; verify feedback scaling
   type: 0                                                  # Type: 0=Incremental, 1=Absolute
   bits: 32                                                 # Total bit count of encoder raw data
   absBits: 0                                               # Absolute bit count (for absolute encoders) always least significant part of 'bits'

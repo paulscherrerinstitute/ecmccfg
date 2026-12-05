@@ -31,7 +31,6 @@ drive:
   slave: $(HP_DRV_SLAVE)
   master: $(MASTER_ID=0)
   numerator: 0.25               # Vmax 2000 step/s * 1/200 rev/step * 0.025mm/rev = 0.25 mm/s
-  denominator: 32768            # Always 16-bit MAX_INT for this stepper drive!
   reduceTorqueEnable: yes
   reduceTorque: 2
   reset: 1

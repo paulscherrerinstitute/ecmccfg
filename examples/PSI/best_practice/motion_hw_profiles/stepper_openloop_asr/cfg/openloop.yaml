@@ -20,7 +20,6 @@ drive:
   slave: $(HP_DRV_SLAVE)
   master: 0
   numerator: 3600                                     # Fastest speed in engineering units
-  denominator: 32768                                  # I/O range for ECMC_EC_ALIAS_DRV_VELO_SET
   reduceTorque: 2                                     # Reduce torque bit in drive control word
   reduceTorqueEnable: True                            # Enable reduce torque functionality
 
@@ -28,7 +27,6 @@ encoder:
   slave: $(HP_DRV_SLAVE)
   master: 0
   numerator: 360                                      # Scaling numerator example 360 deg/rev
-  denominator: 12800                                  # Configured counter counts per revolution; verify motor/microstepping
   type: 0                                             # Type: 0=Incremental, 1=Absolute
   bits: 16                                            # Total bit count of encoder raw da
   control: ec0.s$(DRV_SLAVE).encoderControl01         # mandatory only if 'reset' is used

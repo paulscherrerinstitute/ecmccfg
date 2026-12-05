@@ -4,7 +4,6 @@ encoder:
   desc: Open loop
   unit: mm
   numerator: 1                                        # Scaling numerator
-  denominator: 12800                                  # 200 fullsteps * 64 microsteps per mm
   type: 0                                             # Type: 0=Incremental, 1=Absolute
   bits: 16                                            # Total bit count of encoder raw data
   absBits: 0                                          # Absolute bit count

@@ -31,7 +31,6 @@ drive:
   slave: $(HP_DRV_ID)
   master: 0
   numerator: 8000  # mm/s, Max speed is 8000 rev/sec for drive with 6 pole motor
-  denominator: 2147483648
   reset: 7
 
 # The encoder on most motors is 20-bit single-turn and 12-bit multi-turn (4096 turns)
@@ -40,7 +39,6 @@ encoder:
   master: 0
   type: 1
   numerator: 1
-  denominator: 1048576  # 20bits
   bits: 32
   absBits: 32
   absOffset: $(OFFSET=0)

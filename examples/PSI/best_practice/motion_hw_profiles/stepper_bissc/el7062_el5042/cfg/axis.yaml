@@ -19,7 +19,6 @@ drive:
   master: 0
   channel: $(HP_DRV_CH=1)
   numerator: 1                                        # CSP position scaling: engineering units per motor revolution
-  denominator: 1048576                                # CSP position counts per motor revolution
 
 encoder:
   slave: $(HP_ENC_SID)

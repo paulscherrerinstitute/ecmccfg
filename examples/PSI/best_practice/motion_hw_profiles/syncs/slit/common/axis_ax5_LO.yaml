@@ -23,14 +23,12 @@ drive:
   slave: $(HP_DRV_SLAVE)
   master: 0
   numerator: 10                 # max velo in EGU/s
-  denominator: 32768            # MAX_INT for a 16-bit register, always this for this stepper drive!
 
 encoder:
   slave: $(HP_ENC_SLAVE)
   master: 0
   channel: $(HP_ENC_CHANNEL=1)
   numerator: 1          # 1egu = 1mm
-  denominator: 12800    # Number of ticks when motor moves numerator (=1mm): 1 mm / 50 nm = 20000
   type: 0               # Type: 0=Incremental, 1=Absolute
   bits: 16              # Total bit count of encoder raw data
   absBits: 0          # Absolute bit count (for abs enc) always least significant part of 'bits'

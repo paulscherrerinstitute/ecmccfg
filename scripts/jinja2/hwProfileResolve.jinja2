@@ -55,7 +55,10 @@
       {% if not cfg.error %}
         {% if family == 'EL70xx' %}
           {% include 'hwProfileEL70xx.jinja2' %}
-          {% if component.startswith('EL7041') and part == 'drive' %}
+          {% if component.startswith(('EL7041','EL7047')) and part == 'drive' and variant == 'CSV' %}
+            {% set _ = cfg.defaults.update({'denominator': 32768}) %}
+          {% elif component.startswith('EL7041') and part == 'drive' %}
+            {# Preserve the existing EL7041 CSP fallback for compatibility. #}
             {% set _ = cfg.defaults.update({'denominator': 32768}) %}
           {% endif %}
         {% elif family == 'EL7062' %}

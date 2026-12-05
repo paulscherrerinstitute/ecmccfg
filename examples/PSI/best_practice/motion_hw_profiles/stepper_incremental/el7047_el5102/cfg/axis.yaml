@@ -18,7 +18,6 @@ drive:
   slave: $(HP_DRV_SID)
   master: 0
   numerator: 10                                       # Fastest speed in eng. units (2000 fullsteps/s = 10 mm/s)
-  denominator: 32768                                  # I/O range for velocity setpoint
   reset: 1                                            # Reset bit index in control word
   reduceTorque: 2                                     # Reduce torque bit in drive control word
   reduceTorqueEnable: True                            # Enable reduce torque functionality
