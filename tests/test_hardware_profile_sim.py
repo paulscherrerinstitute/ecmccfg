@@ -111,7 +111,8 @@ def explicit_legacy(case, document):
                           control=dp+"driveControl"+ds, status=dp+"driveStatus"+ds,
                           setpoint=dp+("positionSetpoint" if case["template"]=="csp" else "velocitySetpoint")+ds)
     if drive_defaults["type"] == 0:
-        drive_defaults.update(enable=0, enabled=1)
+        drive_defaults.update(enable=0, enabled=1, reset=1, reduceTorque=2, warning=2,
+                              error=[3, 7, 13] if d.startswith(('EL7037', 'EL7047')) else [3, 13])
     if d == "EL7062":
         drive_defaults["denominator"] = 2147483648
     elif d.startswith(("EL7031", "EL7037", "EL7041", "EL7047")):

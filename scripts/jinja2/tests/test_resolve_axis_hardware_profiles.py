@@ -93,6 +93,11 @@ class HardwareProfileTests(unittest.TestCase):
                 env = {"ECMC_HW_M0_S7": model}
                 got = render({"drive": {"slave": 7}}, env)
                 self.assertEqual(got["drive"]["denominator"], 32768)
+                self.assertEqual(got["drive"]["reset"], 1)
+                self.assertEqual(got["drive"]["reduceTorque"], 2)
+                self.assertEqual(got["drive"]["warning"], 2)
+                self.assertEqual(got["drive"]["error"], [3, 7, 13] if model in ("EL7037", "EL7047") else [3, 13])
+                self.assertNotIn("reduceTorqueEnable", got["drive"])
                 self.assertEqual(got["drive"]["setpoint"], "ec0.s7.velocitySetpoint01")
                 self.assertEqual(render({"drive": {"slave": 7, "denominator": 99}}, env)["drive"]["denominator"], 99)
                 for script, mode in ((model, "CSP"), (model + "_CSP", "CSV"), (model + "_CSP", "CSP")):
