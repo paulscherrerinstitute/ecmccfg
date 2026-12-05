@@ -14,4 +14,3 @@ encoder:
       from: 20                                          # Velocity from cam/sensor (used for some homing seqs)
     acceleration: 20                                   # Acceleration during homing
     deceleration: 100                                  # Deceleration during homing
-    latchCount: 1                                      # latch number to ref on (1=ref on first latch)

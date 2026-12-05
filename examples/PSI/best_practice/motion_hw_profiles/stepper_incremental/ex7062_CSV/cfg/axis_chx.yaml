@@ -38,7 +38,6 @@ encoder:
       from: 360                                         # Velocity from cam/sensor (used for some homing seqs)
     acceleration: 360                                   # Acceleration during homing
     deceleration: 360                                  # Deceleration during homing
-    latchCount: 1
 
 controller:
   Kp: 10                                              # Kp proportinal gain

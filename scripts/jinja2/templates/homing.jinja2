@@ -35,8 +35,8 @@
         {%- endif %}
     {%- endif %}
 
-    {%- if homing.latchCount is defined %}
-        ecmcConfigOrDie "Cfg.SetAxisHomeLatchCountOffset(${ECMC_AXIS_NO},{{ homing.latchCount }})"
+    {%- if homing.latchCount is defined or homing.type|default(0)|string in ['11', '12'] %}
+        ecmcConfigOrDie "Cfg.SetAxisHomeLatchCountOffset(${ECMC_AXIS_NO},{{ homing.latchCount|default(1) }})"
     {%- endif %}
 
     {#- velocities  #}
