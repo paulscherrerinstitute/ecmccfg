@@ -3,7 +3,7 @@
 {% if part == 'drive' %}
 {% set _ = cfg.defaults.update({'type': 1, 'control': 'ec' ~ master ~ '.s' ~ slave ~ '.driveControl' ~ suffix, 'status': 'ec' ~ master ~ '.s' ~ slave ~ '.driveStatus' ~ suffix}) %}
 {% elif part == 'encoder' %}
-{% set _ = cfg.defaults.update({'type': 0, 'source': 0, 'bits': 32, 'denominator': 1048576, 'position': 'ec' ~ master ~ '.s' ~ slave ~ '.positionActual' ~ suffix}) %}
+{% set _ = cfg.defaults.update({'type': 0, 'source': 0, 'absBits': 0, 'bits': 32, 'denominator': 1048576, 'position': 'ec' ~ master ~ '.s' ~ slave ~ '.positionActual' ~ suffix}) %}
 {% if index_home and feedback == 'incremental' %}
 {% set p = 'ec' ~ master ~ '.s' ~ slave ~ '.' %}
 {% set _ = cfg.defaults.update({'control': p ~ 'touchProbeControl' ~ suffix, 'status': p ~ 'touchProbeStatus' ~ suffix,

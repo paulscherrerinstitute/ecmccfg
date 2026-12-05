@@ -1,5 +1,5 @@
 {% if part == 'encoder' %}
-{% set _ = cfg.defaults.update({'type': 0, 'source': 0, 'bits': 32, 'position': 'ec' ~ master ~ '.s' ~ slave ~ '.positionActual' ~ '%02d'|format(channel|int)}) %}
+{% set _ = cfg.defaults.update({'type': 0, 'source': 0, 'absBits': 0, 'bits': 32, 'position': 'ec' ~ master ~ '.s' ~ slave ~ '.positionActual' ~ '%02d'|format(channel|int)}) %}
 {% if index_home %}
 {% set suffix = '%02d'|format(channel|int) %}
 {% set p = 'ec' ~ master ~ '.s' ~ slave ~ '.' %}
