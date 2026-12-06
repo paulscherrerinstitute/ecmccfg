@@ -24,3 +24,6 @@ ${ECMC_ELM3348_DC_CMD}ecmcEpicsEnvSetCalc("ECMC_TEMP_PERIOD_NANO_SECS",1000/${EC
 ${ECMC_ELM3348_DC_CMD}ecmcConfigOrDie "Cfg.EcSlaveConfigDC(${ECMC_EC_SLAVE_NUM},0x700,${ECMC_TEMP_PERIOD_NANO_SECS=0},${ECMC_SYNC_0_OFFSET_NS=0},${ECMC_SYNC_1_PERIOD_NS=0},${ECMC_SYNC_1_OFFSET_NS=0})"
 epicsEnvUnset(ECMC_TEMP_PERIOD_NANO_SECS)
 epicsEnvUnset(ECMC_ELM3348_DC_CMD)
+
+#- Default caQtDM panel for eight scalar input channels.
+epicsEnvSet("ECMC_HW_PANEL" "ELM3xx8_Scalar")
