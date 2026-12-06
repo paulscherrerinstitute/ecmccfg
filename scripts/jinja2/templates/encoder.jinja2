@@ -204,7 +204,7 @@ epicsEnvSet(ENC_EGU,'{{ encoderUnit }}')
             {%- endif %}
         {%- endif %}
     {%- endif %}
-    {%- if encoder.homing.latchCount is defined or encoder.homing.type|default(0)|string in ['11', '12'] %}
+    {%- if encoder.homing.latchCount is defined or (encoder.homing.type|default(0) == 11 or encoder.homing.type|default(0) == 12 or encoder.homing.type|default(0) == "11" or encoder.homing.type|default(0) == "12") %}
         ecmcConfigOrDie "Cfg.SetAxisHomeLatchCountOffset(${ECMC_AXIS_NO},{{ encoder.homing.latchCount|default(1) }})"
     {%- endif %}
     {#- velocities  #}
