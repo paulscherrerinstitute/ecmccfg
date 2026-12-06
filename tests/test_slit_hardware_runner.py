@@ -1567,7 +1567,10 @@ class HardwareRunnerTests(unittest.TestCase):
                     self.client.values['HW:TR_HI-SetEncIdCmd-RB'] = 2
             return result
         self.client.put = put
-        code, report, _ = self.run_live_boundary()
+        # This fake exercises startup/reference windows, not motor-record
+        # compliance (raw/dial/relative fields require a real motor record).
+        groups = tuple(g for g in run.DEFAULT_GROUPS if g != 'motor_compliance')
+        code, report, _ = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)
         self.assertEqual(report['origins']['TR_LO'], 35)
         self.assertEqual(report['origins']['TR_HI'], 40)
