@@ -63,5 +63,5 @@ jobs:
           QT_SELECT: qt5
         run: |
           export PATH="/usr/lib/qt5/bin:$PATH"
-          python3 tests/run_tests.py --verbose --strict
-          python3 tests/run_simulation_checks.py
+          python3 tests/run_tests.py --verbose --strict || exit $?
+          python3 tests/run_simulation_checks.py || exit $?
