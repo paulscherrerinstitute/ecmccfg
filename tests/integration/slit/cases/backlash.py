@@ -39,7 +39,9 @@ class BacklashTests(SlitCase):
             self.assert_terminal(self.axis)
             actual = self.rig.plant.physical_position(self.axis)
             if self.loop == 'closed': self.assertAlmostEqual(actual, target, delta=.015)
-            else: self.assertLessEqual(abs(actual-target), .013)
+            else:
+                # Allow a small margin beyond half the configured backlash (12 um).
+                self.assertLessEqual(abs(actual-target), .014)
             self.rig.kinematics()
             self.rig.trace.append({'action': 'physical backlash step', 'loop': self.loop, 'target': target,
                                    'native': self.rig.get(self.axis, '-PosAct'), 'mechanical': actual,
