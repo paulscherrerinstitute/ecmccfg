@@ -202,12 +202,11 @@ class SlaveIdentityTests(unittest.TestCase):
             marker = 'epics> dbgf "OPTS:HWOptions.VAL$"'
             self.assertIn(marker, process.stdout)
             readback = process.stdout.split(marker, 1)[1].split('epics>', 1)[0]
-            fragments = re.findall(r'^\s*"([^"]*)"\s*\+?\s*
-
-
-if __name__ == '__main__':
-    unittest.main()
-, readback, re.MULTILINE)
+            fragments = []
+            for line in readback.splitlines():
+                match = re.fullmatch(r'\s*"([^"]*)"\s*\+?\s*', line)
+                if match:
+                    fragments.append(match.group(1))
             self.assertTrue(fragments, readback)
             self.assertEqual(''.join(fragments), options)
 
