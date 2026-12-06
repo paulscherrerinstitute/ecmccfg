@@ -16,7 +16,12 @@ file "ecmc_analogInput-chX.template"
           {01,    "velocityActual", "Drv",  "-VelAct",  "Actual Vel", "a.u.", 9.5367e-7,  3,    0,    0,    0,    0,    0,    0,    0,    "NO_ALARM", "NO_ALARM", "NO_ALARM", "NO_ALARM"  }
           {01,    "torqueActual",   "Drv",  "-TrqAct",  "Actual Trq", "%",    0.1,        1,    -100, 100,  0,    -80,  80,   0,    0,    "NO_ALARM", "NO_ALARM", "MINOR",    "NO_ALARM"  }
           {01,    "infoData",       "Drv",  "-VolAct",  "InfoData1",  "V",    0.001,      3,    0,    60,   8,    20,   49,   50,   0.25, "MAJOR",    "MINOR",    "MINOR",    "MAJOR"  }
-          {02,    "infoData",       "Drv",  "-TmpAct",  "InfoData2",  "degC", 0.1,        1,    0,    50,   0,    0,    40,   50,   0.5,  "NO_ALARM", "NO_ALARM", "MINOR",    "MAJOR"  }
+}
+
+# Physical drive 01; infoData02 is the temperature information slot.
+file "ecmcEL72XX_Temperature.template"
+{
+  {ESLO=0.1, EGU="degC", PREC=1, LOPR=0, HOPR=50, LOLO=0, LOW=0, HIGH=40, HIHI=50, HYST=0.5, LLSV="NO_ALARM", LSV="NO_ALARM", HSV="MINOR", HHSV="MAJOR"}
 }
 
 file "ecmcEL72XX_TP.template"
