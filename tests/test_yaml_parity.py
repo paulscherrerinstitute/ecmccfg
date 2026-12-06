@@ -422,7 +422,44 @@ class YamlParityTests(unittest.TestCase):
             self.assertNotIn('.enc.power)', startup)
             for source in sorted((directory/'cfg').glob('*.yaml')):
                 with self.subTest(fixture=fixture, yaml=source.name):
-                    schema = 'encoder' if source.name == 'biss-c.yaml' or source.name.startswith('enc_') else 'axis'
+                    document = self.yaml.safe_load(source.read_text())
+                    schema = 'axis' if 'axis' in document else 'encoder'
+                    if source.name.startswith('profile_'):
+                        # Hardware selectors are an opt-in Python/Jinja feature.
+                        # Compare the actual profile output with the explicit
+                        # legacy configuration, which must pass both loaders.
+                        from test_motion_profile_parity import render as render_profile
+                        legacy = source.with_name(source.name.removeprefix('profile_'))
+                        drive = 14 if '_LO.' in source.name else 12
+                        encoder = (9 if 'biss-c' in source.name else
+                                   22 if 'el5102' in source.name else
+                                   20 if 'el7062' in source.name else drive)
+                        channel = 2 if encoder == 20 else 1
+                        env = dict(ECMC_EC_MASTER_ID='0', M_ID='0',
+                                   DRV_SLAVE=str(drive), ENC_SLAVE=str(encoder),
+                                   ENC_SID=str(encoder), ENC_CH=f'{channel:02d}',
+                                   ENC_CHANNEL=f'{channel:02d}', ENC_PWR_CH='04')
+                        for sid, component, script in (
+                                (9, 'EL5042', 'EL5042'),
+                                (12, 'EL7031', 'EL7031'),
+                                (14, 'EL7041', 'EL7041-0052'),
+                                (20, 'EL7062', 'EL7062_OPT'),
+                                (22, 'EL5102', 'EL5102')):
+                            env[f'ECMC_HW_M0_S{sid}'] = component
+                            env[f'ECMC_HW_SCRIPT_M0_S{sid}'] = script
+                        self.compare(legacy, schema)
+                        generated = render_profile(source, env)
+                        self.assertTrue(generated)
+                        self.assertFalse(any(line.strip() == 'ecmcExit' for line in generated))
+                        # Compare independent explicit and profile renderings;
+                        # the profile may additionally configure diagnostic bits.
+                        explicit = render_profile(legacy, env)
+                        profile_links = [line for line in generated if
+                                         'Cfg.Link' in line]
+                        for line in explicit:
+                            if 'Cfg.Link' in line:
+                                self.assertIn(line, profile_links)
+                        continue
                     generated = self.compare(source, schema)
                     text = '\n'.join(generated)
                     if source.name.startswith('axis_ax'):
