@@ -36,7 +36,7 @@ jobs:
         run: python -m pytest -vv tests/test_motion_profile_parity.py
 
       - name: Compare legacy axis output against pinned release
-        if: ${{ !cancelled() && (github.head_ref == 'integration/hardware-profiles-v11.2.3' || github.ref == 'refs/heads/integration/hardware-profiles-v11.2.3') }}
+        if: ${{ !cancelled() && (github.head_ref == 'integration/hardware-profiles-v11.2.3' || github.ref == 'refs/heads/integration/hardware-profiles-v11.2.3' || github.head_ref == 'v11.2.3_RC1' || github.ref == 'refs/heads/v11.2.3_RC1') }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/ecmccfg-baseline" 160bf527f94ded44d115af5b4173d7a7a3e63435
           python tests/compare_legacy_axis_rendering.py "$RUNNER_TEMP/ecmccfg-baseline"
