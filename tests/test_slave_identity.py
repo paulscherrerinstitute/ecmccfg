@@ -197,9 +197,19 @@ class SlaveIdentityTests(unittest.TestCase):
                                      text=True, timeout=30, check=True)
             log = process.stdout + process.stderr
             self.assertNotIn('ERROR', log)
-            # dbgf may format a CHAR array differently from a string.
-            # Use dbpr as an additional independent read of the record.
-            self.assertIn(options, process.stdout)
+            # dbgf prints long CHAR arrays as concatenated quoted fragments.
+            # Read only the output of the specific PV, not the echoed load command.
+            marker = 'epics> dbgf "OPTS:HWOptions.VAL$"'
+            self.assertIn(marker, process.stdout)
+            readback = process.stdout.split(marker, 1)[1].split('epics>', 1)[0]
+            fragments = re.findall(r'^\s*"([^"]*)"\s*\+?\s*
+
+
+if __name__ == '__main__':
+    unittest.main()
+, readback, re.MULTILINE)
+            self.assertTrue(fragments, readback)
+            self.assertEqual(''.join(fragments), options)
 
 
 if __name__ == '__main__':
