@@ -11,7 +11,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-import pytest
+import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,7 +140,7 @@ def render(source, env):
             if line.strip() and not line.lstrip().startswith("#")]
 
 
-def test_parallel_config_inventory():
+def check_parallel_config_inventory():
     assert configs(MOTION) == configs(PROFILES)
     assert sum(has_selectors(PROFILES / rel) for rel in configs(MOTION)) >= 27
 
@@ -149,8 +149,7 @@ CASES = [(rel, ch) for rel in sorted(configs(MOTION))
          for ch in ((1, 2) if ("ex7062_" in rel or "el7062_el5042" in rel) else (1,))]
 
 
-@pytest.mark.parametrize("rel,channel", CASES, ids=[f"{p}:ch{c}" for p, c in CASES])
-def test_motion_profile_command_parity(rel, channel):
+def check_motion_profile_command_parity(rel, channel):
     env = fixture(rel, channel)
     legacy = render(MOTION / rel, env)
     profile = render(PROFILES / rel, env)
@@ -190,8 +189,7 @@ UniqueKeyLoader.add_constructor(
     yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
 
 
-@pytest.mark.parametrize("rel", sorted(configs(MOTION)))
-def test_example_configuration_consistency(rel):
+def check_example_configuration_consistency(rel):
     for root in (MOTION, PROFILES):
         doc = yaml.load((root / rel).read_text(), Loader=UniqueKeyLoader)
         if "axis" not in doc:
@@ -206,3 +204,18 @@ def test_example_configuration_consistency(rel):
         if limits.get("enable") and limits.get("forwardEnable") and limits.get("backwardEnable"):
             if all(isinstance(limits.get(k), (int, float)) for k in ("forward", "backward")):
                 assert limits["forward"] > limits["backward"], (root, rel, limits)
+
+
+class MotionProfileParityTests(unittest.TestCase):
+    def test_parallel_config_inventory(self):
+        check_parallel_config_inventory()
+
+    def test_motion_profile_command_parity(self):
+        for rel, channel in CASES:
+            with self.subTest(rel=rel, channel=channel):
+                check_motion_profile_command_parity(rel, channel)
+
+    def test_example_configuration_consistency(self):
+        for rel in sorted(configs(MOTION)):
+            with self.subTest(rel=rel):
+                check_example_configuration_consistency(rel)
