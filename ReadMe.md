@@ -19,11 +19,12 @@ language or changing IOC runtime behavior. Run it with
 
 ## RT scalar publication staggering (ECMC 11.2.3)
 
-Balanced staggering is enabled by default in ECMC 11.2.3. No IOC startup
-configuration is required. To explicitly select the default before `iocInit`:
+ECMCCFG startup defaults scalar publication staggering to `off`. To opt in
+to balanced staggering, pass `ASYN_STAGGER=balanced` to `startup.cmd`
+(or set the environment variable before loading ECMCCFG):
 
 ```iocsh
-epicsEnvSet("ECMC_ASYN_STAGGER","balanced")
+epicsEnvSet("ASYN_STAGGER","balanced")
 ```
 
 The startup-only planner distributes axis and EtherCAT slave scalar refreshes
@@ -32,13 +33,13 @@ according to group size and configured sampling interval. It does not change
 dispatch. Related scalar parameters within the same group and sampling
 interval retain a common initial phase; forced updates remain immediate.
 
-Use `ECMC_ASYN_STAGGER=off` to explicitly select original behavior or
-`ECMC_ASYN_STAGGER=legacy` for ID-based axis and slave staggering.
-The new setting overrides the experimental `ECMC_ASYN_STAGGER_BALANCED`,
-`ECMC_ASYN_STAGGER_SLAVES` and `ECMC_ASYN_STAGGER_AXES` switches.
-When the new setting is absent, those switches still work; when all are
-absent, balanced staggering is enabled. Explicit experimental settings, even
-when set to zero, retain their previous behavior.
+Use `ASYN_STAGGER=off` to explicitly disable staggering or
+`ASYN_STAGGER=id-based` for ID-based axis and slave staggering.
+The value `legacy` remains an alias for `id-based`.
+ECMCCFG writes the selected mode to `ECMC_ASYN_STAGGER`, which takes precedence over the experimental
+`ECMC_ASYN_STAGGER_BALANCED`, `ECMC_ASYN_STAGGER_SLAVES` and
+`ECMC_ASYN_STAGGER_AXES` switches. ECMC 11.2.3 RC1 defaults to balanced
+staggering when started without ECMCCFG and with all staggering options unset.
 Unrecognized new setting values disable staggering and produce a startup warning.
 
 For timing measurements only, set `epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")`

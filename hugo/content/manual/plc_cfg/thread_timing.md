@@ -23,19 +23,16 @@ With the same opt-in profiler enabled, `MCU-AsynW{bucket}-{metric}` groups compl
 
 ### Scalar publication staggering
 
-ECMC 11.2.3 enables workload-aware scalar publication staggering by default.
+ECMCCFG startup defaults scalar publication staggering to `off`.
 The startup planner distributes periodic axis and EtherCAT slave scalar
 refreshes across RT cycles according to group sizes and sampling intervals.
 No runtime scheduler is added. The configured `T_SMP_MS`, single-cycle
 publication, waveform callbacks and scheduled main-port dispatch are unchanged.
 Forced updates remain immediate and do not reset the seeded periodic counter.
 
-No startup setting is required. To explicitly disable staggering, set
-`epicsEnvSet("ECMC_ASYN_STAGGER","off")` before IOC initialization.
-The values `balanced` and `legacy` select workload-aware and ID-based
-axis/slave staggering respectively. The unified setting overrides the older
-experimental switches `ECMC_ASYN_STAGGER_BALANCED`,
-`ECMC_ASYN_STAGGER_SLAVES` and `ECMC_ASYN_STAGGER_AXES`. If the unified
-setting is absent but any experimental switch is present, its old behavior
-is retained. Remove all experimental switches to use the new default.
+Pass `ASYN_STAGGER=balanced` to ECMCCFG's `startup.cmd` to opt in.
+Use `id-based` for ID-based axis and slave staggering (`legacy` is an alias).
+ECMCCFG sets
+`ECMC_ASYN_STAGGER`, which takes precedence over the experimental `ECMC_ASYN_STAGGER_BALANCED`,
+`ECMC_ASYN_STAGGER_SLAVES` and `ECMC_ASYN_STAGGER_AXES` switches.
 Profiling is independent and remains disabled unless explicitly enabled.
