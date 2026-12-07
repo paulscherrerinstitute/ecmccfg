@@ -1,4 +1,4 @@
-require ecmccfg "MASTER_ID=0,ENG_MODE=1"
+require ecmccfg "MASTER_ID=0,ENG_MODE=1,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
 
 # EL7041-0052 one-channel stepper terminal

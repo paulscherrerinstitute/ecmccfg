@@ -1,4 +1,4 @@
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
 
 

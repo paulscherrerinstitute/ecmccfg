@@ -1,6 +1,6 @@
-require ecmccfg "ENG_MODE=1,MASTER_ID=0,ECMC_STARTUP_GATE=1"
+require ecmccfg "ENG_MODE=1,MASTER_ID=0,ECMC_STARTUP_GATE=1,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
-#require ecmccfg "ENG_MODE=1,MASTER_ID=0"
+#require ecmccfg "ENG_MODE=1,MASTER_ID=0,ASYN_STAGGER=balanced"
 
 # Hardware
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=2, HW_DESC=EL2819"

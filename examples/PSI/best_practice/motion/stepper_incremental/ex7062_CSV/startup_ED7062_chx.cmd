@@ -1,4 +1,4 @@
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 require ecmccomp
 
 #- Choose channel to use and not to use

@@ -16,7 +16,7 @@ This example uses:
 The startup file configures the EL7062 and enables touch probe index latching through `Encoder-Generic-INC`:
 
 ```bash
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,      "SLAVE_ID=3,HW_DESC=EL7062_CSP"
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd "COMP=Motor-Generic-2Phase-Stepper, CH_ID=1, MACROS='I_MAX_MA=1000, I_STDBY_MA=100, U_NOM_MV=24000,L_COIL_UH=3050,R_COIL_MOHM=2630'"

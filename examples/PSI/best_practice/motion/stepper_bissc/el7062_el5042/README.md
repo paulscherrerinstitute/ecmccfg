@@ -16,7 +16,7 @@ Beckhoff has confirmed the bug and it will be fixed, but earliest sometime in 20
 A minimal startup script:
 ```cmd
 #- Example config for closed loop CSP with position control
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 require ecmccomp
 
 #- DO to feed limit switches

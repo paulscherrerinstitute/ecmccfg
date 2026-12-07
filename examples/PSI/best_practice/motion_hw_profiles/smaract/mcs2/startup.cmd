@@ -1,5 +1,5 @@
 #- Example config for SmarAct MCS2 with one linear and one rotary axis
-require ecmccfg "MASTER_ID=0,ENG_MODE=1"
+require ecmccfg "MASTER_ID=0,ENG_MODE=1,ASYN_STAGGER=balanced"
 
 #- SmarAct CSP updates benefit from fast record updates during commissioning
 ${SCRIPTEXEC} ${ecmccfg_DIR}setRecordUpdateRate.cmd "RATE_MS=1"

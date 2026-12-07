@@ -1,5 +1,5 @@
 #- Example config for closed loop CSP with position control
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
 
 #- DO to feed limit switches

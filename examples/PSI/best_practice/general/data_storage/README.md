@@ -19,7 +19,7 @@ It demonstrates:
 ## Startup flow
 
 ```cmd
-require ecmccfg "MASTER_ID=-1,ENG_MODE=1"
+require ecmccfg "MASTER_ID=-1,ENG_MODE=1,ASYN_STAGGER=balanced"
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}addDataStorage.cmd "DS_ID=0, DS_SIZE=1000, SAMPLE_RATE_MS=-1, DS_TYPE=2, DESC='BufferedSignal'"
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "PLC_ID=0, SAMPLE_RATE_MS=10, FILE=./plc/data_storage_trigger.plc, PLC_MACROS='DS_ID=0, DBG='"

@@ -17,7 +17,7 @@ It demonstrates:
 ## Startup flow
 
 ```cmd
-require ecmccfg "MASTER_ID=-1,ENG_MODE=1"
+require ecmccfg "MASTER_ID=-1,ENG_MODE=1,ASYN_STAGGER=balanced"
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/main.plc, INC=.:./cfg/, DESC='Master-less PLC', SAMPLE_RATE_MS=100, PLC_MACROS='DBG='"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addPlcVarBinary.cmd "NAME=Hold,PLC_VAR=hold,ONAM=Hold,ZNAM=Run"

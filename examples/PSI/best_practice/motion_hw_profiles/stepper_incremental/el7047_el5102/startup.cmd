@@ -1,7 +1,7 @@
 ##############################################################################
 ## Example config for EL7047 and EL5102 incremental encoder
 
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
 
 # EL5102 incremental encoder interface

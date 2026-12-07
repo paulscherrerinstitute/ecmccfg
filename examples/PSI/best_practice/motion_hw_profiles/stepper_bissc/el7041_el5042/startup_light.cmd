@@ -1,7 +1,7 @@
 ##############################################################################
 ## Example config for EL7041 and EL5042
 
-require ecmccfg "ENG_MODE=1,MASTER_ID=0"
+require ecmccfg "ENG_MODE=1,MASTER_ID=0,ASYN_STAGGER=balanced"
 epicsEnvSet("ECMC_CFG_TOOL","jinja")
 require ecmccomp
 

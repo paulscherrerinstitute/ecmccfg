@@ -1,7 +1,7 @@
 ##############################################################################
 ## Example config for ep7211-0034
 
-require ecmccfg "ENG_MODE=1,MASTER_ID=0"
+require ecmccfg "ENG_MODE=1,MASTER_ID=0,ASYN_STAGGER=balanced"
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,        "SLAVE_ID=0, HW_DESC=EP7211-0034_STD"
 #- Limit torque to 50% of motor rated torque.  Rated current = 2710mA, set to half I_MAX_MA=1355

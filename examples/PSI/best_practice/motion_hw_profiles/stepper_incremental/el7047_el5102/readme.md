@@ -15,7 +15,7 @@ The old EL5102 re-arm PLC from the test area is intentionally not part of this b
 ## Startup configuration
 
 ```cmd
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "SLAVE_ID=3,HW_DESC=EL5102"
 epicsEnvSet(ENC_SID,${ECMC_EC_SLAVE_NUM})

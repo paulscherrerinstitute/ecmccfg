@@ -40,7 +40,9 @@ ECMCCFG writes the selected mode to `ECMC_ASYN_STAGGER`, which takes precedence 
 `ECMC_ASYN_STAGGER_BALANCED`, `ECMC_ASYN_STAGGER_SLAVES` and
 `ECMC_ASYN_STAGGER_AXES` switches. ECMC 11.2.3 RC1 defaults to balanced
 staggering when started without ECMCCFG and with all staggering options unset.
-Unrecognized new setting values disable staggering and produce a startup warning.
+ECMCCFG rejects unrecognized modes during finalization and exits before starting runtime.
+The `MCU-AsynMode` PV shows the mode configured when `finalize.cmd` runs.
+Use `ecmcReport(0)` to see which mode ECMC applied.
 
 For timing measurements only, set `epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")`
 before loading ECMCCFG (and before IOC initialization). This enables collection
