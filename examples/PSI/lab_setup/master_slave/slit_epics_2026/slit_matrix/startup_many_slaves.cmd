@@ -1,6 +1,6 @@
 #- Configuration scripts
 #require ecmccfg v11.0.9_RC2 "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=v11.0.9_RC2"
-require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=sandst_a"
+require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=sandst_a,ASYN_STAGGER=balanced"
 #require ecmccfg 11.0.8 "MASTER_ID=0,ENG_MODE=1,EC_RATE=500,ECMC_VER=sandst_a"
 #require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=500"
 #- Only output errors
@@ -75,6 +75,7 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "HW_DESC=EL7411"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "HW_DESC=EL7211-9014_STD"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "HW_DESC=EL9576"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,       "HW_DESC=ED7062"
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,	"HW_DESC=EL7047"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,      "HW_DESC=EK1100"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,      "HW_DESC=EL9227-5500"
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,      "HW_DESC=EL5042"

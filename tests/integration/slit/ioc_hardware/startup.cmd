@@ -2,10 +2,18 @@
 # Terminal positions and drive settings follow the existing slit lab setup.
 # One BiSS encoder: TR_LO on EL5042 channel 1; TR_HI uses its internal counter.
 # EL2794 slave 25, channel 1 switches TR_LO encoder power (active high).
+#epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")
 epicsEnvSet("IOC", "${HARDWARE_IOC=HWSLIT}")
+#epicsEnvSet("ECMC_ASYN_STAGGER_SLAVES","1")
+#epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")
+#epicsEnvSet("ECMC_ASYN_STAGGER_AXES","1")
+#epicsEnvSet("ECMC_ASYN_STAGGER_BALANCED","1")
+#epicsEnvSet("ECMC_ASYN_STAGGER","balanced")
+#epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")
+
 #require ecmccfg ${ECMCCFG_HW_VER=v11.2.0_RC2} "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=${ECMC_HW_VER=v11.2.0_RC2},SIM=0"
-require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0"
-#require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0,ECMC_VER=sandst_a"
+#require ecmccfg "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0"
+require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,SIM=0,ECMC_VER=sandst_a,ASYN_STAGGER=balanced"
 #require ecmccomp sandst_a
 #${SCRIPTEXEC} ${ecmccfg_DIR}setRecordUpdateRate.cmd "RATE_MS=100"
 on error halt
