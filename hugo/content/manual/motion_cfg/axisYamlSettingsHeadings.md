@@ -33,6 +33,8 @@ blocks can contain required children. If no default is listed, this reference
 does not imply zero or disabled; an omitted setting may leave ecmc's value
 unchanged. Both reference views are generated from the same audited source.
 
+Profile selectors are Jinja-only; see [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) for the accepted selector forms and inherited defaults. A dash in the ECB type column is expected for these keys.
+
 <!-- BEGIN GENERATED AXIS YAML REFERENCE -->
 
 ## axis
@@ -83,6 +85,9 @@ unchanged. Both reference views are generated from the same audited source.
 
 ## drive
 
+- `drive.slave` (optional; Jinja hardware profiles only) — Registered EtherCAT slave selector; supplies hardware defaults before validation.
+- `drive.master` (optional; Jinja hardware profiles only) — EtherCAT master selector; input may inherit drive selection. Defaults: `drive.master`: ECMC_EC_MASTER_ID or 0.
+- `drive.channel` (optional; Jinja hardware profiles only) — One-based hardware profile channel; input may inherit drive selection. Defaults: `drive.channel`: 1.
 - `drive.numerator` (optional; configure scaling explicitly) — Drive scale numerator; CSV uses velocity scaling, CSP uses position scaling. The schema default 0 is not a usable hardware scale. Defaults: `drive.numerator`: 0.
 - `drive.denominator` (optional) — Drive scale denominator; configure it together with numerator for the selected drive mode. Defaults: `drive.denominator`: 1.
 - `drive.type` (optional) — 0=stepper, 1=DS402 (servo/advanced stepper). Defaults: `drive.type`: 0.
@@ -91,8 +96,8 @@ unchanged. Both reference views are generated from the same audited source.
 - `drive.enabled` (optional; non-DS402 only) — Enabled status bit index; non-DS402 defaults to bit 1 with a warning. Ignored for DS402. Defaults: `drive.enabled`: 1.
 - `drive.status` (required) — Status word EtherCAT entry.
 - `drive.setpoint` (required) — Velocity setpoint if CSV; position setpoint if CSP. `F32`/`F64` CSV setpoints are supported. `F32`/`F64` CSP setpoints require the selected CSP encoder actual-position entry to use the same datatype.
-- `drive.reduceTorque` (optional) — Reduce-torque control bit; requires reduceTorqueEnable and control.
-- `drive.reduceTorqueEnable` (optional) — Enable reduce-torque handling; requires reduceTorque and control.
+- `drive.reduceTorque` (optional) — Reduce-torque control bit; requires control. Jinja links the bit even when torque reduction is disabled. ECB uses its existing schema.
+- `drive.reduceTorqueEnable` (optional) — Enable reduce-torque handling; requires reduceTorque and control. EL70xx hardware profiles default to true; explicit Jinja YAML with only reduceTorque defaults to disabled.
 - `drive.brake` (optional) — Brake control block.
 - `drive.brake.enable` (required when drive.brake is present) — Enable brake control.
 - `drive.brake.output` (required when drive.brake is present) — EtherCAT link to brake output.
@@ -109,6 +114,10 @@ unchanged. Both reference views are generated from the same audited source.
 
 ## encoder
 
+- `encoder.feedback` (optional; Jinja hardware profiles only) — EL7062 feedback selector: openloop or incremental. Defaults: `encoder.feedback`: openloop.
+- `encoder.slave` (optional; Jinja hardware profiles only) — Registered EtherCAT slave selector; supplies hardware defaults before validation.
+- `encoder.master` (optional; Jinja hardware profiles only) — EtherCAT master selector; input may inherit drive selection. Defaults: `encoder.master`: ECMC_EC_MASTER_ID or 0.
+- `encoder.channel` (optional; Jinja hardware profiles only) — One-based hardware profile channel; input may inherit drive selection. Defaults: `encoder.channel`: 1.
 - `encoder.numerator` (optional; configure scaling explicitly) — Encoder scale numerator in engineering units. The schema default 0 is not a usable hardware scale. Defaults: `encoder.numerator`: 0.0.
 - `encoder.denominator` (optional) — Scaling denominator (e.g. ticks per rev). Defaults: `encoder.denominator`: 1.
 - `encoder.type` (optional) — 0=incremental, 1=absolute. Defaults: `encoder.type`: 0.
@@ -237,6 +246,10 @@ unchanged. Both reference views are generated from the same audited source.
 
 ## input
 
+- `input.limit.swap` (optional; Jinja hardware profiles only) — Swap inherited hardware profile forward/backward limit inputs. Defaults: `input.limit.swap`: false.
+- `input.slave` (optional; Jinja hardware profiles only) — Registered EtherCAT slave selector; supplies hardware defaults before validation.
+- `input.master` (optional; Jinja hardware profiles only) — EtherCAT master selector; input may inherit drive selection. Defaults: `input.master`: ECMC_EC_MASTER_ID or 0.
+- `input.channel` (optional; Jinja hardware profiles only) — One-based hardware profile channel; input may inherit drive selection. Defaults: `input.channel`: 1.
 - `input.limit.forward` (required) — Forward limit switch entry.
 - `input.limit.forwardPolarity` (optional) — Forward limit polarity.
 - `input.limit.backward` (required) — Backward limit switch entry.

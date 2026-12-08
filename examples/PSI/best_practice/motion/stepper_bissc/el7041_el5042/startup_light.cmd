@@ -1,7 +1,7 @@
 ##############################################################################
 ## Example config for EL7041 and EL5042
 
-require ecmccfg v11.0.0_RC1 "ENG_MODE=1,MASTER_ID=0, ECMC_VER=v11.0.0_RC1"
+require ecmccfg "ENG_MODE=1,MASTER_ID=0,ASYN_STAGGER=balanced"
 require ecmccomp
 
 # EL2819    16Ch digital output

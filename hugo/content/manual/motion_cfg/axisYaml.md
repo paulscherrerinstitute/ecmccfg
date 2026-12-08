@@ -7,6 +7,8 @@ chapter = false
 
 ## Start here
 
+For supported EtherCAT hardware, [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) provide a compact alternative to the explicit mappings shown here. Both workflows use YAML; profile defaults are applied before Jinja validation.
+
 Use this page when you want to configure a new motion axis with the current
 preferred workflow.
 
@@ -195,6 +197,22 @@ axis:
   # parameters: powerAutoOnOff=2;powerOnDelay=6.0;powerOffDelay=1.0;
 ```
 
+### Asyn publication group
+
+The optional integer `axis.asynGroup` synchronizes periodic scalar PV
+publication with other axes or EtherCAT slaves in the same group, provided
+their sampling periods match and balanced staggering is enabled.
+
+```yaml
+axis:
+  id: 1
+  asynGroup: 1000
+```
+
+Omit the key or use `-1` for independent automatic balancing. Explicit IDs
+range from 0 to 2147483647 and are unrelated to motion axis groups.
+See [PV processing rate and publication groups]({{< relref "/manual/general_cfg/startup/PVProcessingRate.md" >}}).
+
 ### Auto enable/disable
 
 #### ecmc native (preferred way)
@@ -306,8 +324,8 @@ optional
 - `enable`: enable bit; default 0 for non-DS402, ignored for DS402
 - `enabled`: enabled-status bit; default 1 for non-DS402, ignored for DS402
 - `reduceTorque`: control word _bit_ to set for reduced torque mode; supply
-  together with `reduceTorqueEnable`
-- `reduceTorqueEnable`: boolean enabling reduced-torque handling
+  link the bit whenever defined; an omitted enable flag disables torque reduction in explicit Jinja YAML
+- `reduceTorqueEnable`: boolean enabling reduced-torque handling; EL70xx hardware profiles default to true, explicit YAML does not
 - `brake`
   * `enable`: required boolean when `brake` is present
   * `output`: required EtherCAT output entry when `brake` is present

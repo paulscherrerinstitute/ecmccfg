@@ -1,0 +1,78 @@
+# https://paulscherrerinstitute.github.io/ecmccfg/manual/axis/axisyaml/
+
+axis:
+  id: 6
+  group: realAxes
+  mode: CSV
+  features:
+    allowSrcChangeWhenEnabled: true
+  autoEnable:
+    enableTimeout: 5.0
+    disableTimeout: 3.0
+  tweakDist: 0.5
+
+epics:
+  name: TR_HI
+  precision: 4
+  unit: mm
+  motorRecord:
+    description: "Hi"
+    fieldInit: "SPAM=0,RTRY=0,FOFF=Frozen"
+
+drive:
+  slave: $(HP_DRV_SLAVE)
+  master: 0
+  numerator: 10                # max velo in EGU/s
+
+encoder:
+  slave: $(HP_ENC_SLAVE)
+  master: 0
+  channel: $(HP_ENC_CHANNEL=1)
+  numerator: 1          # 1egu = 1mm
+  absOffset: 0.0000     # Encoder offset in eng units (for absolute encoders)
+
+controller:
+  Kp: 2.000
+  Ki: 0.001
+  Kd: 0.000
+  Kff: 1.00
+
+trajectory:
+  axis:
+    velocity: 1.0
+    acceleration: 1.0
+    deceleration: 1.0
+
+input:
+  limit:
+    forward: ec0.s$(DRV_SLAVE).driveStatus01.12   # 1111969 cnts // 55.5984 mm
+    backward: ec0.s$(DRV_SLAVE).driveStatus01.11  #  109007 cnts //  5.4504 mm
+  home: ec0.s$(DRV_SLAVE).ONE.0                   # unused
+  interlock: ec0.s$(DRV_SLAVE).ONE.0              # unused
+
+softlimits:
+  enable: false
+  backwardEnable: false
+  forwardEnable: false
+  forward: 55.4
+  backward: 5.7
+
+monitoring:
+  lag:
+    enable: true
+    tolerance: 0.05
+    time: 100
+  target:
+    enable: true
+    tolerance: 0.025
+    time: 100
+  velocity:
+    enable: true
+    max: 5
+    time:
+      trajectory: 100
+      drive: 200
+
+plc:
+  enable: true
+  externalCommands: true

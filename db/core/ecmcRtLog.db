@@ -237,3 +237,13 @@ record(waveform,"$(P)MCU-RTLog-DiagAxisRpt") {
   field(NELM, "1024")
   field(SCAN, "I/O Intr")
 }
+
+record(bi,"$(P)MCU-PlcWriteEna-RB") {
+  field(DESC, "Online PLC writes accepted")
+  field(DTYP, "asynInt32")
+  field(INP, "@asyn($(PORT=ecmcRTLog),0)RTLOG_PLC_WRITE_ENABLED")
+  field(ZNAM, "Disabled")
+  field(ONAM, "Enabled")
+  field(PINI, "YES")
+  field(SCAN, "I/O Intr")
+}

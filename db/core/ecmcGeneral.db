@@ -49,7 +49,7 @@ record(ai,"$(P)MCU-ErrId"){
 record(waveform,"$(P)MCU-ErrMsg"){
   field(PINI, "1")
   field(DTYP, "asynInt8ArrayIn")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt8ArrayIn/ecmc.error.msg?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.error.msg")
   field(FTVL, "CHAR")
   field(NELM, "1024")
   field(SCAN, "I/O Intr")
@@ -64,11 +64,25 @@ record(asyn,"$(P)MCU-Cmd"){
   field(IMAX,"512")
 }
 
+# Independent long ASCII command transport; BOUT is process passive.
+record(asyn,"$(P)MCU-CmdLong"){
+  field(DTYP,"asynRecordDevice")
+  field(PORT,"$(PORT)")
+  field(ADDR,"$(ADDR)")
+  field(OMAX,"512")
+  field(IMAX,"512")
+  field(IFACE,"asynOctet")
+  field(TMOD,"Write/Read")
+  field(OFMT,"Hybrid")
+  field(IFMT,"ASCII")
+  field(SCAN,"Passive")
+}
+
 #### THREAD (Realtime)
 record(ai,"$(P)MCU-ThdLatMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.latency.min?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.latency.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -78,7 +92,7 @@ record(ai,"$(P)MCU-ThdLatMin"){
 record(ai,"$(P)MCU-ThdLatMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.latency.max?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.latency.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -88,7 +102,7 @@ record(ai,"$(P)MCU-ThdLatMax"){
 record(ai,"$(P)MCU-ThdPrdMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.period.min?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.period.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -98,7 +112,7 @@ record(ai,"$(P)MCU-ThdPrdMin"){
 record(ai,"$(P)MCU-ThdPrdMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.period.max?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.period.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -118,7 +132,7 @@ record(calc,"$(P)MCU-ThdFrqAvg") {
 record(ai,"$(P)MCU-ThdExeMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.execute.min?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -128,17 +142,28 @@ record(ai,"$(P)MCU-ThdExeMin"){
 record(ai,"$(P)MCU-ThdExeMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.execute.max?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
   field(EGU,  "ns")
 }
 
+record(ai,"$(P)MCU-ThdExeAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+
 record(ai,"$(P)MCU-ThdSndMin"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.send.min?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.send.min")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -148,7 +173,7 @@ record(ai,"$(P)MCU-ThdSndMin"){
 record(ai,"$(P)MCU-ThdSndMax"){
   field(PINI, "1")
   field(DTYP, "asynInt32")
-  field(INP,  "@asyn($(PORT),$(ADDR),$(TIMEOUT))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/ecmc.thread.send.max?")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.send.max")
   field(PREC, "0")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
@@ -160,7 +185,7 @@ record(mbbiDirect,"$(P)ThdRTStat_"){
   field(PINI, "$(PINI=1)")
   field(VAL,  "0")
   field(DTYP, "asynUInt32Digital")
-  field(INP,  "@asynMask($(PORT),$(ADDR=0),$(MASK=0xFFFFFFFF),$(TIMEOUT=1))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynUInt32Digital/ecmc.thread.status?")
+  field(INP,  "@asynMask($(RTLOG_PORT=ecmcRTLog),0,$(MASK=0xFFFFFFFF),$(TIMEOUT=1))ecmc.thread.status")
   field(SCAN, "I/O Intr")
   field(TSE,  "$(TSE=-2)")
   field(FLNK, "$(P)MCU-ThdRTPrioOK.PROC")

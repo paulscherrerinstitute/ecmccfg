@@ -7,6 +7,8 @@ chapter = false
 
 Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types are generated from the ECB schema; Python/Jinja may accept different forms. A mapping is a YAML block. Boolean fields accept `true`/`false` and binary integers `1`/`0` in both backends. Defaults apply when the parent section exists; a dash means no documented fallback. Requirements distinguish loader, template and recommended explicit settings. Python discards unknown keys; ECB rejects them. See the [complete example]({{< relref "/manual/motion_cfg/axisYamlExample.md" >}}) for usage.
 
+Profile selectors are Jinja-only; see [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) for the accepted selector forms and inherited defaults. A dash in the ECB type column is expected for these keys.
+
 <!-- BEGIN GENERATED AXIS YAML REFERENCE -->
 
 ## axis
@@ -63,6 +65,9 @@ Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types
 
 | Key | Type (ECB schema) | Description | Requirement | Default |
 | --- | --- | --- | --- | --- |
+| `drive.slave` | — | Registered EtherCAT slave selector; supplies hardware defaults before validation. | optional; Jinja hardware profiles only | — |
+| `drive.master` | — | EtherCAT master selector; input may inherit drive selection. | optional; Jinja hardware profiles only | ECMC_EC_MASTER_ID or 0 |
+| `drive.channel` | — | One-based hardware profile channel; input may inherit drive selection. | optional; Jinja hardware profiles only | 1 |
 | `drive.numerator` | integer / float / string | Drive scale numerator; CSV uses velocity scaling, CSP uses position scaling. The schema default 0 is not a usable hardware scale. | optional; configure scaling explicitly | 0 |
 | `drive.denominator` | integer / float | Drive scale denominator; configure it together with numerator for the selected drive mode. | optional | 1 |
 | `drive.type` | integer | Stepper: 0. DS402: 1 (DS402 = servos and advanced stepper drives) — 0=stepper, 1=DS402 (servo/advanced stepper). | optional | 0 |
@@ -71,8 +76,8 @@ Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types
 | `drive.enabled` | integer | Enabled status bit index; non-DS402 defaults to bit 1 with a warning. Ignored for DS402. | optional; non-DS402 only | 1 |
 | `drive.status` | string | Status word EtherCAT entry — Status word EtherCAT entry. | required | — |
 | `drive.setpoint` | string | Velocity setpoint if CSV. Position setpoint if CSP. `F32`/`F64` CSV setpoints are supported; `F32`/`F64` CSP setpoints require the selected CSP encoder actual-position entry to use the same datatype. — Velocity setpoint if CSV; position setpoint if CSP. `F32`/`F64` CSV setpoints are supported. `F32`/`F64` CSP setpoints require the selected CSP encoder actual-position entry to use the same datatype. | required | — |
-| `drive.reduceTorque` | integer | Reduce-torque control bit; requires reduceTorqueEnable and control. | optional | — |
-| `drive.reduceTorqueEnable` | boolean | Enable reduce-torque handling; requires reduceTorque and control. | optional | — |
+| `drive.reduceTorque` | integer | Reduce-torque control bit; requires control. Jinja links the bit even when torque reduction is disabled. ECB uses its existing schema. | optional | — |
+| `drive.reduceTorqueEnable` | boolean | Enable reduce-torque handling; requires reduceTorque and control. EL70xx hardware profiles default to true; explicit Jinja YAML with only reduceTorque defaults to disabled. | optional | — |
 | `drive.brake` | mapping | Brake control block. | optional | — |
 | `drive.brake.enable` | boolean | Enable brake control. | required when drive.brake is present | — |
 | `drive.brake.output` | string | EtherCAT link to brake output — EtherCAT link to brake output. | required when drive.brake is present | — |
@@ -93,6 +98,10 @@ Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types
 
 | Key | Type (ECB schema) | Description | Requirement | Default |
 | --- | --- | --- | --- | --- |
+| `encoder.feedback` | — | EL7062 feedback selector: openloop or incremental. | optional; Jinja hardware profiles only | openloop |
+| `encoder.slave` | — | Registered EtherCAT slave selector; supplies hardware defaults before validation. | optional; Jinja hardware profiles only | — |
+| `encoder.master` | — | EtherCAT master selector; input may inherit drive selection. | optional; Jinja hardware profiles only | ECMC_EC_MASTER_ID or 0 |
+| `encoder.channel` | — | One-based hardware profile channel; input may inherit drive selection. | optional; Jinja hardware profiles only | 1 |
 | `encoder.numerator` | integer / string / float | Encoder scale numerator in engineering units. The schema default 0 is not a usable hardware scale. | optional; configure scaling explicitly | 0.0 |
 | `encoder.denominator` | integer / float / string | Scaling denominator example 4096 ticks per 360 degree — Scaling denominator (e.g. ticks per rev). | optional | 1 |
 | `encoder.type` | integer | Type: 0=Incremental, 1=Absolute — 0=incremental, 1=absolute. | optional | 0 |
@@ -244,6 +253,10 @@ Reference for [Axis YAML configuration](../axisyaml/), grouped by section. Types
 
 | Key | Type (ECB schema) | Description | Requirement | Default |
 | --- | --- | --- | --- | --- |
+| `input.limit.swap` | — | Swap inherited hardware profile forward/backward limit inputs. | optional; Jinja hardware profiles only | false |
+| `input.slave` | — | Registered EtherCAT slave selector; supplies hardware defaults before validation. | optional; Jinja hardware profiles only | — |
+| `input.master` | — | EtherCAT master selector; input may inherit drive selection. | optional; Jinja hardware profiles only | ECMC_EC_MASTER_ID or 0 |
+| `input.channel` | — | One-based hardware profile channel; input may inherit drive selection. | optional; Jinja hardware profiles only | 1 |
 | `input.limit.forward` | string | EtherCAT entry for low limit switch input — Forward limit switch entry. | required | — |
 | `input.limit.forwardPolarity` | integer | Polarity of forward limit switch — Forward limit polarity. | optional | — |
 | `input.limit.backward` | string | EtherCAT entry for high limit switch input — Backward limit switch entry. | required | — |

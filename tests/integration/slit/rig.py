@@ -19,10 +19,20 @@ class Client:
         return self.pvs[name]
 
     def get(self, name):
-        value = self.pv(name).get(use_monitor=False, timeout=self.timeout)
-        if value is None or not math.isfinite(value):
-            raise RuntimeError('cannot read numeric PV: ' + name)
-        return value
+        pv = self.pv(name)
+        # A connected CA channel can occasionally time out under IOC load.
+        # Retry only missing read replies, never motion writes, nonfinite
+        # values, or disconnected channels. Keep the extra delay bounded.
+        for attempt in range(2):
+            value = pv.get(use_monitor=False, timeout=self.timeout)
+            if value is not None:
+                if not math.isfinite(value):
+                    raise RuntimeError('nonfinite numeric PV: ' + name)
+                return value
+            if not pv.connected:
+                raise RuntimeError('numeric PV disconnected: ' + name)
+        raise RuntimeError(f'cannot read numeric PV: {name}, connected={pv.connected}, '
+                           f'two read attempts, timeout={self.timeout}s per attempt')
 
     def put(self, name, value, *, wait=True, notify=True):
         pv = self.pv(name)
@@ -111,7 +121,7 @@ class Rig:
         result = {}
         for axis in self.names:
             result[axis] = {}
-            for suffix in ('-PosAct', '-PosSet', '-EnaAct', '-EnaCmd', '-EnaCmd-RB', '-ExeCmd-RB',
+            for suffix in ('-PosAct', '-PosSet', '-VelAct', '-EnaAct', '-EnaCmd', '-EnaCmd-RB', '-ExeCmd-RB',
                            '-Busy', '-AtTarget', '-Homed', '-HomeSwitch', '-SeqState', '-ErrId', '-LimFwd', '-LimBwd', '-TrjSrcTyp-RB',
                            '-LastIlock', '-SumIlockFwd', '-SumIlockBwd',
                            '-WrnId', '-SftLimFwdIlock', '-SftLimBwdIlock', '-SftLimFwdEna-RB', '-SftLimBwdEna-RB',
@@ -135,6 +145,10 @@ class Rig:
                 for field in ('driveControl01', 'driveStatus01', 'velocitySetpoint01'):
                     try: result[axis][field] = int(self.client.get(self.prefix + f'SIM:ec0:s{slave}:' + field))
                     except Exception as error: result[axis][field] = str(error)
+        result['pvt'] = {}
+        for suffix in ('ExecuteState', 'ExecuteStatus', 'SftTrg'):
+            try: result['pvt'][suffix] = self.client.get(self.prefix+'PVT-'+suffix)
+            except Exception as error: result['pvt'][suffix] = str(error)
         result['state_machine'] = {}
         for suffix in ('-Stat', '-StateCmd'):
             try: result['state_machine'][suffix] = int(self.client.get(self.prefix + 'SM00' + suffix))

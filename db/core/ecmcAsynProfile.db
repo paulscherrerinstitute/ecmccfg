@@ -1,0 +1,481 @@
+# Optional thread/asyn profiling records. Load only with ECMC_THREAD_ASYN_PROFILE=1.
+
+record(ai,"$(P)MCU-AsynW0to9-Cnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.0to9.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW0to9-ExeAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.0to9.execute.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW0to9-ExeMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.0to9.execute.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW0to9-DispAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.0to9.dispatch.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW0to9-DispMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.0to9.dispatch.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW0to9-DispCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.0to9.dispatch.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW10to19-Cnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.10to19.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW10to19-ExeAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.10to19.execute.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW10to19-ExeMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.10to19.execute.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW10to19-DispAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.10to19.dispatch.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW10to19-DispMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.10to19.dispatch.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW10to19-DispCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.10to19.dispatch.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW20to49-Cnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.20to49.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW20to49-ExeAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.20to49.execute.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW20to49-ExeMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.20to49.execute.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW20to49-DispAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.20to49.dispatch.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW20to49-DispMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.20to49.dispatch.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW20to49-DispCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.20to49.dispatch.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW50to79-Cnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.50to79.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW50to79-ExeAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.50to79.execute.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW50to79-ExeMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.50to79.execute.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW50to79-DispAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.50to79.dispatch.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW50to79-DispMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.50to79.dispatch.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW50to79-DispCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.50to79.dispatch.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW80plus-Cnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.80plus.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynW80plus-ExeAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.80plus.execute.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW80plus-ExeMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.80plus.execute.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW80plus-DispAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.80plus.dispatch.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW80plus-DispMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.80plus.dispatch.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynW80plus-DispCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.workload.80plus.dispatch.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynProfile"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.profile.enabled")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "")
+}
+
+record(ai,"$(P)MCU-AsynDispatchAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.dispatch.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynDispatchMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.dispatch.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynDispatchCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.dispatch.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynScalarAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "params")
+}
+
+record(ai,"$(P)MCU-AsynScalarMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "params")
+}
+
+record(ai,"$(P)MCU-AsynEmptyCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.empty.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynEmptyAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.empty.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynEmptyMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.empty.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynBusyCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.busy.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-AsynBusyAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.busy.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-AsynBusyMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.asyn.scalar.busy.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeNoCbAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.noCallbacks.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeNoCbMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.noCallbacks.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeNoCbCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.noCallbacks.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}
+
+record(ai,"$(P)MCU-ThdExeCbAvg"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.avg")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeCbMax"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.max")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "ns")
+}
+
+record(ai,"$(P)MCU-ThdExeCbCnt"){
+  field(PINI, "1")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(RTLOG_PORT=ecmcRTLog),0,$(TIMEOUT))ecmc.thread.execute.callbacks.count")
+  field(PREC, "0")
+  field(SCAN, "I/O Intr")
+  field(TSE,  "$(TSE=-2)")
+  field(EGU,  "cycles")
+}

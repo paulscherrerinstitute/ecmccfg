@@ -170,5 +170,46 @@ class SlaveIdentityTests(unittest.TestCase):
             self.assertNotIn('ERROR', process.stdout + process.stderr)
 
 
+    def test_hw_options_long_string_startup(self):
+        softioc = shutil.which('softIoc')
+        if not softioc:
+            self.skipTest('EPICS softIoc is required')
+        source = (ROOT / 'db/core/ecmcEcSlave.template').read_text()
+        template = source[source.index('#- Static resolved options,'):].strip()
+        options = 'v=1;Channels=2;Supply=1;' + ';'.join(
+            f'{ch:02d}.{key}={value}'
+            for ch in (1, 2)
+            for key, value in [('Mode', 0), ('TouchProbe', 1), ('Inputs', 1),
+                               ('Encoder2', 1), ('Diagnostics', 0),
+                               ('TpDc', 0), ('AutoTune', 1), ('FollowingError', 0)])
+        self.assertGreater(len(options), 40)
+        with tempfile.TemporaryDirectory() as temp:
+            database = Path(temp) / 'options.db'
+            database.write_text(template + '\n')
+            commands = (
+                f'dbLoadRecords("{database}","ECMC_P=OPTS:,HWOptions={options}")\n'
+                f'dbLoadRecords("{database}","ECMC_P=EMPTY:")\n'
+                'iocInit\n'
+                'dbgf "OPTS:HWOptions.VAL$"\n'
+                'dbgf "EMPTY:HWOptions.VAL$"\n'
+                'exit\n')
+            process = subprocess.run([softioc], input=commands, capture_output=True,
+                                     text=True, timeout=30, check=True)
+            log = process.stdout + process.stderr
+            self.assertNotIn('ERROR', log)
+            # dbgf prints long CHAR arrays as concatenated quoted fragments.
+            # Read only the output of the specific PV, not the echoed load command.
+            marker = 'epics> dbgf "OPTS:HWOptions.VAL$"'
+            self.assertIn(marker, process.stdout)
+            readback = process.stdout.split(marker, 1)[1].split('epics>', 1)[0]
+            fragments = []
+            for line in readback.splitlines():
+                match = re.fullmatch(r'\s*"([^"]*)"\s*\+?\s*', line)
+                if match:
+                    fragments.append(match.group(1))
+            self.assertTrue(fragments, readback)
+            self.assertEqual(''.join(fragments), options)
+
+
 if __name__ == '__main__':
     unittest.main()

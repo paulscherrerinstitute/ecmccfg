@@ -5,26 +5,38 @@ on:
     branches:
       - jinaj2
       - v7.1
+      - integration/hardware-profiles-v11.2.3
+      - v11.2.3_RC1
   pull_request:
 
 jobs:
   build:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           submodules: true
           fetch-depth: 0
 
       - name: Initialize Python 3
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.12'
       - name: Install dependencies
         run: |
             python -m pip install --upgrade pip
-            pip install pyyaml jinja2-cli pytest yamllint Cerberus
+            pip install pyyaml jinja2-cli pytest pytest-dependency yamllint Cerberus
       - name: Run tests with pytest
-        run: pytest
+        run: python -m pytest scripts/jinja2/pytest scripts/jinja2/tests tests/test_hardware_profile_install.py tests/test_hardware_profile_sim.py
+
+      - name: Compare best-practice motion profile commands
+        if: ${{ !cancelled() }}
+        run: python -m pytest -vv tests/test_motion_profile_parity.py
+
+      - name: Compare legacy axis output against pinned release
+        if: ${{ !cancelled() && (github.head_ref == 'integration/hardware-profiles-v11.2.3' || github.ref == 'refs/heads/integration/hardware-profiles-v11.2.3' || github.head_ref == 'v11.2.3_RC1' || github.ref == 'refs/heads/v11.2.3_RC1') }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/ecmccfg-baseline" 160bf527f94ded44d115af5b4173d7a7a3e63435
+          python tests/compare_legacy_axis_rendering.py "$RUNNER_TEMP/ecmccfg-baseline"

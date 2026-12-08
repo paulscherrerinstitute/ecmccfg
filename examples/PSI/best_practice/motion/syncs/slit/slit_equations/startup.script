@@ -1,6 +1,6 @@
 
 #- Configuration scripts
-require ecmccfg,"ENG_MODE=1"
+require ecmccfg,"ENG_MODE=1,ASYN_STAGGER=balanced"
 
 # Configure Hardware and Motion
 < ../common/cfgHW_and_motion.cmd

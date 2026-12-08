@@ -129,6 +129,23 @@ relax lag tolerance while constraining controller output, so integrator and
 feedforward behavior can be observed without a competing lag trip. Monitor
 trips require their specific error code and verify reset does not replay motion.
 
+## Hardware-profile variant
+
+From the same `ioc/` directory, launch `iocsh startup_profiles.cmd`.
+The default prefix is `SIMSLITHP:`; the original `startup.cmd` and its
+configuration remain unchanged. Run the same acceptance suite from the repository root:
+
+```sh
+python3 tests/integration/slit/run.py --prefix SIMSLITHP: --run
+```
+
+The two blade drives/internal counters, EL5042 secondary encoders and EL5102
+and EL7062 index encoders use profile selectors. The EL7062_OPT probe drive
+and PLC-backed virtual axes retain explicit mappings. Scales, brakes, limits,
+homing parameters and the shared plant/profile.json are retained. The profile
+startup explicitly selects Jinja. Install matching ECMC and the integration
+branch of ECMCCFG before launching.
+
 ## Independent test modules
 
 | Module | Coverage |

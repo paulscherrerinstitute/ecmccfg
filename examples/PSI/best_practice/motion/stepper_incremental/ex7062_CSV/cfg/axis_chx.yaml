@@ -1,7 +1,7 @@
 axis:
   id: ${AXIS_ID=1}                                    # Axis id
   #feedSwitchesOutput: ec0.s${BO_SID}.binaryOutput${BO_CH=01} # EtherCAT entry for feed switches
-  tweakDist: 360
+  tweakDist: 90  # Manual tweak increment in degrees (quarter revolution)
   autoEnable:
     enableTimeout: 2
     disableTimeout: 2
@@ -16,8 +16,8 @@ epics:
       syncSoftLimits: true
 
 drive:
-  numerator: 2880000                                  # Fastest speed in eng. units (360*8000Hz)
-  denominator: 2147483648                             # I/O range for ECMC_EC_ALIAS_DRV_VELO_SET (normally +-16bit)
+  numerator: 2880000                                  # CSV velocity setpoint scaling in deg/s
+  denominator: 2147483648                             # Signed 32-bit velocity setpoint scale
   type: 1                                             # Stepper: 0. DS402: 1 (DS402 = servos and advanced stepper drives)
   setpoint: ec0.s$(DRV_SID).velocitySetpoint${DRV_CH=01}   # Velocity setpoint if CSV. Position setpoint if CSP
   control: ec0.s$(DRV_SID).driveControl${DRV_CH=01}        # Control word EtherCAT entry
@@ -25,8 +25,8 @@ drive:
 
 encoder:
   desc: Inc
-  numerator: 360                                           # Scaling numerator example 1 mm/rev
-  denominator: 1048576                                     # Scaling denominator example 4096 ticks per 360 degree
+  numerator: 360                                           # Engineering units per revolution (deg)
+  denominator: 1048576                                     # Configured position counts per revolution; verify feedback scaling
   type: 0                                                  # Type: 0=Incremental, 1=Absolute
   bits: 32                                                 # Total bit count of encoder raw data
   absBits: 0                                               # Absolute bit count (for absolute encoders) always least significant part of 'bits'
@@ -68,8 +68,8 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1                    # EtherCAT entry for low limit switch input
-    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0                   # EtherCAT entry for high limit switch input
+    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1                    # EtherCAT entry for forward limit switch input
+    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0                   # EtherCAT entry for backward limit switch input
   home: 'ec0.s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
   interlock: 'ec0.s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
 
@@ -84,10 +84,10 @@ monitoring:
   lag:
     enable: true                                      # Enable position lag monitoring (following error)
     tolerance: 10                                    # Allowed tolerance
-    time: 100                                          # Allowed time outside tolerance  target:
+    time: 100                                          # Allowed time outside tolerance
   velocity:
-    enable: false                                     # Enable velocity monitoring
-    max: 8                                            # Allowed max velocity
+    enable: true                                     # Enable velocity monitoring
+    max: 1080                                            # Allowed max velocity
     time:
       trajectory: 100                                 # Time allowed outside max velo before system init halt
       drive: 200                                      # Time allowed outside max velo before system disables drive

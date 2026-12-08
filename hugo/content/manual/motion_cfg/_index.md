@@ -13,7 +13,7 @@ Configure physical and virtual axes with YAML. Start with a working stepper or s
 If you want the preferred meaning of terms such as `axis`, `axis PLC`, and
 `legacy motion`, see [Terminology]({{< relref "/manual/terminology.md" >}}).
 
-For new configurations, the preferred path is YAML-based:
+For new configurations, the preferred path is YAML-based. Use [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) to inherit standard hardware mappings, or use explicit YAML for full control.
 
 1. configure slaves with `addSlave.cmd` and `applyComponent.cmd`
 2. load axes with `loadYamlAxis.cmd`
@@ -47,6 +47,7 @@ go directly to [legacy motion]({{< relref "/manual/motion_cfg/legacy.md" >}}).
 
 | Task | Guide |
 | --- | --- |
+| Configure using registered EtherCAT hardware | [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) |
 | Look up YAML keys | [Settings table]({{< relref "/manual/motion_cfg/axisYamlSettingsTable.md" >}}) |
 | See all settings in a configuration | [Complete axis YAML example]({{< relref "/manual/motion_cfg/axisYamlExample.md" >}}) |
 | Configure motor-record examples and retry tests | [Motor record examples]({{< relref "/manual/motion_cfg/best_practice/motor.md" >}}) |

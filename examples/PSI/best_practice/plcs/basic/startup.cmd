@@ -1,8 +1,7 @@
 ##############################################################################
 ## Simple example config for plcs
 
-#require ecmccfg sandst_a "ENG_MODE=1,ECMC_VER=sandst_a"
-require ecmccfg "ENG_MODE=1"
+require ecmccfg "ENG_MODE=1,ASYN_STAGGER=balanced"
 
 #- ############################################################################
 #- Configure hardware

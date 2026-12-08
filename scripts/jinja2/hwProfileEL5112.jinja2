@@ -1,0 +1,9 @@
+{# EL5112 single-channel ABC variants. DC32/DC64 affect timestamps, not position width. #}
+{% if part == 'encoder' %}
+{% set p = 'ec' ~ master ~ '.s' ~ slave ~ '.' %}
+{% set _ = cfg.defaults.update({'type': 0, 'source': 0, 'absBits': 0, 'bits': 32, 'position': p ~ 'positionActual01'}) %}
+{% if index_home %}
+{% set _ = cfg.defaults.update({'control': p ~ 'encoderControl01', 'status': p ~ 'encoderStatus01',
+'latch': {'position': p ~ 'encoderLatchPosition01', 'control': 0, 'status': 0, 'armCmd': 1, 'armBits': 1}}) %}
+{% endif %}
+{% endif %}

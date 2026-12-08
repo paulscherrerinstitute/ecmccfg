@@ -64,11 +64,12 @@ trajectory:
 
 input:
   limit:
-    forward: ec0.s$(DRV_SID).driveStatus01.12         # EtherCAT entry for low limit switch input
-    backward: ec0.s$(DRV_SID).driveStatus01.11        # EtherCAT entry for high limit switch input
-  home: 'ec0.s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
-  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
+    forward: ec0.s$(DRV_SID).driveStatus01.12         # EtherCAT entry for forward limit switch input
+    backward: ec0.s$(DRV_SID).driveStatus01.11        # EtherCAT entry for backward limit switch input
+  home: 'ec0.s$(DRV_SID).ONE.0'                       # Placeholder: no physical input configured
+  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # Placeholder: no physical input configured
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: false                                       # Enable soft limits
   forward: 100                                        # Soft limit position fwd
@@ -80,9 +81,9 @@ monitoring:
   lag:
     enable: true                                      # Enable position lag monitoring (following error)
     tolerance: 0.1                                    # Allowed tolerance
-    time: 10                                          # Allowed time outside tolerance  target:
+    time: 10                                          # Allowed time outside tolerance
   velocity:
-    enable: false                                     # Enable velocity monitoring
+    enable: true                                     # Enable velocity monitoring
     max: 8                                            # Allowed max velocity
     time:
       trajectory: 100                                 # Time allowed outside max velo before system init halt

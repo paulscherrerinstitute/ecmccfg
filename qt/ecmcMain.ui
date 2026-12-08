@@ -2571,13 +2571,13 @@
        </font>
       </property>
       <property name="Title" stdset="0">
-       <string notr="true">Execute</string>
+       <string notr="true">Execute (Max / Min / Avg)</string>
       </property>
       <property name="TitleY">
        <string notr="true">Time[ns]</string>
       </property>
       <property name="channels" stdset="0">
-       <string>$(IOC):MCU-ThdExeMax;$(IOC):MCU-ThdExeMin</string>
+       <string>$(IOC):MCU-ThdExeMax;$(IOC):MCU-ThdExeMin;$(IOC):MCU-ThdExeAvg</string>
       </property>
       <property name="period">
        <double>30.000000000000000</double>

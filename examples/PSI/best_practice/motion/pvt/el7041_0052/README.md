@@ -20,7 +20,7 @@ reference:
 ## Startup flow
 
 ```cmd
-require ecmccfg "MASTER_ID=0,ENG_MODE=1"
+require ecmccfg "MASTER_ID=0,ENG_MODE=1,ASYN_STAGGER=balanced"
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd,      "SLAVE_ID=14,HW_DESC=EL7041-0052"
 ${SCRIPTEXEC} ${ecmccfg_DIR}applyComponent.cmd "COMP=Motor-Generic-2Phase-Stepper, MACROS='I_MAX_MA=1000,I_STDBY_MA=500,U_NOM_MV=48000,R_COIL_MOHM=1230,STEPS=400'"

@@ -1,0 +1,16 @@
+{# EL72xx: installed-flat family template. Included by hwProfileResolve.jinja2. #}
+{% if part == 'drive' %}
+{% set _ = cfg.defaults.update({'type': 1, 'control': 'ec' ~ master ~ '.s' ~ slave ~ '.driveControl01', 'status': 'ec' ~ master ~ '.s' ~ slave ~ '.driveStatus01'}) %}
+{% elif part == 'encoder' %}
+{% set _ = cfg.defaults.update({'type': 1, 'source': 0, 'bits': 32, 'absBits': 32, 'position': 'ec' ~ master ~ '.s' ~ slave ~ '.positionActual01'}) %}
+{% set _ = cfg.defaults.update({'denominator': 1048576}) %}
+{% endif %}
+
+{% if part == 'drive' %}
+{% if variant == 'CSV' %}
+{% set _ = cfg.defaults.update({'denominator': 2147483648, 'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.velocitySetpoint01'}) %}
+{% elif variant == 'CSP' %}
+{% set _ = cfg.defaults.update({'denominator': 1048576}) %}
+{% set _ = cfg.defaults.update({'setpoint': 'ec' ~ master ~ '.s' ~ slave ~ '.positionSetpoint01'}) %}
+{% endif %}
+{% endif %}

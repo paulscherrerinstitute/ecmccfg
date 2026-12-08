@@ -1,0 +1,12 @@
+# Test-only access to the existing production PLC runtime switch.
+record(ao, "$(P)SIM:SlitTest:DynamicLimitsDisable") {
+  field(DTYP, "asynFloat64")
+  field(OUT, "@asyn($(PORT),0,1)TYPE=asynFloat64/plcs.plc0.static.disableDynamicSoftlimitCalcs=")
+  field(DRVL, "0")
+  field(DRVH, "1")
+}
+record(ai, "$(P)SIM:SlitTest:DynamicLimitsDisable-RB") {
+  field(DTYP, "asynFloat64")
+  field(INP, "@asyn($(PORT),0,1)T_SMP_MS=100/TYPE=asynFloat64/plcs.plc0.static.disableDynamicSoftlimitCalcs?")
+  field(SCAN, "I/O Intr")
+}

@@ -1,0 +1,10 @@
+# Static configuration metadata, not an asyn parameter.
+record(longin,"${P}AsynGrpId") {
+    field(DESC, "Startup asyn publication group")
+    field(DTYP, "Soft Channel")
+    field(INP,  "${ASYN_GROUP=-1}")
+    field(VAL,  "${ASYN_GROUP=-1}")
+    field(PINI, "YES")
+    field(SCAN, "Passive")
+    field(ASG, "${ASYN_GROUP_ASG=DEFAULT}")
+}

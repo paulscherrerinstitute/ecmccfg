@@ -8,6 +8,10 @@
     ecmcConfigOrDie "Cfg.CreateAxis(${ECMC_AXIS_NO},{{ axis.type }},0 ,{{ trajectory.type }})"
 {%- endif %}
 
+{%- if axis.asynGroup is defined %}
+    epicsEnvSet(ECMC_ASYN_GROUP_AX${ECMC_AXIS_NO},{{ axis.asynGroup }})
+{%- endif %}
+
 {%- if axis.type == 2 %}
     ecmcConfigOrDie "Cfg.SetAxisTrajStartPos(${ECMC_AXIS_NO},0)"
 {%- endif %}
@@ -18,7 +22,12 @@ ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.healthOutput|default("") }}","
     {%- if axis.autoMode.modeSet is defined %}
         ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.autoMode.modeSet }}","ax${ECMC_AXIS_NO}.automodeset")"
         {%- if axis.autoMode.modeAct is defined %}
-            ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.autoMode.modeAct }}","ax${ECMC_AXIS_NO}.automodeact")"
+            ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ axis.autoMode.modeAct }}' like 'plcs.*') or ('{{ axis.autoMode.modeAct }}' like 'ax*')","%d")
+            ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+            ${ECMC_LINK_TRUE}ecmcConfigOrDie "Cfg.LinkDataToObject({{ axis.autoMode.modeAct }},ax${ECMC_AXIS_NO}.automodeact,2)"
+            ${ECMC_LINK_FALSE}ecmcConfigOrDie "Cfg.LinkEcEntryToObject("{{ axis.autoMode.modeAct }}","ax${ECMC_AXIS_NO}.automodeact")"
+            ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+            epicsEnvUnset(ECMC_LINK_INTERNAL)
         {%- endif %}
         {%- if axis.autoMode.modeCmdHome is defined %}
             ecmcConfigOrDie  "Cfg.SetAxisAutoModeCmdHoming(${ECMC_AXIS_NO},{{ axis.autoMode.modeCmdHome|default(0) }})"

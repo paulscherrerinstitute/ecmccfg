@@ -37,8 +37,17 @@ class SlitHardwareConfigTests(unittest.TestCase):
         self.assertFalse((HW/'test-marker.db').exists())
         self.assertNotIn('Cfg.SetAxisHomeSwitchEnable', startup)
         self.assertNotIn('Cfg.SetAxisDrvBrake', startup)
-        for name in ('axis_main.plc','axis_kin_slit.plc_inc'):
-            self.assertEqual((HW/'cfg'/name).read_bytes(), (SIM/'cfg'/name).read_bytes())
+        central = ROOT/'plc_lib/master_slave/axis_kin_slit.plc_inc'
+        self.assertTrue(central.is_file())
+        # Installed ECMCCFG flattens PLC includes into ecmccfg_DIR.
+        for fixture in (HW, SIM):
+            self.assertEqual((fixture/'cfg/axis_main.plc').read_text().strip(),
+                             'include "axis_kin_slit.plc_inc"')
+            self.assertFalse((fixture/'cfg/axis_kin_slit.plc_inc').exists())
+            loader = next(line for line in (fixture/'startup.cmd').read_text().splitlines()
+                          if 'loadPLCFile.cmd' in line and 'axis_main.plc' in line)
+            self.assertIn('INC=${ecmccfg_DIR}', loader)
+            self.assertIn('SKIP_SOFTLIM=0', loader)
 
     def test_yaml_feedback_roles_and_startup_state(self):
         import yaml

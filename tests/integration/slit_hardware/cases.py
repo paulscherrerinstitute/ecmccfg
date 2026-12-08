@@ -3,9 +3,10 @@ import time
 import unittest
 from contextlib import ExitStack, contextmanager
 from .command_burst import CommandBurstTests
+from .motor_compliance import HardwareMotorTests, MOTOR_NAMES
 from .homing import HomingTests, HOMING_NAMES
 from .softlimits import SoftLimitModeTests, SOFT_LIMIT_NAMES
-from slit_recovery import concurrent_physical_moves
+from slit_recovery import concurrent_physical_moves, motor_idle, idle_disable_cycles
 from slit_recovery import StallCases, CoupledStopCases, STALL_NAMES, COUPLED_STOP_NAMES, stall_alarm, stop_blade_during_virtual
 from slit_pvt import PVTInterruptions, PVT_INTERRUPTION_NAMES, run_interrupted_profile
 from slit_virtual_motion import VIRTUAL_AXES, VIRTUAL_MOTION_NAMES, VirtualMotionCases
@@ -153,6 +154,85 @@ class DmovLifecycleTests(unittest.TestCase):
                 complete = rig.start(axis, target, require_busy=False)
                 self.assertIsNotNone(complete, 'motor write must provide a completion callback')
                 rig.finish(axis, target, complete)
+
+    def test_motor_lo_idle_stop_disable_cycles_and_recovery(self):
+        rig, axis = self.rig, 'TR_LO'
+        with rig.native_configuration(axis):
+            origin = idle_disable_cycles(
+                rig, axis, lambda value: rig.native_put(axis, '-EnaCmd', value),
+                lambda: rig.put(axis, '.STOP', 1), rig.wait,
+                tolerance=rig.profile['tolerance'])
+            # No SYNC or RESET between the terminal-state check and fresh move.
+            rig.move(axis, origin + min(.1, rig.profile['step']))
+            rig.move(axis, origin)
+
+    def test_motor_hi_idle_stop_disable_cycles_and_recovery(self):
+        rig, axis = self.rig, 'TR_HI'
+        with rig.native_configuration(axis):
+            origin = idle_disable_cycles(
+                rig, axis, lambda value: rig.native_put(axis, '-EnaCmd', value),
+                lambda: rig.put(axis, '.STOP', 1), rig.wait,
+                tolerance=rig.profile['tolerance'])
+            rig.move(axis, origin + min(.1, rig.profile['step']))
+            rig.move(axis, origin)
+
+    def interrupted_motor_lifecycle(self, disable):
+        rig = self.rig
+        axis = 'TR_LO'
+        origin = rig.origins[axis]
+        target = origin + rig.profile['step']
+        with rig.native_configuration(axis):
+            rig.sync_motor(axis)
+            complete = rig.start(axis, target, require_busy=disable)
+            self.assertIsNotNone(complete, 'motor write must provide completion callback')
+            if disable:
+                rig.wait(lambda: rig.get(axis, '-EnaAct') == 1
+                         and rig.get(axis, '-Busy') == 1
+                         and rig.get(axis, '.DMOV') == 0
+                         and abs(rig.get(axis, '-PosAct')-origin) > rig.profile['tolerance']/2,
+                         'active motor motion before disable')
+                self.assertFalse(complete.is_set())
+                rig.native_put(axis, '-EnaCmd', 0)
+            else:
+                # Ordinary STOP put, without waiting for a busy observation.
+                rig.put(axis, '.STOP', 1)
+            rig.wait(lambda: complete.is_set() and motor_idle(rig, (axis,))
+                     and (not disable or rig.get(axis, '-EnaAct') == 0),
+                     'interrupted motor command completes all terminal flags and callback')
+            stopped = rig.get(axis, '-PosAct')
+            self.assertGreater(abs(stopped-target), rig.profile['tolerance'],
+                               'interruption must prevent arrival at original target')
+            end = time.monotonic()+.6
+            while time.monotonic() < end:
+                rig.healthy()
+                self.assertTrue(motor_idle(rig, (axis,)), 'terminal motor flags must stay stable')
+                self.assertTrue(complete.is_set())
+                if disable:
+                    self.assertEqual(rig.get(axis, '-EnaAct'), 0)
+                self.assertAlmostEqual(rig.get(axis, '-PosAct'), stopped,
+                                       delta=rig.profile['tolerance'])
+                time.sleep(.02)
+            rig.sync_motor(axis)
+            # Interruption may occur only a few microns from the origin.
+            # Always prove a new, observable movement before returning.
+            # Use the opposite side of the already preflighted test envelope.
+            recovery = origin - rig.profile['step']/2
+            rig.validate_target(axis, recovery)
+            self.assertGreater(abs(recovery-rig.get(axis, '-PosAct')),
+                               2*rig.profile['tolerance'])
+            rig.trace.append({'action': 'interrupted motor recovery',
+                              'axis': axis, 'disable': disable,
+                              'origin': origin, 'interrupted_position': stopped,
+                              'recovery_target': recovery,
+                              'snapshot': rig.snapshot()})
+            rig.move(axis, recovery)
+            rig.move(axis, origin)
+
+    def test_motor_lo_disable_completes_and_recovers(self):
+        self.interrupted_motor_lifecycle(disable=True)
+
+    def test_motor_lo_immediate_stop_completes_and_recovers(self):
+        self.interrupted_motor_lifecycle(disable=False)
 
 
 class VirtualTests(VirtualMotionCases, MotionTests):
@@ -413,7 +493,11 @@ GROUPS = {
     'homing': (HomingTests, HOMING_NAMES),
     'motion': (MotionTests, ('test_physical_lo_both_directions', 'test_physical_hi_both_directions',
                             'test_repeated_motor_targets', 'test_motor_stop_during_move')),
-    'dmov': (DmovLifecycleTests, ('test_motor_and_native_dmov_lifecycle', 'test_repeated_short_motor_moves')),
+    'dmov': (DmovLifecycleTests, ('test_motor_and_native_dmov_lifecycle', 'test_repeated_short_motor_moves',
+                                  'test_motor_lo_disable_completes_and_recovers',
+                                  'test_motor_lo_immediate_stop_completes_and_recovers',
+                                  'test_motor_lo_idle_stop_disable_cycles_and_recovery',
+                                  'test_motor_hi_idle_stop_disable_cycles_and_recovery')),
     'stall': (StallTests, STALL_NAMES),
     'coupled_stop': (CoupledStopTests, COUPLED_STOP_NAMES),
     'concurrent': (ConcurrentTests, ('test_lo_moves_while_hi_is_nudged', 'test_hi_moves_while_lo_is_nudged')),
@@ -455,6 +539,7 @@ for group in ('motion', 'native', 'target_write', 'motor', 'encoder_power', 'bra
         setattr(NoMasterSlaveTests, method.__name__, method)
         standalone_names.append(method.__name__)
 GROUPS['no_sm'] = (NoMasterSlaveTests, tuple(standalone_names))
+GROUPS['motor_compliance'] = (HardwareMotorTests, MOTOR_NAMES)
 
 
 def make_suite(rig, groups, patterns=()):
@@ -474,11 +559,12 @@ def make_suite(rig, groups, patterns=()):
                 'test_gap_both_directions': ('GAPY',),
                 'test_real_encoder_sleep_wake_and_backup': ((rig.profile['encoder_power']['axis'],) if rig else ('TR_LO', 'TR_HI')),
             }.get(original, ('TR_LO',) if '_lo_' in name else ('TR_HI',) if '_hi_' in name else ())
+            if group == 'motor_compliance': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
             if group == 'concurrent': test.motion_axes = ('TR_LO', 'TR_HI')
             if group == 'virtual' and name in VIRTUAL_MOTION_NAMES: test.motion_axes = VIRTUAL_AXES
             if group == 'command_burst': test.motion_axes = ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY')
             if group == 'dmov':
-                test.motion_axes = (('TR_LO',) if name == 'test_repeated_short_motor_moves'
+                test.motion_axes = ((('TR_HI',) if '_hi_' in name else ('TR_LO',)) if name != 'test_motor_and_native_dmov_lifecycle'
                                     else ('TR_LO', 'TR_HI', 'CENTERY'))
             if group == 'homing': test.motion_axes = ('TR_HI',)
             if group == 'coupled_stop':

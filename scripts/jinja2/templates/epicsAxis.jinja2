@@ -40,6 +40,7 @@ epicsEnvSet(V_DRVH,0)
 
 dbLoadRecords("ecmcAxis.db","P=${ECMC_PREFIX},AXIS_NAME='{{ epicsName }}',EGU='{{ epicsUnit }}',PREC={{ epicsPrecision }},AXIS_NO=${ECMC_AXIS_NO},HOMEPROC={{ homingType }},PORT=${ECMC_ASYN_PORT},ADDR=0,TIMEOUT=1,T_SMP_MS=${ECMC_SAMPLE_RATE_MS},TSE=${ECMC_TSE},VELO={{ trajectory.axis.velocity }},V_DRVL=${V_DRVL=0},V_DRVH=${V_DRVH=0},TWKDST={{ axis.tweakDist|default(0.0)|float }}, GRP_NAME={{ axis.group|default("No group")}}, GRP_ID=${ECMC_AXIS_GRP_ID=-1}")
 ecmcFileExist("ecmcRtLogAxis.db",1,1)
+dbLoadRecords("ecmcAsynGroup.db","P=${ECMC_PREFIX}{{ epicsName }}-,ASYN_GROUP={{ axis.asynGroup|default(-1) }}")
 dbLoadRecords("ecmcRtLogAxis.db","P=${ECMC_PREFIX},AXIS_NAME='{{ epicsName }}',AXIS_NO=${ECMC_AXIS_NO}")
 {%- if positionCompare is defined %}
 ecmcFileExist("ecmcAxisPositionCompare.db",1,1)
@@ -86,7 +87,12 @@ dbLoadRecords("ecmcEncTouchProbeCfg.db","P=${ECMC_PREFIX},AXIS_NAME='{{ epicsNam
 
 #- Links to PVs
 {%- if encoder.position is defined %}
-    ecmcGetSlaveIdFromEcPath({{ encoder.position }}, ECMC_SID_TEMP)
+    ecmcEpicsEnvSetCalc(ECMC_LINK_INTERNAL,"('{{ encoder.position }}' like 'plcs.*') or ('{{ encoder.position }}' like 'ax*')","%d")
+    ecmcIf("${ECMC_LINK_INTERNAL}",ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    ${ECMC_LINK_TRUE}epicsEnvSet(ECMC_SID_TEMP,-1)
+    ${ECMC_LINK_FALSE}ecmcGetSlaveIdFromEcPath({{ encoder.position }}, ECMC_SID_TEMP)
+    ecmcEndIf(ECMC_LINK_TRUE,ECMC_LINK_FALSE)
+    epicsEnvUnset(ECMC_LINK_INTERNAL)
     epicsEnvSet(ECMC_ENC_LNK_DESC,{{ encoder.position }})
 {%- else %}
     epicsEnvSet(ECMC_SID_TEMP,-1)

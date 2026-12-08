@@ -1,0 +1,85 @@
+axis:
+  id: ${AXIS_ID=1}                                    # Axis id
+  #feedSwitchesOutput: ec0.s${BO_SID}.binaryOutput${BO_CH=01} # EtherCAT entry for feed switches
+  tweakDist: 90  # Manual tweak increment in degrees (quarter revolution)
+  autoEnable:
+    enableTimeout: 2
+    disableTimeout: 2
+
+epics:
+  name: ${AX_NAME=M1}                                 # Axis anme
+  precision: 3                                        # Decimal count
+  description: Test cfg                               # Axis description
+  unit: deg                                            # Unit
+  motorRecord:
+      fieldInit: 'RTRY=0,FOFF=Frozen'                 # Extra config for Motor record
+      syncSoftLimits: true
+
+drive:
+  slave: $(HP_DRV_SID)
+  master: 0
+  channel: $(HP_DRV_CH=1)
+  numerator: 2880000                                  # CSV velocity setpoint scaling in deg/s
+
+encoder:
+  slave: $(HP_ENC_SID)
+  master: 0
+  channel: $(HP_ENC_CH=1)
+  feedback: incremental
+  desc: Inc
+  numerator: 360                                           # Engineering units per revolution (deg)
+  homing:
+    type: 11                                           # Homing sequence type
+    position: 0                                        # Position to reference encoder to
+    postMovePosition: 0
+    postMoveEnable: true
+    velocity:
+      to: 360                                           # Velocity to cam/sensor (used for some homing seqs)
+      from: 360                                         # Velocity from cam/sensor (used for some homing seqs)
+    acceleration: 360                                   # Acceleration during homing
+    deceleration: 360                                  # Deceleration during homing
+
+controller:
+  Kp: 10                                              # Kp proportinal gain
+  Ki: 0                                               # Ki integral gain
+  Kd: 0                                               # Kd derivative gain
+
+trajectory:
+  axis:
+    velocity: 720                                     # Default velo for axis
+    acceleration: 1000                                # Default acc for axis
+    deceleration: 1000                                # Default dec for axis
+    emergencyDeceleration: 7200                       # Deceleration when axis in error state
+    jerk: 10000                                        # Default jerk for axis
+  jog:
+    velocity: 1                                       # Default velo fro JOG (motor record)
+
+input:
+  limit:
+    forward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.1                    # EtherCAT entry for forward limit switch input
+    backward: ec0.s$(DRV_SID).binaryInputs${DRV_CH=01}.0                   # EtherCAT entry for backward limit switch input
+  home: 'ec0.s$(DRV_SID).ONE.0'                       # EtherCAT entry for home switch
+  interlock: 'ec0.s$(DRV_SID).ONE.0'                  # EtherCAT entry for interlock switch input
+
+softlimits:
+  enable: true                                       # Enable soft limits
+  forward: 10000                                        # Soft limit position fwd
+  forwardEnable: true                                # Soft limit position fwd enable
+  backward: -10000                                      # Soft limit position bwd
+  backwardEnable: true                               # Soft limit position bwd enable
+
+monitoring:
+  lag:
+    enable: true                                      # Enable position lag monitoring (following error)
+    tolerance: 10                                    # Allowed tolerance
+    time: 100                                          # Allowed time outside tolerance
+  velocity:
+    enable: true                                     # Enable velocity monitoring
+    max: 1080                                            # Allowed max velocity
+    time:
+      trajectory: 100                                 # Time allowed outside max velo before system init halt
+      drive: 200                                      # Time allowed outside max velo before system disables drive
+  target:
+    enable: true                                      # Enable at target monitoring (needs to be enabled if using motor record)
+    tolerance: 0.5                                    # Allowed tolerance
+    time: 10                                          # Filter time inside tolerance to be at target

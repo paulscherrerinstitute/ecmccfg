@@ -9,6 +9,7 @@
 #-d   \file
 #-d   \param HW_DESC Hardware descriptor, i.e. EL1008
 #-d   \param SLAVE_ID (optional) bus position
+#-d   \param ASYN_GROUP (optional) publication group ID, default -1 (independent balancing)
 #-d   \param SUBST_FILE (optional) substitution file
 #-d   \param P_SCRIPT (optional) naming convention prefix script
 #-d   \param NELM (optional) Used for oversampling cards. Defaults to 1
@@ -66,10 +67,22 @@ epicsEnvUnset(ECMC_EC_COMP_TYPE)
 ecmcFileExist("${ECMC_CONFIG_ROOT}ecmc${HW_DESC}.cmd",1)
 ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}ecmc${HW_DESC}.cmd" "NELM=${NELM=1},${OPT=}"
 
+#- Register the component type selected by the hardware script for axis
+#- hardware profiles. Fall back to HW_DESC if the script did not set one.
+#- ECMC_EC_COMP_TYPE was cleared just before executing the hardware script,
+#- so a value from a previous slave cannot leak into this registration.
+epicsEnvSet("ECMC_HW_M${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM}", "${ECMC_EC_COMP_TYPE=${HW_DESC}}")
+#- Preserve the actual hardware script variant too: component types can be
+#- shared between CSV/CSP/OPT mappings with different PDO layouts.
+epicsEnvSet("ECMC_HW_SCRIPT_M${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM}", "${HW_DESC}")
+
+epicsEnvSet(ECMC_ASYN_GROUP_EC${ECMC_EC_MASTER_ID}_S${ECMC_EC_SLAVE_NUM},${ASYN_GROUP=-1})
+
 #- deduce what the prefix should be
 ecmcFileExist("${ECMC_CONFIG_ROOT}ecmc${P_SCRIPT}.cmd",1)
 ${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}ecmc${P_SCRIPT}.cmd" "MASTER_ID=${ECMC_EC_MASTER_ID},SLAVE_POS=${ECMC_EC_SLAVE_NUM},HWTYPE=${ECMC_EC_HWTYPE}"
 epicsEnvSet("ECMC_S${ECMC_EC_SLAVE_NUM}_PREFIX", "${ECMC_P}")
+dbLoadRecords("ecmcAsynGroup.db","P=${ECMC_P},ASYN_GROUP=${ASYN_GROUP=-1}")
 
 ecmcEpicsEnvSetCalcTernary(DEFAULT_SUBS, "${DEFAULT_SUBS=True}", "","#- ")
 ${DEFAULT_SUBS}${SCRIPTEXEC} "${ECMC_CONFIG_ROOT}applySubstitutions.cmd" "SUBST_FILE=ecmc${ECMC_SUBST_TYPE=${ECMC_EC_HWTYPE}}.substitutions,ECMC_P=${ECMC_P},MACROS='${MACROS=}'"

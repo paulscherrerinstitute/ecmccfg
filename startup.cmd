@@ -30,6 +30,7 @@
 #- PVA               = YES / NO
 #- TMP_DIR           = directory for temporary files
 #- ENG_MODE          = 1/0. If ENG_MODE is set then PVs used for commissioning will be avaialble
+#- PLC_WRITE         = 0/1. Explicitly allow one-shot online PLC scalar writes (default 0).
 #- BEC_MODE          = 1/0. If BEC_MODE is set the all PVs will be throttled to a maximum of 10Hz  
 #- EC_TOOL_PATH      = Path to ethercat tool defaults to ethercat tool in ECmasterECMC_DIR, 
 #- otherwise            "/opt/etherlab/bin/ethercat"
@@ -37,6 +38,7 @@
 #-                     baseplates, processed in order before addMaster.cmd
 #- MX_REPORT         = Print slaves before and after each MX rescan (default 0)
 #- MX_RESCAN_DELAY   = Delay before each MX rescan in seconds (default 3)
+#- ASYN_STAGGER      = Scalar publication staggering: off (default), balanced, or id-based (legacy alias)
 #- MAX_PARAM_COUNT   = Maximum asyn param count, defaults to 1675
 #- PNL_COLOR_ID      = Panel color ID, defaults to 0
 #- ECMC_REQUIRE_ECMC = Command used to load ecmc. Defaults to "require ecmc".
@@ -107,6 +109,10 @@ epicsEnvSet(ECMC_BEC_MODE,${BEC_MODE=0})
 epicsEnvSet("ECMC_ASYN_PORT_MAX_PARAMS",${ECMC_ASYN_PORT_MAX_PARAMS=${MAX_PARAM_COUNT=1675}})
 
 #-------------------------------------------------------------------------------
+#- Default scalar publication staggering to off before loading the init script.
+epicsEnvSet("ECMC_ASYN_STAGGER", "${ASYN_STAGGER=${ECMC_ASYN_STAGGER=off}}")
+
+#-------------------------------------------------------------------------------
 #- call init-script, defaults to 'initAll'
 
 epicsEnvSet(ECMC_MODE, ${MODE=FULL})
@@ -152,6 +158,10 @@ ecmcEpicsEnvSetCalcTernary(ECMC_USE_ECmasterECMC_DIR, "'${ECmasterECMC_DIR='empt
 ${ECMC_USE_ECmasterECMC_DIR}epicsEnvSet(ECMC_EC_TOOL_PATH, "${ECmasterECMC_DIR}bin/${EPICS_HOST_ARCH}/ethercat")
 epicsEnvUnset(ECMC_USE_ECmasterECMC_DIR)
 
+#- Domain failure counters are diagnostic only; simulation retains its main-port records.
+#- Set before claiming the master, which creates domain zero.
+ecmcEpicsEnvSetCalcTernary(ECMC_EC_DOMAIN_FAIL_RTLOG,"${SIM=0}=0 and ${ECMC_EC_DOMAIN_FAIL_RTLOG=1}=1",1,0)
+
 #- Persist SIM for the common runtime-start record loader.
 epicsEnvSet("ECMC_SIM", "${SIM=0}")
 
@@ -189,6 +199,7 @@ epicsEnvSet("ECMC_EC_MASTER_ID" ,${MASTER_ID=0})
 ecmcEpicsEnvSetCalcTernary(ECMC_ENG_MODE_CMD, "${ENG_MODE=0}>0", "","#- ")
 epicsEnvShow(ECMC_ENG_MODE_CMD)
 epicsEnvSet(ECMC_ENG_MODE,${ENG_MODE=0})
+epicsEnvSet(ECMC_PLC_WRITE,${PLC_WRITE=0})
 
 #-------------------------------------------------------------------------------
 #- temp dir for file output

@@ -1,4 +1,4 @@
-require ecmccfg "MASTER_ID=-1,ENG_MODE=1"
+require ecmccfg "MASTER_ID=-1,ENG_MODE=1,ASYN_STAGGER=balanced"
 
 # Data storage buffer. SAMPLE_RATE_MS=-1 means the waveform is pushed on demand
 # from PLC code via ds_push_asyn().

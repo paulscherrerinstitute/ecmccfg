@@ -70,6 +70,10 @@ dbLoadTemplate(${SUBST_FILE="ecmcPlc.substitutions"}, "PORT=${ECMC_ASYN_PORT},A=
 ecmcEpicsEnvSetCalcTernary(ECMC_EXE_PLC_DIAG,"${PLC_DIAG=1}=1","","#- ")
 ${ECMC_EXE_PLC_DIAG}dbLoadRecords(ecmcPlcDiag.db,"P=${ECMC_PREFIX},Index2Char=${ECMC_PLC_ID_2_CHARS},PLC_ID=${ECMC_PLC_ID},PORT=ecmcRTLog")
 epicsEnvUnset(ECMC_EXE_PLC_DIAG)
+#- Set PLC_PROFILE=0 when using an older ECMC without timing parameters.
+ecmcEpicsEnvSetCalcTernary(ECMC_EXE_PLC_PROFILE,"${PLC_PROFILE=1}=1","","#- ")
+${ECMC_EXE_PLC_PROFILE}dbLoadRecords(ecmcPlcProfile.db,"P=${ECMC_PREFIX},Index2Char=${ECMC_PLC_ID_2_CHARS},PLC_ID=${ECMC_PLC_ID},PORT=ecmcRTLog")
+epicsEnvUnset(ECMC_EXE_PLC_PROFILE)
 epicsEnvUnset(ECMC_PLC_ID_2_CHARS)
 
 #- Below for facilitate auto gui generation

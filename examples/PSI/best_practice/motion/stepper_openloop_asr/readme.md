@@ -76,6 +76,10 @@ Autosave may have saved incorrect live values during an earlier failed test.
 
 ## Position policy and engineering units
 
+The example uses degrees (360 engineering units per revolution). Check existing
+saved DVAL, OFF, DLLM and DHLM values for compatibility before restoring them.
+Do not assume previously saved values use the same units.
+
 `.DVAL` and the motor's `RSTM` control position restoration independently of
 `restoreMotorSoftLims`. The `NearZero` default restores a nonzero saved position
 when the initial readback is near zero according to the deadband; it does not
@@ -100,8 +104,9 @@ differ from YAML defaults. Confirm both restored values before the startup log
 announces release of PLCs and motion command producers. Also verify startup with
 no motor record and that an incomplete restore keeps motion held.
 
-For initialization diagnostics, the example's `fieldInit: "SPAM=8"` enables motor
-restore messages at record creation. This is temporary diagnostic verbosity;
+For initialization diagnostics, temporarily change the example's default
+`fieldInit: "SPAM=0"` to `fieldInit: "SPAM=8"` to enable motor restore messages
+at record creation. This is temporary diagnostic verbosity;
 remove it or set `SPAM=0` when no longer needed. Append `,SPAM=8` if other
 `fieldInit` macro values are already present. Motor templates can instead expose
 `field(SPAM, "$(SPAM=8)")` during investigation.

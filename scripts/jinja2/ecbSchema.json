@@ -99,6 +99,12 @@
         "type": "integer",
         "required": false
       },
+      "axis.asynGroup": {
+        "type": "integer",
+        "required": false,
+        "min": -1,
+        "max": 2147483647
+      },
       "axis.group": {
         "type": "string",
         "required": false

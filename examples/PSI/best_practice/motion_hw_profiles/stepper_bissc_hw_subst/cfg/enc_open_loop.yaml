@@ -1,0 +1,9 @@
+encoder:
+  slave: $(HP_DRV_SID)
+  master: 0
+  desc: 'Open loop'
+  unit: mm
+  numerator: 1                                # Scaling numerator
+  absOffset: 0                                # Encoder offset in eng units (for absolute encoders)
+  homing:
+    refToEncIDAtStartup: 1                    # Ref encoder at startup (to BISS value)

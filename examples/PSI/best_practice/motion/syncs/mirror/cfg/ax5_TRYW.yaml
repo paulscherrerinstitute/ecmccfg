@@ -42,6 +42,12 @@ drive:
 
 encoder:
   position: ec$(MASTER_ID).s$(ENC_SLAVE).positionActual$(ENC_CHANNEL)
+  status: ec$(MASTER_ID).s$(ENC_SLAVE).encoderStatus$(ENC_CHANNEL)
+  ready: 2
+  warning: 0
+  error:
+    - 1
+    - 13
   type: 1               # Type (0=Incremental, 1=Absolute)
   numerator: 5          # 5 nm
   denominator: 1000000  # 

@@ -8,9 +8,6 @@
 axis:
   id: ${AX_ID=1}
   #feedSwitchesOutput: ec0.s$(BO_ID).binaryOutput01.0 # EtherCAT entry for feed switches  
-  autoEnable:
-    enableTimeout: 5.0
-    disableTimeout: 5.0
   tweakDist: 0.5
   autoEnable:
     enableTimeout: 10.0
@@ -61,6 +58,7 @@ trajectory:
     acceleration: 10
     deceleration: 10
 
+# Constant ONE links are placeholders, not physical travel/interlock protection.
 input:
   limit:
     forward: ec0.s$(DRV_ID).ONE.1
@@ -68,6 +66,7 @@ input:
   home: ec0.s$(DRV_ID).ONE.0
   interlock: ec0.s$(DRV_ID).ONE.0
 
+# Commissioning example only: set verified travel limits before enabling motion.
 softlimits:
   enable: no
   backwardEnable: yes

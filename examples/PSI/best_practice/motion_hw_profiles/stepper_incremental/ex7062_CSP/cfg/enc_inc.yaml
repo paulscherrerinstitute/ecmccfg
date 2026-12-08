@@ -1,0 +1,16 @@
+encoder:
+  slave: $(HP_ENC_SID)
+  master: 0
+  channel: $(HP_ENC_CH=1)
+  feedback: incremental
+  desc: Inc RS422
+  numerator: 360                                       # Scaling numerator example 1 mm/rev
+  primary: True
+  homing:
+    type: 12                                           # Homing sequence type
+    position: 0                                        # Position to reference encoder to
+    velocity:
+      to: 30                                           # Velocity to cam/sensor (used for some homing seqs)
+      from: 20                                          # Velocity from cam/sensor (used for some homing seqs)
+    acceleration: 20                                   # Acceleration during homing
+    deceleration: 100                                  # Deceleration during homing

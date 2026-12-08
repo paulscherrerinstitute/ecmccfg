@@ -6,6 +6,8 @@ chapter = false
 
 ## Purpose
 
+The parallel profile-based examples are under `examples/PSI/best_practice/motion_hw_profiles/`; compact fragments are under `examples/PSI/hardware_profiles/`. See [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) for selection, defaults and overrides.
+
 This section points to the public best-practice motion examples under
 `examples/PSI/best_practice/motion/`.
 

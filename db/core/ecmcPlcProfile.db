@@ -1,0 +1,102 @@
+# Optional PLC timing, published by the low-priority RT logger in microseconds.
+record(bo,"$(P)PLC$(Index2Char)-ProfileEnable") {
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_ENABLE")
+  field(ZNAM,"Off")
+  field(ONAM,"On")
+}
+record(bo,"$(P)PLC$(Index2Char)-ProfileReset") {
+  info(asyn:READBACK,"1")
+  field(DTYP,"asynInt32")
+  field(OUT,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_RESET")
+  field(ZNAM,"Idle")
+  field(ONAM,"Reset")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileCount") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_COUNT")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"0")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileReadAvg") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_READ_AVG")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileReadMax") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_READ_MAX")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileEvalAvg") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_EVAL_AVG")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileEvalMax") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_EVAL_MAX")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileWriteAvg") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_WRITE_AVG")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileWriteMax") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_WRITE_MAX")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileDiagAvg") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_DIAG_AVG")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileDiagMax") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_DIAG_MAX")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileTotalAvg") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_TOTAL_AVG")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}
+record(ai,"$(P)PLC$(Index2Char)-ProfileTotalMax") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT=ecmcRTLog),$(PLC_ID),1)RTLOG_PLC_PROFILE_TOTAL_MAX")
+  field(PINI,"YES")
+  field(SCAN,"I/O Intr")
+  field(PREC,"3")
+  field(EGU,"us")
+}

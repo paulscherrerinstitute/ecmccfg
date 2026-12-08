@@ -1,7 +1,7 @@
 ##############################################################################
 ## Simple example config for a PLC without EtherCAT hardware
 
-require ecmccfg "MASTER_ID=-1,ENG_MODE=1"
+require ecmccfg "MASTER_ID=-1,ENG_MODE=1,ASYN_STAGGER=balanced"
 
 # Load one PLC in master-less mode. No EtherCAT master or slaves are configured.
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/main.plc, INC=.:./cfg/, DESC='Master-less PLC', SAMPLE_RATE_MS=100, PLC_MACROS='DBG='"

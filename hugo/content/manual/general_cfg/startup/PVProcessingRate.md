@@ -39,3 +39,79 @@ The command takes two optional macros:
 ```
 ${SCRIPTEXEC} ${ecmccfg_DIR}setProcHook.cmd "PROC_HOOK=TEST:TRIGG.PROC,T_SMP_HOOK_MS=1"
 ```
+
+## Synchronizing periodic PV publication (asyn groups)
+
+ECMC v11.2.3 introduces optional publication groups in the balanced startup
+scheduler. Pass `ASYN_STAGGER=balanced` to ECMCCFG's `startup.cmd` to
+distribute scalar axis and EtherCAT slave parameters across RT cycles and
+reduce peak callback workload. ECMCCFG defaults to `off`.
+
+To publish related objects in the same RT cycle, assign the same group ID.
+For example, add the following to each of two axis YAML configurations:
+
+```yaml
+axis:
+  id: 1
+  asynGroup: 1000
+```
+
+Use the appropriate unique axis ID in the second file, but retain
+`asynGroup: 1000`. An associated EtherCAT slave can join that same group:
+
+```bash
+${SCRIPTEXEC} ${ecmccfg_DIR}addSlave.cmd, "HW_DESC=EL5042,SLAVE_ID=3,ASYN_GROUP=1000"
+```
+
+The `ASYN_GROUP` macro is also supported by `configureSlave.cmd`.
+
+- Omitted group or `-1`: independent automatic balancing (default).
+- IDs `0` through `2147483647`: explicit shared groups; IDs need not be consecutive.
+- Axes and slaves share the group ID namespace within an IOC.
+- Only eligible scalar parameters with the same sampling period are assigned
+  the same publication phase. Different sampling periods remain unchanged.
+- All remaining objects are still balanced automatically around the combined
+  workload. Very large groups can increase peak callback execution time.
+
+**Asyn group membership is static and cannot be changed at runtime.**
+The startup scheduler assigns publication phases once. Change the YAML or
+slave macro and restart the IOC to change a group. There is no runtime setter
+and no extra cyclic scheduling work. It applies only in balanced mode.
+Cycle-rate parameters, forced refreshes and waveform publication retain their
+existing behavior. This does not change motion execution or EtherCAT process
+data exchange, nor guarantee atomic EPICS record processing or CA delivery.
+
+### Inspecting configured groups
+
+Use the read-only ASCII command to query the configured group of an axis or
+EtherCAT slave:
+
+```text
+GetAsynGroup(ax1)
+GetAsynGroup(ec0.s3)
+```
+
+The result is an integer: for example, 1000 for a configured group or -1 for
+independent automatic balancing. Malformed object paths are rejected.
+The query reports configuration metadata, not object existence, the assigned
+publication phase or whether balanced scheduling is enabled. Changing the
+configuration requires an IOC restart; there is no runtime group setter.
+
+The IOC shell commands `ecmcGrepParam` and `ecmcReport` include the
+`asyn_group` field for axis and slave parameters, including compact reports:
+
+```yaml
+name: ax1.enc.actpos
+asyn_group: 1000
+```
+
+The passive Soft Channel `longin` PVs expose the configured group ID:
+
+- Axis: `$(P)$(AXIS_NAME)-AsynGrpId` (e.g. `TEST:M1-AsynGrpId`).
+- Slave: `$(ECMC_P)AsynGrpId` (e.g. `TEST:m0s003-AsynGrpId`).
+
+They are initialized at IOC startup, not backed by asyn, and have no cyclic
+callbacks. `ecmc_cfg_tool` reads these PVs directly in the expert panels.
+Older IOCs without the PV display unavailable. Treat them as read-only
+metadata: site access security can enforce this; writing a record value or
+changing an environment variable does not change the active schedule.

@@ -21,7 +21,7 @@ the parts that are useful as a reusable motion example:
 ## Startup flow
 
 ```cmd
-require ecmccfg "MASTER_ID=0,ENG_MODE=1"
+require ecmccfg "MASTER_ID=0,ENG_MODE=1,ASYN_STAGGER=balanced"
 ${SCRIPTEXEC} ${ecmccfg_DIR}setRecordUpdateRate.cmd "RATE_MS=1"
 
 epicsEnvSet(MCS2_SLAVE_NUM,15)

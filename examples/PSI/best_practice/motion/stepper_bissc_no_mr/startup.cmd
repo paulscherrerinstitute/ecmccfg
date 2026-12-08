@@ -1,7 +1,7 @@
 ##############################################################################
 ## Example config for EL7041 and EL5042
 
-require ecmccfg "MODE=NO_MR,ENG_MODE=1,EC_RATE=100"
+require ecmccfg "MODE=NO_MR,ENG_MODE=1,EC_RATE=100,ASYN_STAGGER=balanced"
 
 #- ############################################################################
 #- Master0

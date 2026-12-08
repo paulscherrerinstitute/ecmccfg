@@ -66,6 +66,47 @@ def stationary_dwell(rig, positions, allowed=None, seconds=.6):
     wait_checked(rig, held, 'terminal motor state and measured velocity remain stationary', seconds+5, allowed)
 
 
+
+def idle_disable_cycles(rig, axis, enable, stop, wait, *, tolerance, cycles=3,
+                        dwell=.3, clock=time.monotonic, sleep=time.sleep):
+    """Exercise idle STOP/disable without SYNC or RESET masking a stuck DMOV."""
+    origin = rig.get(axis, '-PosAct')
+    axes = tuple(a for a in rig.profile['axes']
+                 if a in ('TR_LO', 'TR_HI', 'CENTERY', 'GAPY'))
+    positions = {a: rig.get(a, '-PosAct') for a in axes}
+
+    def terminal(disabled):
+        for a, position in positions.items():
+            if abs(rig.get(a, '-PosAct')-position) > tolerance:
+                raise AssertionError(a + ': unexpected motion during idle STOP/disable')
+            if rig.get(a, '-ErrId') or rig.get(a, '.SEVR'):
+                raise AssertionError(a + ': unexpected fault during idle STOP/disable')
+        return (motor_idle(rig, axes)
+                and (not disabled or (rig.get(axis, '-EnaAct') == 0
+                                      and rig.get(axis, '-EnaCmd-RB') == 0)))
+
+    wait(lambda: terminal(False), 'initial complete motor state')
+    for index in range(cycles):
+        enable(1)
+        wait(lambda: rig.get(axis, '-EnaAct') == 1
+             and rig.get(axis, '-EnaCmd-RB') == 1 and terminal(False),
+             f'idle enable {index+1} acknowledged')
+        stop()
+        enable(0)
+        wait(lambda: terminal(True), f'idle disable {index+1} completes motor flags')
+        # Repeated STOP and disable on an already disabled axis are intentional.
+        stop()
+        enable(0)
+        end = clock()+dwell
+        while True:
+            if not terminal(True):
+                raise AssertionError(axis + ': terminal flags changed after idle STOP/disable')
+            if clock() >= end:
+                break
+            sleep(.02)
+    return origin
+
+
 def reset_known_errors(rig, allowed):
     # Validate every error before issuing a reset that affects all axes.
     wait_checked(rig, lambda: motor_idle(rig, rig.profile['axes']), 'standstill before known-error reset', 5, allowed)
@@ -306,12 +347,92 @@ def stop_blade_during_virtual(rig, master, blade, interface, step, validate):
         rig.motion_expectation = previous
 
 
+
+def reject_blade_move_during_virtual(rig, blade):
+    """A conflicting motor VAL must not steal the master's external trajectory."""
+    master = 'CENTERY'
+    axes = tuple(rig.profile['axes'])
+    hardware = hasattr(rig, 'validate_target')
+    tolerance = rig.profile.get('tolerance', .015)
+    step = min(rig.profile.get('step', .6), 2.0) if hardware else .6
+    origin = rig.get(master, '-PosAct')
+    direction = 1 if hardware or origin <= 0 else -1
+    target = origin + direction*step
+    expectation = MotionExpectation(rig, master)
+    rejected = expectation.before[blade] - direction*min(.15, step/4)
+    def user(axis, dial):
+        return rig.get(axis, '.OFF') + (-1 if rig.get(axis, '.DIR') else 1)*dial
+    if hardware:
+        rig.validate_target(master, target)
+        rig.validate_target(blade, rejected)
+    else:
+        for a in rig.profile['physical']:
+            if abs(expectation.before[a] + direction*step) >= .8:
+                raise AssertionError('virtual target outside simulation envelope')
+        if abs(rejected) >= .8:
+            raise AssertionError('conflicting target outside simulation envelope')
+    if not rig.client.get(rig.prefix+'SM00-EnaCmd'):
+        raise AssertionError('test requires enabled master/slave state machine')
+    previous = rig.motion_expectation
+    try:
+        if not hardware:
+            rig.put(master, '.VELO', .1)
+        master_complete = rig.start(master, target) if hardware else rig.start_move(master, user(master, target))
+        rig.motion_expectation = expectation
+        def owned():
+            return (rig.get(master, '-Busy') == 1
+                    and all(rig.get(a, '-TrjSrcTyp-RB') == 1
+                            and rig.get(a, '-Blocked') == 1
+                            and rig.get(a, '-EnaAct') == 1
+                            and abs(rig.get(a, '-PosAct')-expectation.before[a]) > .03
+                            for a in rig.profile['physical']))
+        wait_checked(rig, owned, 'active external blade ownership before conflicting VAL', 10)
+        if master_complete.is_set():
+            raise AssertionError('master completed before conflicting command')
+        if abs(target-rig.get(master, '-PosAct')) < 4*tolerance:
+            raise AssertionError('insufficient remaining master travel for conflict test')
+        command = rig.put(blade, '.VAL', user(blade, rejected))
+        if command is None:
+            raise AssertionError('conflicting motor VAL must have a completion callback')
+        rig.trace.append({'action': 'conflicting blade motor VAL during external trajectory',
+                          'blade': blade, 'rejected_dial_target': rejected,
+                          'master_target': target, 'snapshot': rig.snapshot()})
+        def finished():
+            if rig.get(blade, '.LVIO'):
+                raise AssertionError('conflict was rejected by motor limits instead of ownership')
+            if rig.get(master, '-Busy') and abs(target-rig.get(master, '-PosAct')) > 4*tolerance:
+                for a in rig.profile['physical']:
+                    if rig.get(a, '-TrjSrcTyp-RB') != 1 or rig.get(a, '-EnaAct') != 1:
+                        raise AssertionError(a+': external ownership or enable lost during master move')
+            return (master_complete.is_set() and command.is_set()
+                    and motor_idle(rig, axes)
+                    and abs(rig.get(master, '-PosAct')-target) <= tolerance)
+        wait_checked(rig, finished, 'master reaches original target and rejected blade VAL completes', 30)
+        expectation.finish(target)
+        positions = {a: rig.get(a, '-PosAct') for a in rig.profile['physical']}
+        stationary_dwell(rig, positions)
+        if int(rig.get(blade, '.MSTA')) & (1 << 9) or rig.get(blade, '.SEVR'):
+            raise AssertionError(blade+': motor record retains problem/alarm after rejected move')
+        rig.trace.append({'action': 'conflicting blade command completed without disrupting master',
+                          'blade': blade, 'snapshot': rig.snapshot()})
+        rig.motion_expectation = None
+        # No reset, SYNC or STOP before proving that a fresh master move works.
+        rig.move(master, origin)
+        rig.kinematics()
+    finally:
+        rig.motion_expectation = previous
+
+
 class StallCases:
     pass
 
 
 class CoupledStopCases:
-    pass
+    def test_center_reject_lo_external_motor_move(self):
+        reject_blade_move_during_virtual(self.rig, 'TR_LO')
+
+    def test_center_reject_hi_external_motor_move(self):
+        reject_blade_move_during_virtual(self.rig, 'TR_HI')
 
 
 def _stall(axis, trigger):
@@ -327,7 +448,8 @@ def _coupled(master, blade, interface):
 
 
 STALL_NAMES = []
-COUPLED_STOP_NAMES = []
+COUPLED_STOP_NAMES = ['test_center_reject_lo_external_motor_move',
+                      'test_center_reject_hi_external_motor_move']
 for _axis in ('TR_LO', 'TR_HI'):
     for _trigger in ('motor', 'native'):
         _test = _stall(_axis, _trigger)

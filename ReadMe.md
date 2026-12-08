@@ -17,6 +17,41 @@ It checks the existing startup file without introducing another configuration
 language or changing IOC runtime behavior. Run it with
 `./scripts/validate-startup startup.cmd`.
 
+## RT scalar publication staggering (ECMC 11.2.3)
+
+ECMCCFG startup defaults scalar publication staggering to `off`. To opt in
+to balanced staggering, pass `ASYN_STAGGER=balanced` to `startup.cmd`
+(or set the environment variable before loading ECMCCFG):
+
+```iocsh
+epicsEnvSet("ASYN_STAGGER","balanced")
+```
+
+The startup-only planner distributes axis and EtherCAT slave scalar refreshes
+according to group size and configured sampling interval. It does not change
+`T_SMP_MS`, the RT loop period, waveform hooks or per-cycle asyn callback
+dispatch. Related scalar parameters within the same group and sampling
+interval retain a common initial phase; forced updates remain immediate.
+
+Use `ASYN_STAGGER=off` to explicitly disable staggering or
+`ASYN_STAGGER=id-based` for ID-based axis and slave staggering.
+The value `legacy` remains an alias for `id-based`.
+ECMCCFG writes the selected mode to `ECMC_ASYN_STAGGER`, which takes precedence over the experimental
+`ECMC_ASYN_STAGGER_BALANCED`, `ECMC_ASYN_STAGGER_SLAVES` and
+`ECMC_ASYN_STAGGER_AXES` switches. ECMC 11.2.3 RC1 defaults to balanced
+staggering when started without ECMCCFG and with all staggering options unset.
+ECMCCFG rejects unrecognized modes during finalization and exits before starting runtime.
+The `MCU-AsynMode` PV shows the mode configured when `finalize.cmd` runs.
+Use `ecmcReport(0)` to see which mode ECMC applied.
+
+For timing measurements only, set `epicsEnvSet("ECMC_THREAD_ASYN_PROFILE","1")`
+before loading ECMCCFG (and before IOC initialization). This enables collection
+and loads the 48 optional profiling records from `ecmcAsynProfile.db`.
+Without this setting, only the standard thread timing records are loaded.
+Inspect MCU thread execution, asyn dispatch and scalar workload histogram PVs. The planner estimates scalar refresh counts rather
+than actual value-change or callback costs. Waveforms, 1-cycle publication and
+unclassified parameter groups are excluded.
+
 ## [License](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/LICENSE)
 
 This program is free software; you can redistribute it and/or modify
