@@ -71,17 +71,20 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 668
+assert len(tests) == 674, len(tests)
 assert len([t for t in tests if t.id().endswith('.test_master_hold_and_single_disable')]) == 2
 lifecycle = list(make_suite(None, ('open', 'closed'), ('ds402_lifecycle',)))
-assert len(lifecycle) == 10
-assert len({test.id() for test in lifecycle}) == 5
+assert len(lifecycle) == 14
+assert len({test.id() for test in lifecycle}) == 7
 assert {test.loop for test in lifecycle} == {'open', 'closed'}
 assert len([t for t in tests if 'external_motor_move' in t.id()]) == 4
 assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
 independent = list(make_suite(None, ('closed',), ('no_sm',)))
 assert len(independent) == 43
 assert all('.no_sm.Independent' in test.id() for test in independent)
+assert len(list(make_suite(None, ('open', 'closed'), MODULES,
+                           ('test_ds402_comm_loss', 'drive_fault_recovery')))) == 10
+assert not any('drive_fault_recovery' in test.id() for test in independent)
 assert not any('coordinated_motion' in test.id() or 'center_and_gap' in test.id()
                for test in independent)
 ignored_cases = [test for test in tests
@@ -91,7 +94,7 @@ assert {test.loop for test in ignored_cases} == {'open', 'closed'}
 assert {test.loop for test in tests} == {'open', 'closed'}
 assert all(test.rig is None for test in tests)
 assert len(list(make_suite(None, ('closed',), ('limits',)))) == 10
-assert len(list(make_suite(None, ('closed',), ('enable',)))) == 4
+assert len(list(make_suite(None, ('closed',), ('enable',)))) == 7
 assert len(list(make_suite(None, ('closed',), ('brake',)))) == 8
 assert len(list(make_suite(None, ('closed',), ('feedback',)))) == 6
 assert len(list(make_suite(None, ('closed',), ('noise',)))) == 2
