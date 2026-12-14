@@ -150,6 +150,19 @@ class DS402LifecycleTests(ProbeCase):
                 r.assert_stays(lambda: self.disabled()
                                and abs(r.plant.probe_snapshot()['position_mm']-stopped) < .003,
                                'no physical motion while communication is lost', .6)
+            except Exception as error:
+                # Capture the native axis before restoring bus health or
+                # releasing the simulated drive's held enable acknowledgement.
+                evidence = {}
+                for field in ('-ErrId', '-EnaAct', '-EnaCmd-RB', '-Busy',
+                              '-ExeCmd-RB', '-SeqState', '-Stat', '-PosAct',
+                              '-PosSet', '-VelAct', '-InStartup', '-StartupHeld'):
+                    try:
+                        evidence[field] = r.get(a, field)
+                    except Exception as read_error:
+                        evidence[field] = str(read_error)
+                evidence['plant'] = r.plant.probe_snapshot()
+                raise AssertionError(f'{error}\nPROBE before communication restoration: {evidence}') from error
             finally:
                 r.text_command('Cfg.SimSetHealthy(0,1)')
                 r.plant.inject_probe()
