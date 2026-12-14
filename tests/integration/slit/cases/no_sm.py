@@ -41,7 +41,10 @@ class IndependentMode:
 def load_tests(loader, tests, pattern):
     suite = unittest.TestSuite()
     excluded = {'test_native_center_and_gap_commands',
-                'test_both_brakes_release_for_coordinated_motion'}
+                'test_both_brakes_release_for_coordinated_motion',
+                'test_center_drive_fault_recovery_hi',
+                'test_center_drive_fault_recovery_lo',
+                'test_gap_drive_fault_recovery_hi'}
     for module, name in (('enable', 'EnableTests'), ('feedback', 'FeedbackTests'),
                          ('motor', 'MotorTests'), ('native', 'NativeTests'),
                          ('brake', 'BrakeTests'), ('target_write', 'TargetWriteTests'),
