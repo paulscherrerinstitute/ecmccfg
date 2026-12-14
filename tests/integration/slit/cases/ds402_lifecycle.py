@@ -122,3 +122,56 @@ class DS402LifecycleTests(ProbeCase):
                        'no replay after fault reset', .6)
         self.move(-.1)
         self.move(0)
+
+
+    def communication_loss(self, pending):
+        """The simulation health flag affects the whole master, not one slave."""
+        r, a = self.rig, self.axis
+        transport = r.open_text_commands()
+        try:
+            if pending:
+                origin = self.pending_start()
+            else:
+                self.start(.3)
+                r.wait(lambda: r.plant.probe_snapshot()['position_mm'] > .035
+                       and r.get(a, '-Busy') == 1,
+                       'probe moving before master communication loss', 5)
+            try:
+                r.text_command('Cfg.SimSetHealthy(0,0)')
+                r.wait(lambda: r.get(a, '-ErrId') != 0 and self.disabled(),
+                       'master communication loss cancels probe motion and enable', 8)
+                # Invalid encoder data cannot establish physical standstill.
+                r.wait(lambda: r.plant.probe_snapshot()['drive_state'] != 'enabled',
+                       'independent plant observes disabled drive', 5)
+                stopped = r.plant.probe_snapshot()['position_mm']
+                if pending:
+                    self.assertAlmostEqual(stopped, origin, delta=.003)
+                self.assertLess(stopped, .25)
+                r.assert_stays(lambda: self.disabled()
+                               and abs(r.plant.probe_snapshot()['position_mm']-stopped) < .003,
+                               'no physical motion while communication is lost', .6)
+            finally:
+                r.text_command('Cfg.SimSetHealthy(0,1)')
+                r.plant.inject_probe()
+            # Do not STOP, disable or reset before observing recovery:
+            # those commands could conceal an unintended command replay.
+            r.assert_stays(lambda: self.disabled()
+                           and abs(r.plant.probe_snapshot()['position_mm']-stopped) < .003,
+                           'communication restoration must not replay motion', .8)
+            r.reset()
+            r.put(a, '-RstCmd', 1)
+            r.wait(lambda: r.get(a, '-ErrId') == 0
+                   and r.get(a, '-InStartup') == 0 and self.disabled(),
+                   'explicit reset restores probe readiness without enabling', 8)
+            r.assert_stays(lambda: self.disabled() and self.stationary(stopped),
+                           'reset must not replay interrupted motion', .6)
+            self.move(-.1)
+            self.move(0)
+        finally:
+            r.close_text_commands(transport)
+
+    def test_ds402_comm_loss_during_enable(self):
+        self.communication_loss(pending=True)
+
+    def test_ds402_comm_loss_during_motion(self):
+        self.communication_loss(pending=False)
