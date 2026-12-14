@@ -206,29 +206,63 @@ class SafetyTests(unittest.TestCase):
         r.move(axis, origin)
 
     def test_virtual_axis_trip_and_no_replay(self):
+        from slit_recovery import motor_idle, reset_known_errors, stationary_dwell
         r = self.rig
         axis = 'CENTERY'
+        group = AXES + ('CENTERY', 'GAPY')
+        allowed = {a: (0x1432b, 0x1432e, 0x14317, 0x14331)
+                   for a in ('CENTERY', 'GAPY')}
+
+        def phase():
+            return int(r.client.get(r.prefix+'SM00-Stat')) & 0xffff
+
+        def ready(enabled):
+            return (phase() == 0 and motor_idle(r, group)
+                    and all(r.get(a, '-EnaAct') == enabled
+                            and r.get(a, '-EnaCmd-RB') == enabled
+                            and r.get(a, '-TrjSrcTyp-RB') == 0
+                            and r.get(a, '-Blocked') == 0
+                            and r.get(a, '-ErrId') == 0
+                            and r.get(a, '.SEVR') == 0 for a in group))
+
         for _ in range(2):
             origin = r.get(axis, '-PosAct')
             target = origin + (.4 if origin <= 0 else -.4)
             r.put(axis, '.VELO', .12)
-            r.start_move(axis, target)
-            r.wait(lambda: all(abs(r.get(a, '-VelAct')) > .025 for a in AXES),
-                   'both physical axes moving under virtual master', 8)
+            complete = r.start_move(axis, target)
+            r.wait(lambda: all(abs(r.get(a, '-VelAct')) > .025
+                               and r.get(a, '-TrjSrcTyp-RB') == 1 for a in AXES)
+                   and abs(r.get(axis, '-PosAct')-origin) > .07,
+                   'both physical axes travel under virtual master', 8)
             self.command(1, 0)
             r.wait(lambda: self.enabled(set()) and self.feedback() == 1
-                   and all(abs(r.get(a, '-VelAct')) < .005 for a in AXES),
-                   'coordinated trip stops both blades', 12)
+                   and complete.is_set() and motor_idle(r, group)
+                   and all(r.get(a, '-TrjSrcTyp-RB') == 0 for a in AXES),
+                   'coordinated trip terminates group motion', 12)
             stopped = {a: r.plant.physical_position(a) for a in AXES}
             self.assertGreater(abs(r.get(axis, '-PosAct') - target), .03)
+            stationary_dwell(r, stopped, allowed)
             self.command(1, 1)
             r.assert_stays(lambda: self.enabled(set())
+                           and motor_idle(r, group)
                            and all(abs(r.plant.physical_position(a) - stopped[a]) < .015
                                    for a in AXES),
                            'release alone cannot replay virtual motion', .6)
-            r.reset()
-            r.move(axis, origin)
+            # Explicit recovery, after the unassisted termination and no-replay
+            # assertions. Clear stale master enable requests and motor alarms
+            # using the same recovery contract as the coupled STOP tests.
             self.assertEqual(r.stop_all(), [])
+            reset_known_errors(r, allowed)
+            r.wait(lambda: ready(0), 'group reset and ownership released', 12)
+            for a in group:
+                r.sync_motor_record(a)
+            r.put(axis, '-EnaCmd', 1)
+            r.wait(lambda: ready(1), 'all master and slave drives enabled before recovery', 12)
+            self.assertGreater(abs(r.get(axis, '-PosAct')-origin), .04)
+            r.move(axis, origin)
+            r.kinematics()
+            self.assertEqual(r.stop_all(), [])
+            r.wait(lambda: ready(0), 'group disabled before next trip', 12)
 
     def test_probe_isolation_during_trip(self):
         r = self.rig
