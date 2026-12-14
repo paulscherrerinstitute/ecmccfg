@@ -71,10 +71,13 @@ def check_publication(owner, keys, publish, status_key):
         publish(values)
         assert events == list(values.items())
         events.clear()
-        clock.now += .11
+        clock.now += .51
+        for key in keys:
+            publish(values)
+            assert events == [(key, values[key])]
+            events.clear()
         publish(values)
-        assert events == list(values.items())
-        events.clear()
+        assert not events
         owner.pvs[keys[0]].connected = False
         try: publish(values)
         except RuntimeError: pass
@@ -110,5 +113,5 @@ probe_keys = ('positive', 'negative', 'positive_time', 'negative_time', 'status'
 check_publication(probe_axis, probe_keys,
                   lambda values: probe_axis.publish(('drive', SimpleNamespace(**values))),
                   'status')
-assert len(drive_writes) == 10 and set(drive_writes) == {'drive'}
+assert len(drive_writes) == 10 + len(probe_keys) and set(drive_writes) == {'drive'}
 print('Auxiliary publication: initial and periodic refresh, changed values, latch ordering, connection/access checks, synchronous failure and retry passed.')
