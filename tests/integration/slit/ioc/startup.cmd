@@ -67,3 +67,11 @@ dbLoadRecords("./dynamic-limits-plc.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT
 
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/communication_test.plc,PLC_ID=2,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1,PLC_DIAG=1"
 dbLoadRecords("./communication-test.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")
+
+# Optional simulation plugins; no require or extra I/O in the default fixture.
+ecmcIf("${ENABLE_SAFETY_PLUGIN=0}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_safety.cmd
+ecmcEndIf()
+ecmcIf("${ENABLE_DAQ_PLUGIN=0}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_daq.cmd
+ecmcEndIf()
