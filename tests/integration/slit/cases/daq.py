@@ -1,5 +1,7 @@
 """Opt-in DAQ 2.0.4 cycle-snapshot acceptance tests (SIM only)."""
 import math
+import threading
+import time
 import unittest
 
 ARRAYS = {'Motion': (100, 101), 'Hardware': (200, 201)}
@@ -24,6 +26,10 @@ class DAQSession:
         raw = self.client.pv(name).get(use_monitor=False, timeout=self.client.timeout)
         if raw is None:
             raise AssertionError('missing DAQ waveform: ' + name)
+        return self.decode(array, raw)
+
+    @staticmethod
+    def decode(array, raw):
         data = tuple(float(v) for v in raw)
         expected = (ARRAYS[array][0], 10, 2, -1, ARRAYS[array][1], 12, 2, -1)
         if (len(data) != 14 or not all(math.isfinite(v) for v in data)
@@ -103,7 +109,6 @@ class DAQTests(unittest.TestCase):
             for _ in range(2):
                 d.enable(array, 0)
                 # Drain any already queued asyn waveform callbacks.
-                import time
                 time.sleep(.3)
                 frozen = d.frame(array)
                 d.fresh(other, d.frame(other))
@@ -135,18 +140,53 @@ class DAQTests(unittest.TestCase):
 
     def test_timestamp_and_channel_coherence(self):
         r, d = self.rig, self.daq
-        # Match actual embedded timestamps, not CA read times.
-        # Poll the latest frames; publication is independent for each array.
-        import time
-        motion, hardware = {}, {}
-        deadline = time.monotonic()+5
-        matched = set()
-        while time.monotonic() < deadline and len(matched) < 3:
-            r.plant.check()
-            for array, cache in (('Motion', motion), ('Hardware', hardware)):
-                frame = d.frame(array)
-                cache[int(frame[1])] = frame
-            matched.update(motion.keys() & hardware.keys())
-            time.sleep(.005)
-        self.assertGreaterEqual(len(matched), 3, 'DAQ arrays must share cycle timestamps')
-        r.trace.append({'action': 'DAQ matched timestamps', 'count': len(matched)})
+        # CA may coalesce events independently for each waveform. Subscribe
+        # concurrently and compare the embedded cycle timestamps, not arrival
+        # times. Missing events are permissible, unequal timestamps are never
+        # treated as matched. No synchronous CA reads in the callback.
+        lock = threading.Lock()
+        seen = {array: set() for array in ARRAYS}
+        invalid = []
+        subscriptions = []
+
+        def observe(array, value):
+            try:
+                frame = d.decode(array, value)
+                with lock:
+                    seen[array].add(int(frame[1]))
+            except Exception as error:
+                with lock:
+                    if not invalid:
+                        invalid.append(f'{array}: {error}')
+
+        def subscribe(array):
+            # Separate temporary monitors, leaving Client's polling PVs alone.
+            pv = r.client.factory(d.name(array, 'DataAct'), auto_monitor=True)
+            subscriptions.append((pv, None))
+            self.assertTrue(pv.wait_for_connection(timeout=r.client.timeout))
+            index = pv.add_callback(
+                lambda value=None, **kw: observe(array, value))
+            subscriptions[-1] = (pv, index)
+
+        try:
+            for array in ARRAYS:
+                subscribe(array)
+            deadline = time.monotonic()+10
+            while time.monotonic() < deadline:
+                r.plant.check()
+                with lock:
+                    self.assertFalse(invalid, str(invalid))
+                    counts = {name: len(stamps) for name, stamps in seen.items()}
+                    matched = seen['Motion'] & seen['Hardware']
+                if len(matched) >= 3:
+                    break
+                time.sleep(.05)
+            r.trace.append({'action': 'DAQ matched timestamps',
+                            'count': len(matched), 'received_unique': counts})
+            self.assertGreaterEqual(len(matched), 3,
+                                    f'DAQ arrays must share cycle timestamps; received {counts}')
+        finally:
+            for pv, index in subscriptions:
+                if index is not None:
+                    pv.remove_callback(index)
+                pv.disconnect()
