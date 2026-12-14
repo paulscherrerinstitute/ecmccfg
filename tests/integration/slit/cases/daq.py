@@ -23,10 +23,14 @@ class DAQSession:
 
     def frame(self, array):
         name = self.name(array, 'DataAct')
-        raw = self.client.pv(name).get(use_monitor=False, timeout=self.client.timeout)
-        if raw is None:
-            raise AssertionError('missing DAQ waveform: ' + name)
-        return self.decode(array, raw)
+        pv = self.client.pv(name)
+        for _ in range(2):
+            raw = pv.get(use_monitor=False, timeout=self.client.timeout)
+            if raw is not None:
+                return self.decode(array, raw)
+            if not pv.connected:
+                break
+        raise AssertionError(f'missing DAQ waveform: {name}, connected={pv.connected}')
 
     @staticmethod
     def decode(array, raw):
@@ -160,13 +164,15 @@ class DAQTests(unittest.TestCase):
                         invalid.append(f'{array}: {error}')
 
         def subscribe(array):
-            # Separate temporary monitors, leaving Client's polling PVs alone.
-            pv = r.client.factory(d.name(array, 'DataAct'), auto_monitor=True)
-            subscriptions.append((pv, None))
-            self.assertTrue(pv.wait_for_connection(timeout=r.client.timeout))
+            # Reuse the Client-owned channel. A second PV object may share
+            # the underlying CA channel; disconnecting it can break polling.
+            pv = r.client.pv(d.name(array, 'DataAct'))
+            previous = pv.auto_monitor
+            subscriptions.append((pv, None, previous))
+            pv.auto_monitor = True
             index = pv.add_callback(
                 lambda value=None, **kw: observe(array, value))
-            subscriptions[-1] = (pv, index)
+            subscriptions[-1] = (pv, index, previous)
 
         try:
             for array in ARRAYS:
@@ -186,7 +192,8 @@ class DAQTests(unittest.TestCase):
             self.assertGreaterEqual(len(matched), 3,
                                     f'DAQ arrays must share cycle timestamps; received {counts}')
         finally:
-            for pv, index in subscriptions:
+            for pv, index, previous in subscriptions:
                 if index is not None:
                     pv.remove_callback(index)
-                pv.disconnect()
+                pv.auto_monitor = previous
+                # Client.close() owns channel teardown at suite exit.
