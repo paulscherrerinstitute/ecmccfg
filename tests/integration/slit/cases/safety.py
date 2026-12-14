@@ -75,23 +75,51 @@ class SafetyTests(unittest.TestCase):
         r = self.rig
         axis = 'TR_LO'
         self.command(2, 0)
-        # 0.05 configured limit, 95% trajectory clamp.
-        r.put(axis, '.VELO', .15)
+        # 0.5 mm/s monitor, 0.475 mm/s trajectory clamp.
+        # Long enough to reach the clamp within the +/-1 mm soft limits.
         origin = r.get(axis, '-PosAct')
-        target = origin + (.2 if origin <= 0 else -.2)
+        target = origin + (.8 if origin <= 0 else -.8)
+        r.put(axis, '.VELO', .8)
         r.start_move(axis, target)
-        r.wait(lambda: abs(r.get(axis, '-VelAct')) > .025,
-               'limited motion starts', 8)
+        r.wait(lambda: abs(r.get(axis, '-VelAct')) > .30,
+               'limited motion reaches useful speed', 8)
         r.assert_stays(lambda: r.get(axis, '-EnaAct') == 1
                        and r.get(axis, '-ErrId') == 0
-                       and abs(r.get(axis, '-VelAct')) <= .052,
-                       'active velocity limit bounds actual speed', .6)
-        self.command(2, 1)
-        r.wait(lambda: abs(r.get(axis, '-VelAct')) > .065,
-               'speed recovers after limit released', 5)
+                       and abs(r.get(axis, '-VelAct')) <= .5,
+                       'limited motion remains enabled below monitor threshold', .3)
         r.wait(lambda: not r.get(axis, '-Busy')
                and abs(r.get(axis, '-PosAct') - target) < .015,
-               'released move reaches target', 12)
+               'limited move reaches target', 12)
+        self.command(2, 1)
+        r.start_move(axis, origin)
+        r.wait(lambda: abs(r.get(axis, '-VelAct')) > .55,
+               'fresh move exceeds former limit after release', 8)
+        r.wait(lambda: not r.get(axis, '-Busy')
+               and abs(r.get(axis, '-PosAct') - origin) < .015,
+               'unrestricted return completes', 12)
+
+    def test_overspeed_trip(self):
+        r = self.rig
+        axis = 'TR_LO'
+        origin = r.get(axis, '-PosAct')
+        target = origin + (.9 if origin <= 0 else -.9)
+        r.put(axis, '.VELO', .8)
+        r.start_move(axis, target)
+        r.wait(lambda: abs(r.get(axis, '-VelAct')) > .6
+               and r.get(axis, '-EnaAct') == 1,
+               'unrestricted motion above safety threshold', 8)
+        self.command(2, 0)
+        r.wait(lambda: self.enabled(set()) and not r.get(axis, '-EnaCmd-RB')
+               and self.feedback() == 1,
+               'overspeed disables drive and reaches standstill', 10)
+        stopped = r.get(axis, '-PosAct')
+        self.assertGreater(abs(stopped - target), .03)
+        self.command(2, 1)
+        r.assert_stays(lambda: self.enabled(set())
+                       and abs(r.get(axis, '-PosAct') - stopped) < .015,
+                       'limit release alone cannot replay aborted move', .5)
+        r.reset()
+        r.move(axis, origin)
 
     def test_virtual_axis_trip_and_no_replay(self):
         r = self.rig
