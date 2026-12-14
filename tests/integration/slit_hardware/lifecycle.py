@@ -13,6 +13,9 @@ NAMES = (
     'test_pending_lo_stop_reset',
     'test_pending_hi_stop_reset',
     'test_pending_gap_disable',
+    'test_pending_gap_stop',
+    'test_pending_hi_stop',
+    'test_master_finite_auto_disable',
     'test_master_hold_and_single_disable',
 )
 
@@ -86,7 +89,9 @@ class LifecycleTests(unittest.TestCase):
                     return (motor_idle(rig, axes)
                             and (not disable or
                                  (rig.get(axis, '-EnaAct') == 0
-                                  and rig.get(axis, '-EnaCmd-RB') == 0))
+                                  and rig.get(axis, '-EnaCmd-RB') == 0
+                                  and (axis not in rig.profile['physical']
+                                       or not rig.drive_enable_commanded(axis))))
                             and (not disable or axis in rig.profile['physical']
                                  or self.group_released()))
                 rig.wait(terminal, axis+' cancelled pending request reaches standstill', 10)
@@ -132,10 +137,20 @@ class LifecycleTests(unittest.TestCase):
                         and rig.get(a, '-TrjSrcTyp-RB') == 0
                         for a in rig.profile['axes']))
 
+    def test_pending_gap_stop(self): self.cancel('GAPY', repeats=3)
+    def test_pending_hi_stop(self): self.cancel('TR_HI', repeats=3)
+
     def test_pending_gap_disable(self):
         self.cancel('GAPY', disable=True, repeats=3)
 
     def test_master_hold_and_single_disable(self):
+        self.master_hold(-1)
+
+    def test_master_finite_auto_disable(self):
+        # Below the default 10 s state-machine watchdog.
+        self.master_hold(6)
+
+    def master_hold(self, delay):
         rig = self.rig
         axes = tuple(rig.profile['axes'])
         step = rig.profile['step']/2
@@ -147,8 +162,8 @@ class LifecycleTests(unittest.TestCase):
             for axis in ('CENTERY', 'GAPY'):
                 number = rig.profile['axes'][axis]
                 saved[number] = rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True)
-                rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},-1)')
-                self.assertEqual(rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True), -1)
+                rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{delay})')
+                self.assertEqual(rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True), delay)
             def ready():
                 rig.healthy()
                 return (int(rig.read('SM00-Stat')) & 0xffff in (8, 16, 32)
@@ -190,8 +205,14 @@ class LifecycleTests(unittest.TestCase):
                     complete = rig.start(axis, target, retained_master=True)
                     rig.finish(axis, target, complete, retained_master=True)
                     rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER after move')
-                    if target == origin+step:
+                    if delay > 0:
+                        hold(lambda: ready() and master_stationary(rig, check_velocity=False), 4)
+                        rig.wait(self.group_released, 'timer releases both masters and blades', 5)
+                        hold(self.group_released, .6)
+                    elif target == origin+step:
                         hold(lambda: ready() and master_stationary(rig, check_velocity=False), 12)
+                if delay > 0:
+                    continue
                 rig.native_put(axis, '-EnaCmd', 0)
                 rig.wait(self.group_released, 'one master disable releases entire group', 15)
                 hold(self.group_released, .6)

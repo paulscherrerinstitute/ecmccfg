@@ -4,6 +4,29 @@ from slit_motion_checks import observe_motion
 
 
 class SyncTests(SlitCase):
+    def test_slave_drive_fault_during_master_motion(self):
+        r = self.rig
+        r.start_move('CENTERY', .7)
+        r.wait(lambda: r.get('CENTERY', '-Busy') and all(
+            r.get(a, '-TrjSrcTyp-RB') and r.get(a, '-PosAct') > .06
+            for a in r.profile['physical']), 'both slaves following CENTERY', 5)
+        r.plant.inject('TR_HI', drive_fault=True)
+        r.fault_stopped('TR_HI', 0x1460E)
+        r.wait(lambda: all(not r.get(a, '-Busy') for a in r.names),
+               'slave drive fault stops coordinated motion', 8)
+        stopped = {a: r.plant.physical_position(a) for a in r.profile['physical']}
+        self.assertLess(stopped['TR_HI'], .65)
+        r.plant.inject('TR_HI', drive_fault=False)
+
+        def stationary():
+            return all(not r.get(a, '-Busy') and abs(r.plant.physical_position(a)-p) < .003
+                       for a, p in stopped.items())
+        r.assert_stays(lambda: stationary() and r.get('TR_HI', '-ErrId') == 0x1460E,
+                       'drive fault remains latched', .5)
+        r.reset()
+        r.assert_stays(stationary, 'reset cannot resume coordinated move', .6)
+        r.move('CENTERY', 0)
+
     def test_slave_feedback_fault_stops_master_motion(self):
         if self.loop != 'closed':
             self.skipTest('requires primary EL5042 feedback')

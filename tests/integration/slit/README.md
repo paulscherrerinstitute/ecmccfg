@@ -1164,3 +1164,19 @@ To inspect the driver ordering, select one loop and enable the opt-in trace:
 The IOC log includes `move entry`, `stop entry`, and `poll entry`.
 A passing test checks completion and recovery. The trace is needed to
 establish whether that run sent STOP before the poller saw the move.
+
+### Pending commands and DS402 recovery
+
+Preview both loops without connecting to the IOC.
+
+```sh
+python3 tests/integration/slit/run.py --test pending_ --test ds402_lifecycle --test slave_drive_fault --test master_finite_auto_disable --test master_hold_and_single_disable
+```
+
+The independent EL7062 PROBE holds acknowledgement before introducing a
+drive fault. The coordinated blade fault uses the simulated TR_HI stepper.
+Startup fault isolation is covered separately by startup_check.py.
+The read-only observer also supports `--fixture sim --prefix SIMSLIT:`
+for PROBE events during enable or motion. A simulated drive fault does
+not invalidate the EtherCAT master. For true master loss use the offline
+ecmc drive harness. See the hardware slit README for observation criteria.

@@ -71,11 +71,11 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 650
+assert len(tests) == 664
 assert len([t for t in tests if t.id().endswith('.test_master_hold_and_single_disable')]) == 2
 lifecycle = list(make_suite(None, ('open', 'closed'), ('ds402_lifecycle',)))
-assert len(lifecycle) == 8
-assert len({test.id() for test in lifecycle}) == 4
+assert len(lifecycle) == 10
+assert len({test.id() for test in lifecycle}) == 5
 assert {test.loop for test in lifecycle} == {'open', 'closed'}
 assert len([t for t in tests if 'external_motor_move' in t.id()]) == 4
 assert len(list(make_suite(None, ('open', 'closed'), ('virtual',)))) == 8
@@ -111,7 +111,7 @@ assert len(list(make_suite(None, ('closed',), ('sampler',)))) == 3
 assert len(list(make_suite(None, ('closed',), ('plc_communication',)))) == 3
 assert len(list(make_suite(None, ('closed',), ('randomized',)))) == 3
 assert len(list(make_suite(None, ('closed',), ('motor_compliance',)))) == 19
-assert len(list(make_suite(None, ('closed',), ('enable_ownership',)))) == 7
+assert len(list(make_suite(None, ('closed',), ('enable_ownership',)))) == 12
 
 
 single = list(make_suite(None, ('open',), ('homing',), ('test_native_sequence_15',)))

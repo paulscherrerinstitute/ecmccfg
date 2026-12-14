@@ -264,6 +264,13 @@ class EnableOwnershipTests(SlitCase):
                 origin = self.positions()
 
     def test_master_hold_and_single_disable(self):
+        self.master_hold(-1)
+
+    def test_master_finite_auto_disable(self):
+        # Below the default 10 s state-machine watchdog.
+        self.master_hold(6)
+
+    def master_hold(self, delay):
         rig = self.rig
         self.initial()
         transport = rig.open_text_commands()
@@ -272,8 +279,8 @@ class EnableOwnershipTests(SlitCase):
             for axis in VIRTUAL:
                 number = rig.profile['axes'][axis]
                 saved[number] = rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True)
-                rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},-1)')
-                self.assertEqual(rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True), -1)
+                rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{delay})')
+                self.assertEqual(rig.text_command(f'GetAxisAutoDisableAfterTime({number})', query=True), delay)
             def ready():
                 self.healthy()
                 for axis in AXES:
@@ -290,6 +297,13 @@ class EnableOwnershipTests(SlitCase):
                     return (ready() and master_stationary(rig, check_velocity=False)
                             and all(abs(rig.get(a, '-PosAct')-p) < .015
                                     for a, p in held.items()))
+                if delay > 0:
+                    rig.assert_stays(holding, 'external slaves stay Busy until timer expires', 4)
+                    self.wait_idle(self.positions(), set(), 'timer releases both masters and blades')
+                    rig.move(axis, origin)
+                    rig.wait(lambda: ready() and master_stationary(rig), 'fresh move after timed release', 10)
+                    self.wait_idle(self.positions(), set(), 'timed release after return move')
+                    continue
                 rig.assert_stays(holding, 'enabled MASTER beyond default timeout', 12)
                 rig.move(axis, origin-.15)
                 rig.wait(lambda: ready() and master_stationary(rig), 'ready MASTER after move', 10)
@@ -318,3 +332,54 @@ class EnableOwnershipTests(SlitCase):
                         rig.text_command(f'Cfg.SetAxisAutoDisableAfterTime({number},{value:g})')
                 finally:
                     rig.close_text_commands(transport)
+
+    def pending_master(self, axis, disable):
+        r = self.rig
+        positions = self.initial()
+        origin = r.get(axis, '-PosAct')
+        self.assertFalse(r.get(axis, '-AutoExecuteOnTargetPos-RB'))
+        r.plant.inject('TR_HI', acknowledge_enable=False)
+        try:
+            for suffix, value in (('-ExeCmd', 0), ('-MtnCmd', 3), ('-MtnCmdData', 0),
+                                  ('-TgtVelCmd', .2), ('-TgtPosCmd', origin+.2)):
+                r.put(axis, suffix, value)
+            r.client.put(r.name(axis, '-ExeCmd'), 1, wait=False, notify=False)
+
+            def pending():
+                word = int(r.get(axis, '-Stat'))
+                required = (1 << 3) | (1 << 22)  # Busy and GlobalBusy
+                return (self.healthy() and word & required == required
+                        and not word & (1 << 21)  # no local trajectory
+                        and r.get('TR_HI', '-EnaCmd-RB') and not r.get('TR_HI', '-EnaAct'))
+            r.wait(pending, 'master waiting for TR_HI acknowledgement', 2)
+            for blade, pos in positions.items():
+                self.assertAlmostEqual(r.plant.physical_position(blade), pos, delta=.003)
+            if disable:
+                self.enable(axis, 'native', 0)
+            else:
+                r.put(axis, '.STOP', 1)
+            r.wait(lambda: not r.get(axis, '-Busy'), 'pending master cancelled', 3)
+        finally:
+            r.plant.inject('TR_HI', acknowledge_enable=True)
+        def cancelled():
+            return (self.healthy() and not r.get(axis, '-Busy')
+                    and abs(r.get(axis, '-PosAct')-origin) < .015
+                    and all(abs(r.plant.physical_position(a)-p) < .003
+                            for a, p in positions.items()))
+        r.assert_stays(cancelled, 'restored acknowledgement must not replay move', .6)
+        if disable:
+            self.wait_idle(positions, set(), 'disable releases master ownership')
+        r.move(axis, origin-.1)
+        r.move(axis, origin)
+
+    def test_pending_center_stop(self):
+        self.pending_master('CENTERY', False)
+
+    def test_pending_center_disable(self):
+        self.pending_master('CENTERY', True)
+
+    def test_pending_gap_stop(self):
+        self.pending_master('GAPY', False)
+
+    def test_pending_gap_disable(self):
+        self.pending_master('GAPY', True)

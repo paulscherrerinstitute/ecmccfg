@@ -607,7 +607,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 136)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 139)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)
@@ -665,7 +665,7 @@ class HardwareRunnerTests(unittest.TestCase):
         # Keep executing all established cases; check new default selection
         # separately rather than pretending this fake models the new tests.
         self.assertIn('motor_compliance', run.DEFAULT_GROUPS)
-        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 122)
+        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 125)
         groups = tuple(g for g in run.DEFAULT_GROUPS if g not in ('motor_compliance', 'lifecycle'))
         code, report, xml = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)

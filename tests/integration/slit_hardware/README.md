@@ -106,7 +106,7 @@ the profile's physical envelope. Native soft limits must be enabled. The state
 machine must already be enabled. Zero-reference preparation and the encoder-power group require Startup configuration
 mode with Force ON released and encoder power control enabled.
 
-The default run contains 112 live hardware cases, including the eight motor compliance cases. The EtherCAT status check runs first, followed by the idle and kinematics check and the SDO readback.
+The default run contains 125 live hardware cases, including the eight motor compliance cases. The EtherCAT status check runs first, followed by the idle and kinematics check and the SDO readback.
 Full-stroke homing and soft-limit reconfiguration remain opt-in. The motor_compliance group runs by default; select it separately with --case motor_compliance. To select
 individual groups:
 
@@ -465,3 +465,33 @@ python3 tests/integration/slit_hardware/run.py --case lifecycle --prefix HWSLIT:
 ```
 
 The first command lists the plan without EPICS writes. The second requires the dedicated hardware fixture, normal preflight and an authorized operator. The cases require an observable Busy=1 / EnaAct=0 pending start; a missed phase is a test failure, not proof of cancellation. Travel remains within half the configured test step from the preflighted origin. No physical faults are injected. Reset is exercised only on an otherwise healthy stationary axis. Existing hardware cleanup and fail-fast behavior remain active.
+
+### DS402 and group recovery
+
+Use the mixed-drive profile for the ED7062 on TR_HI. Preview the bounded
+lifecycle cases with the following command. The normal hardware runner
+requires an explicit prefix and `--run` for live motion.
+
+```sh
+python3 tests/integration/slit_hardware/run.py --case lifecycle --profile tests/integration/slit_hardware/profile_ds402.json
+```
+
+The six-second timer test checks retained external Busy for four seconds,
+then waits for automatic release and repeats motion. The indefinite hold
+test checks manual release after twelve seconds. Pending cancellation tests
+require positive evidence that the trajectory has not started.
+
+For independently occurring interruptions, the standalone observer only
+reads PVs. It issues no motion commands, resets or bus changes.
+
+```sh
+python3 tests/integration/slit_ds402_observe.py --fixture hardware --prefix HWSLIT: --event fault --phase master
+```
+
+Choose `bus` or `fault` and `enable`, `motion` or `master`. Master mode
+requires TR_HI following a busy virtual axis. A missing transition, CA
+failure or failure to observe recovery before timeout fails the check.
+The observer requires a disabled standstill and one second of no replay
+after recovery. CA polling can miss short events. Use the offline ecmc
+drive tests for cycle-level master validity and startup fault injection.
+The normal hardware runner still rejects an unhealthy bus or initial fault.

@@ -104,3 +104,21 @@ class DS402LifecycleTests(ProbeCase):
                 r.assert_stays(lambda: self.stationary(stopped) and self.disabled(),
                                'reset alone must not replay old move', .5)
                 self.move(0)
+
+    def test_ds402_fault_during_auto_enable(self):
+        r, a = self.rig, self.axis
+        origin = self.pending_start()
+        r.plant.inject_probe(persistent_fault=True, hold_enable=True)
+        r.wait(lambda: r.get(a, '-ErrId') == 0x14655 and self.disabled(),
+               'fault takes precedence over pending switch-on', 5)
+        r.plant.inject_probe()
+        r.assert_stays(lambda: self.disabled() and self.stationary(origin)
+                       and r.get(a, '-ErrId') == 0x14655,
+                       'restoring feedback cannot resume the queued move', .6)
+        r.put(a, '-RstCmd', 1)
+        r.wait(lambda: not r.get(a, '-ErrId') and self.disabled(),
+               'reset clears DS402 fault without enabling', 5)
+        r.assert_stays(lambda: self.disabled() and self.stationary(origin),
+                       'no replay after fault reset', .6)
+        self.move(-.1)
+        self.move(0)
