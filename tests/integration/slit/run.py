@@ -114,7 +114,7 @@ def main(argv=None):
     parser.add_argument('--prefix', help='IOC prefix including trailing colon, e.g. c6025a-08:')
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG, help='dedicated simulation IOC directory (default: adjacent ioc/)')
     parser.add_argument('--loop', choices=('open', 'closed', 'both'), default='both')
-    parser.add_argument('--case', choices=MODULES, action='append', help='select modules; repeatable')
+    parser.add_argument('--case', choices=MODULES + ('safety',), action='append', help='select modules; repeatable')
     parser.add_argument('--test', action='append', default=[],
                         help='select test ID/name containing this substring; repeatable (OR)')
     parser.add_argument('--run', action='store_true', help='connect, start the coupled plant and execute motion/fault tests')
