@@ -139,7 +139,7 @@ QTabBar::tab:selected { background: #ffffff; color: #1b3652; border-bottom-color
       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
      </property>
      <property name="channel" stdset="0">
-      <string>$(IOC):m$(MasterID)s$(SlaveID)-Drv01-PosAct</string>
+      <string>$(IOC):m$(MasterID)s$(SlaveID)-Enc01-PosAct</string>
      </property>
      <property name="colorMode">
       <enum>caLineEdit::Default</enum>
@@ -176,7 +176,7 @@ QTabBar::tab:selected { background: #ffffff; color: #1b3652; border-bottom-color
       <string>ecmcGraph_v1.ui</string>
      </property>
      <property name="args">
-      <string>IOC=$(IOC),TITLE=m$(MasterID)s$(SlaveID): CD02 actual position,PV=$(IOC):m$(MasterID)s$(SlaveID)-Drv01-PosAct</string>
+      <string>IOC=$(IOC),TITLE=m$(MasterID)s$(SlaveID): CD02 actual position,PV=$(IOC):m$(MasterID)s$(SlaveID)-Enc01-PosAct</string>
      </property>
     </widget>
     <widget class="QLabel" name="label4">

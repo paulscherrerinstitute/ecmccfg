@@ -13,13 +13,17 @@ file "ecmc_ESI_ai.template" {
     pattern { REC_NAME, DESC , SRC_NAME, DTYP}
 #        {"Drv01-Stat", "Statusword", "driveStatus01", "asynInt32"}
         {"Drv01-ModesOpDisplay", "Modes of operation display", "modesOpDisplay01", "asynInt32"}
-#        {"Drv01-PosAct", "Position actual value", "positionActual01", "asynInt32"}
         {"Drv01-TrqAct", "Torque actual value", "torqueActual01", "asynInt32"}
         {"Drv01-ErrCode", "Error code", "errorCode01", "asynInt32"}
         {"Drv01-BIs", "Digital Inputs", "binaryInputArray01", "asynInt32"}
         {"Tp01-Stat", "Touch Probe Status", "touchProbeStatus01", "asynInt32"}
         {"Tp01-Pos", "Touch Probe 1 Position Positive Value", "touchProbePosition01", "asynInt32"}
         {"Drv01-VelAct", "Velocity Actual Value", "velocityActual01", "asynInt32"}
+}
+
+file "ecmc_ESI_ai.template" {
+    pattern { REC_NAME, DESC, SRC_NAME, DTYP, EGU }
+        {"Enc01-PosAct", "Position actual value", "positionActual01", "asynInt32", "RAW"}
 }
 
 file "ecmc_ESI_ao.template" {
