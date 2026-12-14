@@ -5,10 +5,46 @@ import ds402
 import touch_probe
 
 
+class FeedbackPublisher:
+    """Confirm changed auxiliary inputs; periodically refresh the full image.
+
+    The plant owns these input PVs. A refresh also repairs an unchanged
+    value after a transient reconnect. Never cache a failed write.
+    """
+    def __init__(self, timeout, refresh_seconds=.1):
+        self.timeout = timeout
+        self.refresh_seconds = refresh_seconds
+        self.confirmed = {}
+        self.last_refresh = None
+
+    def publish(self, pvs, values, status_keys):
+        now = time.monotonic()
+        # Force the payload ahead of any status transition, even if the
+        # numerical latch value happens to equal the previous capture.
+        refresh = (self.last_refresh is None
+                   or now - self.last_refresh >= self.refresh_seconds
+                   or any(self.confirmed.get(key) != value
+                          for key, value in values if key in status_keys))
+        for key, value in values:
+            pv = pvs[key]
+            if not pv.connected or not pv.write_access:
+                raise RuntimeError('auxiliary feedback unavailable: ' + pv.pvname)
+            if not refresh and self.confirmed.get(key) == value:
+                continue
+            result = pv.put(value, wait=True, timeout=self.timeout)
+            if result != 1:
+                raise RuntimeError(f'auxiliary feedback write failed: {pv.pvname}, '
+                                   f'value={value}, result={result!r}')
+            self.confirmed[key] = value
+        if refresh:
+            self.last_refresh = now
+
+
 class IndexEncoders:
     """Blade-coupled EL5102 latch and EL7062 touch-probe index inputs."""
     def __init__(self, config, prefix, factory, timeout):
         self.config, self.timeout, self.pvs, self.owned = config, timeout, {}, []
+        self.publisher = FeedbackPublisher(timeout)
         self.probe = touch_probe.Model()
         self.el5102_armed = self.el5102_stored = False
         self.el5102_latch = 0
@@ -101,16 +137,10 @@ class IndexEncoders:
 
     def publish(self, feedback):
         # Latch payload precedes the status flag, matching PDO-cycle semantics.
-        for key in ('old_position', 'old_latch', 'new_position', 'new_latch',
-                    'old_status', 'new_status'):
-            pv = self.pvs[key]
-            if not pv.connected:
-                raise RuntimeError('index encoder feedback PV disconnected: ' + pv.pvname)
-            value = feedback[key]
-            result = pv.put(value, wait=True, timeout=self.timeout)
-            if result != 1:
-                raise RuntimeError(f'index encoder feedback write failed: {pv.pvname}, '
-                                   f'value={value}, result={result!r}, timeout={self.timeout}s')
+        keys = ('old_position', 'old_latch', 'new_position', 'new_latch',
+                'old_status', 'new_status')
+        self.publisher.publish(self.pvs, [(key, feedback[key]) for key in keys],
+                               ('old_status', 'new_status'))
 
     def snapshot(self):
         return {'el5102_stored': self.el5102_stored,
@@ -129,6 +159,7 @@ class IndexEncoders:
 class ProbeAxis:
     def __init__(self, config, prefix, factory, timeout):
         self.config, self.timeout = config, timeout
+        self.publisher = FeedbackPublisher(timeout)
         self.io = ds402.EpicsIO(prefix, 0, config['slave'], '01', timeout, factory)
         self.io.mode = 'csv'
         self.pvs, self.owned = {}, []
@@ -210,10 +241,9 @@ class ProbeAxis:
         self.io.publish(drive)
         # Publish payload before asserting the stored flag; retain each capture
         # until ECMC disarms it. CA writes are not an atomic PDO transaction.
-        for key in ('positive', 'negative', 'positive_time', 'negative_time', 'status'):
-            pv = self.pvs[key]
-            if not pv.connected or pv.put(getattr(probe, key), wait=True, timeout=self.timeout) != 1:
-                raise RuntimeError('probe feedback write failed: ' + pv.pvname)
+        keys = ('positive', 'negative', 'positive_time', 'negative_time', 'status')
+        self.publisher.publish(self.pvs, [(key, getattr(probe, key)) for key in keys],
+                               ('status',))
 
     def snapshot(self):
         return {'position_mm': self.model.position_counts/self.config['counts_per_mm'],
