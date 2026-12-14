@@ -125,7 +125,16 @@ class EnableTests(SlitCase):
         r.assert_stays(stationary, 'reset cannot replay coordinated move', .6)
         for axis in r.names:
             r.sync_motor_record(axis)
-        r.move(master, .1)
+        # The interrupted position varies with fault-injection timing. Choose
+        # a recovery target well outside the motor record deadband so this
+        # exercises a real new move, not a legitimate no-op.
+        origin = r.get(master, '-PosAct')
+        target = .3 if abs(origin - .3) >= .1 else .1
+        self.assertGreater(abs(target - origin),
+                           max(.015, abs(r.get(master, '.RDBD'))))
+        r.move(master, target)
+        self.assertGreater(abs(r.get(master, '-PosAct') - origin), .05,
+                           'fresh recovery command produces actual motion')
         r.move(master, 0)
         r.kinematics()
 
