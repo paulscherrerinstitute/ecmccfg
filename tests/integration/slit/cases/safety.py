@@ -138,4 +138,7 @@ class SafetyTests(unittest.TestCase):
                        'slit trip does not stop independent probe', .4)
         r.wait_native_stopped(probe, target, timeout=12)
         self.command(1, 1)
-        r.native_move(probe, origin, velocity=.1)
+        r.stage_native(probe, 3, origin, .1)
+        r.execute_native(probe)
+        r.wait_native_stopped(probe, origin, timeout=12)
+        r.put(probe, '-ExeCmd', 0)
