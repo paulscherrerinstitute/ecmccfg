@@ -71,7 +71,7 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 674
+assert len(tests) == 668
 assert len([t for t in tests if t.id().endswith('.test_master_hold_and_single_disable')]) == 2
 lifecycle = list(make_suite(None, ('open', 'closed'), ('ds402_lifecycle',)))
 assert len(lifecycle) == 10
