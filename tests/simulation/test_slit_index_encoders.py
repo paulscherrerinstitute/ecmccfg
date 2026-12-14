@@ -34,3 +34,81 @@ cleared = model.step((0, 0), -.23)
 assert cleared['old_status'] == cleared['new_status'] == 0
 
 print('EL5102 legacy latch and EL7062 touch-probe index simulation passed.')
+
+
+# Exercise actual auxiliary publish methods with acknowledged writes and a
+# deterministic clock. Status edges force payload publication even when the
+# capture value itself has not changed.
+from types import SimpleNamespace
+from unittest.mock import patch
+from slit.instrumentation import FeedbackPublisher, ProbeAxis
+
+def check_publication(owner, keys, publish, status_key):
+    clock = SimpleNamespace(now=1.0)
+    events = []
+    class PV:
+        connected = write_access = True
+        result = 1
+        def __init__(self, key): self.pvname = key
+        def put(self, value, *, wait, timeout):
+            assert wait and timeout == .2
+            events.append((self.pvname, value))
+            return self.result
+    owner.pvs = {key: PV(key) for key in keys}
+    owner.publisher = FeedbackPublisher(.2)
+    values = dict.fromkeys(keys, 0)
+    with patch('slit.instrumentation.time.monotonic', lambda: clock.now):
+        publish(values)
+        assert events == list(values.items())
+        events.clear()
+        publish(values)
+        assert not events
+        values[keys[0]] = 12
+        publish(values)
+        assert events == [(keys[0], 12)]
+        events.clear()
+        values[status_key] = 1
+        publish(values)
+        assert events == list(values.items())
+        events.clear()
+        clock.now += .11
+        publish(values)
+        assert events == list(values.items())
+        events.clear()
+        owner.pvs[keys[0]].connected = False
+        try: publish(values)
+        except RuntimeError: pass
+        else: raise AssertionError('unchanged disconnected PV ignored')
+        owner.pvs[keys[0]].connected = True
+        owner.pvs[keys[0]].write_access = False
+        try: publish(values)
+        except RuntimeError: pass
+        else: raise AssertionError('lost write access ignored')
+        owner.pvs[keys[0]].write_access = True
+        values[keys[0]] = 13
+        owner.pvs[keys[0]].result = -1
+        try: publish(values)
+        except RuntimeError: pass
+        else: raise AssertionError('failed write ignored')
+        assert owner.publisher.confirmed[keys[0]] == 12
+        owner.pvs[keys[0]].result = 1
+        events.clear()
+        publish(values)
+        assert events == [(keys[0], 13)]
+        events.clear()
+        values[status_key] = 0
+        publish(values)
+        assert events == list(values.items())
+
+index_keys = ('old_position', 'old_latch', 'new_position', 'new_latch',
+              'old_status', 'new_status')
+check_publication(model, index_keys, model.publish, 'new_status')
+probe_axis = ProbeAxis.__new__(ProbeAxis)
+drive_writes = []
+probe_axis.io = SimpleNamespace(publish=drive_writes.append)
+probe_keys = ('positive', 'negative', 'positive_time', 'negative_time', 'status')
+check_publication(probe_axis, probe_keys,
+                  lambda values: probe_axis.publish(('drive', SimpleNamespace(**values))),
+                  'status')
+assert len(drive_writes) == 10 and set(drive_writes) == {'drive'}
+print('Auxiliary publication: initial and periodic refresh, changed values, latch ordering, connection/access checks, synchronous failure and retry passed.')
