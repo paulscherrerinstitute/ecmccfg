@@ -177,8 +177,19 @@ class DS402LifecycleTests(ProbeCase):
                 r.plant.inject_probe()
             # Do not STOP, disable or reset before observing recovery:
             # those commands could conceal an unintended command replay.
-            r.assert_stays(lambda: safe_without_motion()
-                           and abs(r.plant.probe_snapshot()['position_mm']-stopped) < .003,
+            def recovery_without_replay():
+                # Busy and InStartup can be published at different instants
+                # during startup exit. Neither alone indicates motion replay.
+                evidence = {field: r.get(a, field) for field in
+                            ('-EnaAct', '-EnaCmd-RB', '-ExeCmd-RB', '-SeqState')}
+                plant = r.plant.probe_snapshot()
+                if (any(evidence.values()) or plant['drive_state'] == 'enabled'
+                        or abs(plant['position_mm']-stopped) >= .003):
+                    raise AssertionError(
+                        f'PROBE replay during recovery: {evidence}, plant={plant}, stopped={stopped}')
+                return True
+
+            r.assert_stays(recovery_without_replay,
                            'communication restoration must not replay motion', .8)
             r.wait(lambda: r.get(a, '-InStartup') == 0 and self.disabled(),
                    'startup recovery clears Busy without enabling', 8)
