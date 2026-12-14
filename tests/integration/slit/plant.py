@@ -357,8 +357,8 @@ class Plant:
             self.started.set()
             while not self.stop.is_set():
                 commands = {axis: self.io_call(axis + ' command read', io.read) for axis, io in ios.items()}
-                probe_commands = self.probe_axis.read() if self.probe_axis else None
-                index_commands = self.index_encoders.read() if self.index_encoders else None
+                probe_commands = self.io_call('DS402 probe command read', self.probe_axis.read) if self.probe_axis else None
+                index_commands = self.io_call('index encoder command read', self.index_encoders.read) if self.index_encoders else None
                 powers = {axis: self.io_call(axis + ' encoder relay read', pv.get,
                                              use_monitor=False, timeout=self.timeout)
                           for axis, pv in power_pvs.items()}
@@ -383,10 +383,6 @@ class Plant:
                         index_commands,
                         self.blades[self.profile['index_encoders']['axis']].position_mm)
                         if self.index_encoders else None)
-                if self.probe_axis:
-                    self.io_call('DS402 probe feedback', self.probe_axis.publish, probe_feedback)
-                if self.index_encoders:
-                    self.io_call('index encoder feedback', self.index_encoders.publish, index_feedback)
                 for axis, (drive, position, status) in feedback.items():
                     for key, value in (('position', position), ('status', status)):
                         pv = encoders[axis][key]
@@ -394,6 +390,10 @@ class Plant:
                                                            value, wait=True, timeout=self.timeout) != 1:
                             raise RuntimeError('encoder write failed: ' + pv.pvname)
                     self.io_call(axis + ' drive feedback write', ios[axis].publish, drive)
+                if self.probe_axis:
+                    self.io_call('DS402 probe feedback', self.probe_axis.publish, probe_feedback)
+                if self.index_encoders:
+                    self.io_call('index encoder feedback', self.index_encoders.publish, index_feedback)
                 with self.lock:
                     self.last_published = time.monotonic()
                 previous = now
