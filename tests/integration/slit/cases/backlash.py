@@ -37,15 +37,23 @@ class BacklashTests(SlitCase):
         for target in (.2, -.2, .2, 0):
             self.rig.move(self.axis, target)
             self.assert_terminal(self.axis)
-            actual = self.rig.plant.physical_position(self.axis)
-            if self.loop == 'closed': self.assertAlmostEqual(actual, target, delta=.015)
+            state = self.rig.plant.backlash_state(self.axis)
+            actual = state['mechanical_mm']
+            native = self.rig.get(self.axis, '-PosAct')
+            evidence = f'target={target}, native={native}, backlash={state}'
+            if self.loop == 'closed':
+                self.assertAlmostEqual(actual, target, delta=.015, msg=evidence)
             else:
-                # Allow a small margin beyond half the configured backlash (12 um).
-                self.assertLessEqual(abs(actual-target), .014)
+                # Open loop controls the drive-side encoder, not the blade.
+                # Check positioning accuracy and mechanical play separately:
+                # a valid drive positioning residual adds to the lost motion.
+                self.assertLessEqual(abs(native-target), .015, evidence)
+                self.assertLessEqual(abs(state['drive_mm']-native), .002, evidence)
+                self.assertLessEqual(abs(actual-state['drive_mm']), .014, evidence)
             self.rig.kinematics()
             self.rig.trace.append({'action': 'physical backlash step', 'loop': self.loop, 'target': target,
-                                   'native': self.rig.get(self.axis, '-PosAct'), 'mechanical': actual,
-                                   'backlash': self.rig.plant.backlash_state(self.axis)})
+                                   'native': native, 'mechanical': actual,
+                                   'backlash': state})
         state = self.rig.plant.backlash_state(self.axis)
         self.assertGreater(state['peak_gap_mm'], .006, 'mechanical backlash must actually be exercised')
         self.rig.trace.append({'action': 'physical backlash reversals completed', 'loop': self.loop, 'backlash': state})
