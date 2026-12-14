@@ -127,6 +127,14 @@ class DS402LifecycleTests(ProbeCase):
     def communication_loss(self, pending):
         """The simulation health flag affects the whole master, not one slave."""
         r, a = self.rig, self.axis
+        def safe_without_motion():
+            # A lost master re-enters axis startup, which deliberately sets
+            # global Busy. Require disable and no execute even in that state.
+            return (r.get(a, '-EnaAct') == 0 and r.get(a, '-EnaCmd-RB') == 0
+                    and r.get(a, '-ExeCmd-RB') == 0
+                    and r.get(a, '-SeqState') == 0
+                    and (r.get(a, '-Busy') == 0 or r.get(a, '-InStartup') == 1))
+
         transport = r.open_text_commands()
         try:
             if pending:
@@ -138,16 +146,17 @@ class DS402LifecycleTests(ProbeCase):
                        'probe moving before master communication loss', 5)
             try:
                 r.text_command('Cfg.SimSetHealthy(0,0)')
-                r.wait(lambda: r.get(a, '-ErrId') != 0 and self.disabled(),
+                r.wait(lambda: r.get(a, '-ErrId') != 0 and safe_without_motion(),
                        'master communication loss cancels probe motion and enable', 8)
                 # Invalid encoder data cannot establish physical standstill.
-                r.wait(lambda: r.plant.probe_snapshot()['drive_state'] != 'enabled',
+                r.wait(lambda: r.plant.probe_snapshot()['drive_state'] == 'disabled',
                        'independent plant observes disabled drive', 5)
                 stopped = r.plant.probe_snapshot()['position_mm']
                 if pending:
                     self.assertAlmostEqual(stopped, origin, delta=.003)
                 self.assertLess(stopped, .25)
-                r.assert_stays(lambda: self.disabled()
+                r.assert_stays(lambda: safe_without_motion()
+                               and r.plant.probe_snapshot()['drive_state'] == 'disabled'
                                and abs(r.plant.probe_snapshot()['position_mm']-stopped) < .003,
                                'no physical motion while communication is lost', .6)
             except Exception as error:
@@ -168,9 +177,13 @@ class DS402LifecycleTests(ProbeCase):
                 r.plant.inject_probe()
             # Do not STOP, disable or reset before observing recovery:
             # those commands could conceal an unintended command replay.
-            r.assert_stays(lambda: self.disabled()
+            r.assert_stays(lambda: safe_without_motion()
                            and abs(r.plant.probe_snapshot()['position_mm']-stopped) < .003,
                            'communication restoration must not replay motion', .8)
+            r.wait(lambda: r.get(a, '-InStartup') == 0 and self.disabled(),
+                   'startup recovery clears Busy without enabling', 8)
+            r.assert_stays(lambda: self.disabled() and self.stationary(stopped),
+                           'recovered axis remains idle before explicit reset', .5)
             r.reset()
             r.put(a, '-RstCmd', 1)
             r.wait(lambda: r.get(a, '-ErrId') == 0
