@@ -6,38 +6,43 @@ import touch_probe
 
 
 class FeedbackPublisher:
-    """Confirm changed auxiliary inputs; periodically refresh the full image.
+    """Confirm changed auxiliary inputs; stagger refresh of unchanged values.
 
-    The plant owns these input PVs. A refresh also repairs an unchanged
-    value after a transient reconnect. Never cache a failed write.
+    The plant owns these input PVs. Periodic refresh repairs an unchanged
+    value after a transient reconnect without creating a full-image burst.
+    Never cache a failed write.
     """
-    def __init__(self, timeout, refresh_seconds=.1):
+    def __init__(self, timeout, refresh_seconds=.5):
         self.timeout = timeout
         self.refresh_seconds = refresh_seconds
         self.confirmed = {}
-        self.last_refresh = None
+        self.last_written = {}
 
     def publish(self, pvs, values, status_keys):
         now = time.monotonic()
         # Force the payload ahead of any status transition, even if the
         # numerical latch value happens to equal the previous capture.
-        refresh = (self.last_refresh is None
-                   or now - self.last_refresh >= self.refresh_seconds
-                   or any(self.confirmed.get(key) != value
-                          for key, value in values if key in status_keys))
+        full = (any(key not in self.confirmed for key, _ in values)
+                or any(self.confirmed.get(key) != value
+                       for key, value in values if key in status_keys))
+        due = [key for key, value in values
+               if self.confirmed.get(key) == value
+               and now - self.last_written.get(key, now) >= self.refresh_seconds]
+        # At most one redundant write per cycle, oldest first. Changed
+        # values and complete status transitions never wait for refresh.
+        refresh = min(due, key=self.last_written.__getitem__) if due else None
         for key, value in values:
             pv = pvs[key]
             if not pv.connected or not pv.write_access:
                 raise RuntimeError('auxiliary feedback unavailable: ' + pv.pvname)
-            if not refresh and self.confirmed.get(key) == value:
+            if not full and key != refresh and self.confirmed.get(key) == value:
                 continue
             result = pv.put(value, wait=True, timeout=self.timeout)
             if result != 1:
                 raise RuntimeError(f'auxiliary feedback write failed: {pv.pvname}, '
                                    f'value={value}, result={result!r}')
             self.confirmed[key] = value
-        if refresh:
-            self.last_refresh = now
+            self.last_written[key] = now
 
 
 class IndexEncoders:
