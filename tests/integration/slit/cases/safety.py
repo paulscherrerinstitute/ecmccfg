@@ -135,7 +135,7 @@ class SafetyTests(unittest.TestCase):
                'unrestricted return completes', 12)
 
     def test_trajectory_clamp(self):
-        """Check RT setpoint slope independently of SIM encoder overspeed."""
+        """Check the actual RT velocity setpoint used by the safety monitor."""
         from .sampler import SamplerSession
         self.filtered_velocity()
         r = self.rig
@@ -145,33 +145,32 @@ class SafetyTests(unittest.TestCase):
         target = origin + (.8 if origin <= 0 else -.8)
         self.command(2, 0)
         r.put(axis, '.VELO', .8)
-        with sampler.configured({1: 'ax5.setpos', 2: 'ax5.enc.actvel'},
-                                divisor=1, publish_rate=20):
-            session = sampler.start()
+        # These names are the native axis data-source names, not asyn names.
+        with sampler.configured({1: 'ax5.traj.setvel', 2: 'ax5.enc.actvel',
+                                 3: 'ax5.status.1'}, divisor=1, publish_rate=20):
+            try:
+                session = sampler.start()
+            except AssertionError as error:
+                raise AssertionError(
+                    f'sampler start failed: invalid channel={sampler.scalar("InvalidChannel")}, '
+                    f'state={sampler.scalar("State")}') from error
             r.start_move(axis, target)
-            blocks = sampler.frames((1, 2), session, blocks=30, timeout=8)
+            blocks = sampler.frames((1, 2, 3), session, blocks=30, timeout=8)
             speeds = []
             encoder_peak = 0.0
-            for pos, enc in blocks:
-                self.assertEqual(pos[:6], enc[:6])
-                speeds.extend(abs(b-a)*pos[3] for a,b in zip(pos[6:], pos[7:]))
+            for traj, enc, enabled in blocks:
+                self.assertEqual(traj[:6], enc[:6])
+                self.assertEqual(traj[:6], enabled[:6])
+                self.assertEqual(traj[3], 1000)
+                speeds.extend(abs(v) for v in traj[6:])
                 encoder_peak = max(encoder_peak, max(abs(v) for v in enc[6:]))
-            # A disable can synchronize the position setpoint to actual.
-            # Do not silently discard a discontinuity: report it separately
-            # rather than treating it as a commanded trajectory velocity.
             r.trace.append({'action': 'safety trajectory clamp',
-                            'peak_setpoint_slope': max(speeds),
+                            'peak_trajectory_velocity': max(speeds),
                             'peak_encoder_velocity': encoder_peak})
+            self.assertLessEqual(max(speeds), .476,
+                                 'RT velocity setpoint must respect clamp')
             self.assertGreaterEqual(sum(.45 <= v <= .476 for v in speeds), 10,
                                     'trajectory must actually reach its clamp')
-            # Require the sampled trajectory slopes to stay bounded until
-            # the first discontinuity. A discontinuity is only permissible
-            # after a measured encoder overspeed and disabled drive.
-            if max(speeds) > .476:
-                self.assertGreaterEqual(encoder_peak, .5)
-                self.assertEqual(r.get(axis, '-EnaAct'), 0)
-                self.assertLessEqual(sum(v > .476 for v in speeds), 1,
-                                     'only one disable synchronization step allowed')
             if r.get(axis, '-EnaAct') == 0:
                 self.assertGreaterEqual(encoder_peak, .5,
                                         'unexpected disable without sampled encoder overspeed')
