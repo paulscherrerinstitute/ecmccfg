@@ -111,13 +111,12 @@ class SafetyTests(unittest.TestCase):
         r = self.rig
         axis = 'TR_LO'
         self.command(2, 0)
-        # 0.5 mm/s monitor, 0.475 mm/s trajectory clamp.
-        # Long enough to reach the clamp within the +/-1 mm soft limits.
+        # Exercise normal motion with margin for asynchronous SIM feedback.
         origin = r.get(axis, '-PosAct')
         target = origin + (.8 if origin <= 0 else -.8)
-        r.put(axis, '.VELO', .8)
+        r.put(axis, '.VELO', .3)
         r.start_move(axis, target)
-        r.wait(lambda: abs(r.get(axis, '-VelAct')) > .30,
+        r.wait(lambda: abs(r.get(axis, '-VelAct')) > .20,
                'limited motion reaches useful speed', 8)
         r.assert_stays(lambda: r.get(axis, '-EnaAct') == 1
                        and r.get(axis, '-ErrId') == 0
@@ -127,12 +126,61 @@ class SafetyTests(unittest.TestCase):
                and abs(r.get(axis, '-PosAct') - target) < .015,
                'limited move reaches target', 12)
         self.command(2, 1)
+        r.put(axis, '.VELO', .8)
         r.start_move(axis, origin)
         r.wait(lambda: abs(r.get(axis, '-VelAct')) > .55,
                'fresh move exceeds former limit after release', 8)
         r.wait(lambda: not r.get(axis, '-Busy')
                and abs(r.get(axis, '-PosAct') - origin) < .015,
                'unrestricted return completes', 12)
+
+    def test_trajectory_clamp(self):
+        """Check RT setpoint slope independently of SIM encoder overspeed."""
+        from .sampler import SamplerSession
+        self.filtered_velocity()
+        r = self.rig
+        axis = 'TR_LO'
+        sampler = SamplerSession(r)
+        origin = r.get(axis, '-PosAct')
+        target = origin + (.8 if origin <= 0 else -.8)
+        self.command(2, 0)
+        r.put(axis, '.VELO', .8)
+        with sampler.configured({1: 'ax5.setpos', 2: 'ax5.enc.actvel'},
+                                divisor=1, publish_rate=20):
+            session = sampler.start()
+            r.start_move(axis, target)
+            blocks = sampler.frames((1, 2), session, blocks=30, timeout=8)
+            speeds = []
+            encoder_peak = 0.0
+            for pos, enc in blocks:
+                self.assertEqual(pos[:6], enc[:6])
+                speeds.extend(abs(b-a)*pos[3] for a,b in zip(pos[6:], pos[7:]))
+                encoder_peak = max(encoder_peak, max(abs(v) for v in enc[6:]))
+            # A disable can synchronize the position setpoint to actual.
+            # Do not silently discard a discontinuity: report it separately
+            # rather than treating it as a commanded trajectory velocity.
+            r.trace.append({'action': 'safety trajectory clamp',
+                            'peak_setpoint_slope': max(speeds),
+                            'peak_encoder_velocity': encoder_peak})
+            self.assertGreaterEqual(sum(.45 <= v <= .476 for v in speeds), 10,
+                                    'trajectory must actually reach its clamp')
+            # Require the sampled trajectory slopes to stay bounded until
+            # the first discontinuity. A discontinuity is only permissible
+            # after a measured encoder overspeed and disabled drive.
+            if max(speeds) > .476:
+                self.assertGreaterEqual(encoder_peak, .5)
+                self.assertEqual(r.get(axis, '-EnaAct'), 0)
+                self.assertLessEqual(sum(v > .476 for v in speeds), 1,
+                                     'only one disable synchronization step allowed')
+            if r.get(axis, '-EnaAct') == 0:
+                self.assertGreaterEqual(encoder_peak, .5,
+                                        'unexpected disable without sampled encoder overspeed')
+                self.assertEqual(r.get(axis, '-ErrId'), 0)
+            else:
+                r.wait(lambda: not r.get(axis, '-Busy')
+                       and abs(r.get(axis, '-PosAct')-target) < .015,
+                       'clamped motion completes', 12)
+        self.command(2, 1)
 
     def test_overspeed_trip(self):
         self.filtered_velocity()
