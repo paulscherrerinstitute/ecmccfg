@@ -90,3 +90,50 @@ class EnableTests(SlitCase):
                               and self.rig.get(axis, '-EnaCmd-RB') == expected_enabled,
                               'reset policy leaves axis '
                               + ('enabled' if expected_enabled else 'disabled'), 6)
+
+
+    def coordinated_drive_fault(self, master, blade):
+        r = self.rig
+        r.start_move(master, .6)
+        r.wait(lambda: r.get(master, '-Busy') == 1
+               and abs(r.plant.physical_position(blade)) > .035,
+               'coordinated motion active before drive fault', 6)
+        try:
+            r.plant.inject(blade, drive_fault=True)
+            r.wait(lambda: r.drive_status(blade) & 8,
+                   'physical drive fault published', 3)
+            r.fault_stopped(blade)
+            r.wait(lambda: r.get(master, '-Busy') == 0
+                   and all(r._drive_stationary(a) for a in r.profile['physical']),
+                   'coordinated group stops after blade fault', 10)
+            stopped = {a: r.plant.physical_position(a) for a in r.profile['physical']}
+            def stationary():
+                return (r.get(master, '-Busy') == 0
+                        and all(r._drive_stationary(a)
+                                and abs(r.plant.physical_position(a)-pos) < .015
+                                for a, pos in stopped.items()))
+            r.assert_stays(stationary, 'faulted coordinated move remains stopped', .6)
+        finally:
+            r.plant.clear_faults()
+        r.wait(lambda: not r.drive_status(blade) & 8,
+               'drive fault input restored', 5)
+        r.assert_stays(stationary, 'clearing fault input cannot replay coordinated move', .6)
+        r.reset()
+        r.wait(lambda: all(r.get(a, '-TrjSrcTyp-RB') == 0
+                           and r.get(a, '-Blocked') == 0 for a in r.profile['physical']),
+               'reset releases external trajectory ownership', 10)
+        r.assert_stays(stationary, 'reset cannot replay coordinated move', .6)
+        for axis in r.names:
+            r.sync_motor_record(axis)
+        r.move(master, .1)
+        r.move(master, 0)
+        r.kinematics()
+
+    def test_center_drive_fault_recovery_lo(self):
+        self.coordinated_drive_fault('CENTERY', 'TR_LO')
+
+    def test_center_drive_fault_recovery_hi(self):
+        self.coordinated_drive_fault('CENTERY', 'TR_HI')
+
+    def test_gap_drive_fault_recovery_hi(self):
+        self.coordinated_drive_fault('GAPY', 'TR_HI')
