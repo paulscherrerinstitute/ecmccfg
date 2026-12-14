@@ -71,7 +71,43 @@ class SafetyTests(unittest.TestCase):
         r.reset()
         r.move(axis, stopped + (-.1 if stopped > 0 else .1))
 
+    def filtered_velocity(self):
+        """Smooth asynchronous SIM feedback only for velocity tests."""
+        r = self.rig
+        transport = r.open_text_commands()
+        self.addCleanup(r.close_text_commands, transport)
+        saved = {}
+
+        def restore():
+            # Stop before changing the active encoder's velocity estimator.
+            try:
+                self.command(1, 0)
+                self.assertEqual(r.stop_all(), [])
+                r.wait(lambda: self.enabled(set()), 'disabled before filter restore', 8)
+            finally:
+                for number, (size, enable) in saved.items():
+                    r.text_command(f'Cfg.SetAxisEncVelFilterSize({number},{size})')
+                    r.text_command(f'Cfg.SetAxisEncVelFilterEnable({number},{enable})')
+                    self.assertEqual(r.text_command(f'GetAxisEncVelFilterSize({number})', query=True), size)
+                    self.assertEqual(r.text_command(f'GetAxisEncVelFilterEnable({number})', query=True), enable)
+
+        self.addCleanup(restore)
+        # prepare() has already selected the encoder for this loop.
+        for axis in AXES:
+            number = r.profile['axes'][axis]
+            saved[number] = (
+                int(r.text_command(f'GetAxisEncVelFilterSize({number})', query=True)),
+                int(r.text_command(f'GetAxisEncVelFilterEnable({number})', query=True)))
+            r.text_command(f'Cfg.SetAxisEncVelFilterSize({number},200)')
+            r.text_command(f'Cfg.SetAxisEncVelFilterEnable({number},1)')
+            self.assertEqual(r.text_command(f'GetAxisEncVelFilterSize({number})', query=True), 200)
+            self.assertEqual(r.text_command(f'GetAxisEncVelFilterEnable({number})', query=True), 1)
+        r.assert_stays(lambda: self.enabled(set())
+                       and all(abs(r.get(a, '-VelAct')) < .005 for a in AXES),
+                       'stationary filter warm-up', .4)
+
     def test_velocity_limit_and_release(self):
+        self.filtered_velocity()
         r = self.rig
         axis = 'TR_LO'
         self.command(2, 0)
@@ -99,6 +135,7 @@ class SafetyTests(unittest.TestCase):
                'unrestricted return completes', 12)
 
     def test_overspeed_trip(self):
+        self.filtered_velocity()
         r = self.rig
         axis = 'TR_LO'
         origin = r.get(axis, '-PosAct')
