@@ -6,6 +6,10 @@ epicsEnvSet("IOC", "${TEST_IOC=SIMSLIT}")
 require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=${TEST_EC_RATE=1000},SIM=1,ECMC_VER=sandst_a,PLC_WRITE=1"
 #require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=1000,ECMC_VER=sandst_a,SIM=1"
 #require ecmccomp sandst_a
+#epicsEnvSet(SAFETY_TEST_VER,sandst_a)
+#epicsEnvSet(DAQ_TEST_VER,sandst_a)
+epicsEnvSet(ENABLE_SAFETY_PLUGIN,1)
+epicsEnvSet(ENABLE_DAQ_PLUGIN,1)
 
 on error halt
 asynSetTraceMask(${ECMC_ASYN_PORT}, -1, 0x01)
