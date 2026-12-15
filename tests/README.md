@@ -114,24 +114,18 @@ PLC expressions while Python removes them. These are explicit compatibility
 differences, not evidence of full loader equivalence.
 
 The three fixtures in `fixtures/yaml_parity` are taken from the pinned ECB
-repository's `scripts/yaml/{pax1,vax1,vax2}.yaml`. The CSP test reads the PSI
-example directly, so edits to that example are also checked.
+repository's `scripts/yaml/{pax1,vax1,vax2}.yaml`. The CSP parity test uses the stable fixture described above.
 
 The configuration harness interprets the supported IOC-shell commands; it is
 not a complete IOC-shell or ecmc implementation. Database checks do not start
 hardware communication or prove real-time behavior.
 
-## Suggested next tests
+## Live IOC tests
 
-1. Run representative configurations through a real ecmc IOC in simulation
-   mode to catch command syntax or API changes missed by the Python harness.
-   This would be a separate integration job with prebuilt ecmc dependencies.
-2. Generate representative axis configurations from the PSI YAML examples and
-   validate the resulting startup scripts and databases end to end.
-3. Check the installed configuration tree, including referenced scripts,
-   templates and panels, to catch files omitted from packaging.
-4. Compare selected PDO layouts against versioned vendor ESI fixtures to catch
-   incorrect indices, sizes and channel offsets independently of the scripts.
+Separate [IOC integration tests](integration/README.md) cover motion, slit,
+hardware profiles, slave inventory and plugins. They are not run by the
+hardware-free runner. The native hardware-profile resolver and backend parity
+checks are described in [hardware profiles](../documentation/axis-hardware-profiles.md).
 
 ## N6 and ecmccomp integration
 

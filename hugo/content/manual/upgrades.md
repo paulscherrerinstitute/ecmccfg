@@ -12,6 +12,24 @@ Collect upgrade notes and migration checklists for major versions.
 New features are described in ecmc `RELEASE.md`:
 https://github.com/epics-modules/ecmc/blob/master/RELEASE.md
 
+## 11.2.x upgrade checklist
+
+- Deploy compatible ECMC, ECMCCFG, ecmccomp and plugin versions.
+- Migrated read-only diagnostics use `ecmcRTLog`; check handwritten asyn
+  links. Use matching records for thread, PLC and plugin profiling (ns).
+- The standalone PLC limit is now 32; raw numeric axis PLC indices use
+  offset 32 instead of 16. Axis-ID-based interfaces are unchanged.
+- Scalar staggering is off by default in ECMCCFG. Opt in with
+  `ASYN_STAGGER=balanced`; groups are startup-only.
+- Hardware profiles are optional. YAML without selectors retains its
+  previous backend path. Check inherited links before enabling motion.
+- Check startup readiness and coordinate restoration; commands rejected
+  during startup are not queued for replay.
+- Generated simulation records retain PV names but private raw asyn links
+  must use the dedicated per-master SIM port.
+- Run representative simulation and commissioned hardware checks before
+  deploying to production. See [release notes](https://github.com/anderssandstrom/ecmccfg/blob/v11.2.4_RC1/release.md).
+
 ## v10 -> v11 Highlights
 - CSP-PC mode added (centralized position loop in CSP)
 - Position-velocity-time (profile move) support

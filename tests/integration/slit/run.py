@@ -19,6 +19,7 @@ from slit.rig import Client, Rig
 
 MODULES = ('motion', 'limits', 'enable', 'feedback', 'noise', 'sync', 'brake', 'torque', 'native', 'softlimit_sync', 'softlimit_modes', 'homing', 'interfaces', 'motor', 'isolation', 'target_write', 'encoder_power', 'encoder_handover', 'pvt', 'stall', 'coupled_stop', 'concurrent', 'disturbance', 'backlash', 'filters', 'controller', 'monitoring', 'touch_probe', 'position_compare')
 MODULES += ('ds402_lifecycle', 'no_sm', 'virtual', 'sampler', 'plc_communication', 'randomized', 'motor_compliance', 'enable_ownership')
+PLUGIN_MODULES = ('safety', 'daq', 'plugin_coexistence')
 DEFAULT_REPORT = ROOT / 'test-results/slit/slit-report.json'
 DEFAULT_CONFIG = Path(__file__).resolve().parent / 'ioc'
 
@@ -114,7 +115,9 @@ def main(argv=None):
     parser.add_argument('--prefix', help='IOC prefix including trailing colon, e.g. c6025a-08:')
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG, help='dedicated simulation IOC directory (default: adjacent ioc/)')
     parser.add_argument('--loop', choices=('open', 'closed', 'both'), default='both')
-    parser.add_argument('--case', choices=MODULES + ('safety', 'daq', 'plugin_coexistence'), action='append', help='select modules; repeatable')
+    parser.add_argument('--case', choices=MODULES + PLUGIN_MODULES, action='append', help='select modules; repeatable')
+    parser.add_argument('--no-safety', action='store_true', help='exclude safety and coexistence tests (IOC must be configured accordingly)')
+    parser.add_argument('--no-daq', action='store_true', help='exclude DAQ and coexistence tests (IOC must be configured accordingly)')
     parser.add_argument('--test', action='append', default=[],
                         help='select test ID/name containing this substring; repeatable (OR)')
     parser.add_argument('--run', action='store_true', help='connect, start the coupled plant and execute motion/fault tests')
@@ -130,7 +133,14 @@ def main(argv=None):
         parser.error('choose --run or --plant-only')
     profile = json.loads((args.config / 'profile.json').read_text())
     loops = ('open', 'closed') if args.loop == 'both' else (args.loop,)
-    modules = args.case or MODULES
+    excluded = set()
+    if args.no_safety:
+        excluded.update(('safety', 'plugin_coexistence'))
+    if args.no_daq:
+        excluded.update(('daq', 'plugin_coexistence'))
+    if args.case and excluded.intersection(args.case):
+        parser.error('selected plugin case conflicts with --no-safety or --no-daq')
+    modules = args.case or tuple(m for m in MODULES + PLUGIN_MODULES if m not in excluded)
     if args.plant_only and args.test:
         parser.error('--test cannot be used with --plant-only')
     selected = make_suite(None, loops, modules, args.test)

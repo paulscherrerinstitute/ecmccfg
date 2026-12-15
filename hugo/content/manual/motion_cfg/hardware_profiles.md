@@ -10,7 +10,7 @@ Hardware profiles are an optional shorthand for axis and additional-encoder YAML
 
 ## Configure an axis
 
-Add the EtherCAT master and slaves before loading the axis. For example, inside an initialized IOC:
+Add the EtherCAT master and slaves before loading the axis. For example, in the IOC startup script before runtime:
 
 ```iocsh
 ${SCRIPTEXEC} "${ecmccfg_DIR}addMaster.cmd" "MASTER_ID=0"
@@ -82,7 +82,7 @@ The native resolver uses registered hardware type and script variant, resolves s
 | Hardware | Channels | Drive mode and denominator | Encoder type | bits / absBits | Encoder denominator |
 | --- | --- | --- | --- | --- | --- |
 | EL7031/7037/7041/7047 | 1 | CSV: 32768 | Incremental | 16 / 0 | 12800 |
-| EL7062 | 1–2 | CSV: 2147483648; CSP: 1048576 | Incremental | 32 / 0 | 1048576 |
+| EL7062 | 1–2 | CSV: 2147483648; CSP: 1048576 | Open-loop or incremental | 32 / 0 | 1048576 |
 | EL7201/7211/7221 | 1 | CSV: 2147483648; CSP: 1048576 | Absolute | 32 / 32 | 1048576 |
 | EL5042 | 1–2 | Encoder only | Absolute | 32 / application-specific | Application-specific |
 | EL5021 | 1 | Encoder only | Incremental | 32 / 0 | Application-specific |
@@ -155,6 +155,6 @@ For OPT scripts, if INFO2=INPUTS is selected, forward defaults to `binaryInputs0
 
 Existing explicit YAML without hardware selectors is not changed by profile resolution. The shared Jinja latchCount default and optional torque-reduction enable flag also apply to explicit YAML. Mixed explicit and profile-selected sections are supported.
 
-See the repository directories `examples/PSI/best_practice/motion_hw_profiles/` for complete examples alongside the explicit `motion/` examples. Example ONE.0 limit inputs are placeholders, not physical end-stop protection. Validate all limit inputs, direction, scaling, current settings and homing on the real hardware before operation.
+See the [profile-based best-practice examples](https://github.com/anderssandstrom/ecmccfg/tree/v11.2.4_RC1/examples/PSI/best_practice/motion_hw_profiles) alongside the explicit `motion/` examples. Inherited settings are shown as commented-out YAML; uncomment and adapt individual settings to override the defaults. No Python dependency is needed for native expansion when using ECB. Example ONE.0 limit inputs are placeholders, not physical end-stop protection. Validate all limit inputs, direction, scaling, current settings and homing on the real hardware before operation.
 
 See also [Axis YAML configuration]({{< relref "/manual/motion_cfg/axisYaml.md" >}}), [Scaling]({{< relref "/manual/motion_cfg/scaling.md" >}}) and [Homing]({{< relref "/manual/motion_cfg/homing.md" >}}).

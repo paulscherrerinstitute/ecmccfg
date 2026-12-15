@@ -3,6 +3,8 @@ Dr. Niko Kivel <niko.kivel@psi.ch>
 :toc: left
 :toclevels: 2
 
+NOTE: Historical changelog. For current releases, see link:release.md[release notes].
+
 = v8.0.0
 PVs changed:
 

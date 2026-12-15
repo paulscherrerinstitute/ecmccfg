@@ -46,6 +46,21 @@ It provides:
 - Blocklist support to mark/hide blocked commands
 - Multi-command editor panels for grouped command workflows
 
+## Engineering and diagnostics
+
+Newer compatible tool versions provide axis and hardware overview panels,
+expert axis settings, live trends, RT parameter sampling, PLC browsing and
+timing diagnostics. The fast sampler supports synchronous block streaming
+for commissioning and analysis. Profiling views help distinguish thread,
+PLC and plugin workload; timing PVs in ECMC 11.2.4 use ns.
+
+Feature availability depends on both the tool and IOC version. Missing
+optional PVs or commands should be treated as unavailable; do not assume
+that a newer tool enables those features on an older IOC. Online PLC
+one-shot writes require explicit startup permission. See
+[fast sampler]({{< relref "/manual/general_cfg/utilities/fast_sampler.md" >}})
+and [online PLC writes]({{< relref "/manual/plc_cfg/online_writes.md" >}}).
+
 ## How It Fits With `ecmccfg`
 `ecmc_cfg_tool` complements `ecmccfg` by operating at runtime.
 It does not replace static configuration files or IOC startup scripts.

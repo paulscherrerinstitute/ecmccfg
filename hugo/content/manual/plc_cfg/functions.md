@@ -461,6 +461,16 @@ A shared memory buffer of 120 doubles can be accessed for read and write operati
     NOTE: Preferably executed when axis is disabled.
     Returns 0 or error code.
 
+ 16a. retvalue = mc_trg_sync(<axIndex>);
+
+    Available from ECMC 11.2.4. Synchronizes the native target to actual
+    position without executing motion, even with automatic target execution
+    enabled. Supports idle disabled axes; rejects busy axes and external
+    trajectory sources. With internal feedback it reads the primary encoder
+    directly, so it can follow mc_set_act_pos in the same PLC scan.
+    Does not change the trajectory setpoint, execute bit or motor record.
+    Returns 0 on success or an error code.
+
  17. retvalue = mc_get_enc_ready(
                          <axIndex>,         : Axis index
                          <encIndex>         : Encoder index (starts from 1)

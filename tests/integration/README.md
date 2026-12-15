@@ -13,6 +13,16 @@ A live `SIM=1` IOC startup is optional; the offline checks do not access
 EPICS or EtherCAT. The standalone fixture does not issue motion commands.
 
 The [slit suite](slit/README.md) includes its own simulation IOC in `slit/ioc/`.
+The dedicated SIMSLIT fixture loads Safety and DAQ plugins by default
+(`ENABLE_SAFETY_PLUGIN=1`, `ENABLE_DAQ_PLUGIN=1`); install compatible plugin
+versions. Select `--case safety`, `--case daq` or `--case plugin_coexistence`
+for targeted runs. To omit a plugin, disable it in the IOC environment and
+use the matching runner flag `--no-safety` or `--no-daq`. These software
+tests do not certify a safety function.
+
+See also the [motion IOC](motion/README.md) and
+[slave inventory checks](slave_inventory/README.md).
+
 Shared external hardware models are in `tools/simulation/`. The standalone N6
 integration scripts remain here as well.
 
@@ -25,7 +35,7 @@ python3 tests/integration/slit/run.py
 With the dedicated IOC already running, add `--prefix SIMSLIT: --run`.
 `tests/run_tests.py` and `tests/run_simulation_checks.py` never run live cases.
 
-For manual real-hardware commissioning, see [the hardware slit IOC](slit/ioc_hardware/README.md).
+For manual real-hardware commissioning, see [the hardware slit IOC](slit_hardware/ioc/README.md).
 
 The separate [real-hardware slit suite](slit_hardware/README.md) supports bounded
 normal moves and status checks against that hardware IOC. It is plan-only unless
