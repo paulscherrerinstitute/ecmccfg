@@ -115,3 +115,17 @@ callbacks. `ecmc_cfg_tool` reads these PVs directly in the expert panels.
 Older IOCs without the PV display unavailable. Treat them as read-only
 metadata: site access security can enforce this; writing a record value or
 changing an environment variable does not change the active schedule.
+
+### Compact IOC shell report (11.2.4)
+
+```iocsh
+ecmcAsynReport
+ecmcAsynReport 1 "all"
+ecmcAsynReport 2 "1000" "ax*"
+```
+
+The read-only command accepts detail 0 (group/phase summary), 1 (objects)
+or 2 (parameters), a group filter (`all`, `auto`, `none` or a numeric ID),
+and an optional parameter glob. Use `ecmcReport(0)` to verify the applied
+staggering mode. These reports describe configuration, not measured
+callback costs.
