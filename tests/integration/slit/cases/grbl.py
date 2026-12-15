@@ -1,4 +1,5 @@
 """Experimental GRBL external setpoint regression, dedicated virtual axes."""
+import math
 import time
 import unittest
 
@@ -72,12 +73,15 @@ class GRBLTests(unittest.TestCase):
         for axis in ('GRBL_X', 'GRBL_Y'):
             self.assertEqual(self.rig.get(axis, '-TrjSrcTyp-RB'), 1)
 
-    def run_program(self):
+    def start_program(self):
         self.put('execute', 0)
         # Allow the test PLC to observe the falling edge before retriggering.
         time.sleep(.1)
         self.put('execute', 1)
         self.rig.wait(lambda: self.get('busy') == 1, 'GRBL program starts', 5)
+
+    def run_program(self):
+        self.start_program()
         self.wait_endpoint(lambda: self.at(.2, 0), 'linear endpoint', 10)
         self.wait_endpoint(lambda: self.at(.2, .2), 'arc endpoint', 10)
         self.wait_endpoint(lambda: not self.get('busy') and self.at(0, .2),
@@ -142,3 +146,47 @@ class GRBLTests(unittest.TestCase):
                                       for axis in ('GRBL_X', 'GRBL_Y')),
                            'both GRBL axes disabled', 5)
         self.plugin_enable(0)
+
+    def test_arc_geometry(self):
+        self.prepare()
+        self.enable_axes()
+        self.start_program()
+        self.wait_endpoint(lambda: self.at(.2, 0), 'start of arc', 10)
+        samples = []
+
+        def observe_arc():
+            self.assertEqual(self.get('error'), 0)
+            x = self.rig.get('GRBL_X', '-PosSet')
+            y = self.rig.get('GRBL_Y', '-PosSet')
+            # G3: center (0.2, 0.1), radius 0.1, right semicircle.
+            if .035 <= y <= .165:
+                samples.append((x, y))
+                self.assertGreater(x, .235, 'arc must bulge to the right')
+                self.assertLess(abs(math.hypot(x - .2, y - .1) - .1), .02,
+                                'arc radius error')
+            return self.at(.2, .2)
+
+        self.wait_endpoint(observe_arc, 'arc geometry and endpoint', 10)
+        self.assertGreaterEqual(len(samples), 2, 'arc interior must be observed')
+        self.wait_endpoint(lambda: not self.get('busy') and self.at(0, .2),
+                           'program completes', 10)
+
+    def test_feed_hold_resume(self):
+        self.prepare()
+        self.enable_axes()
+        self.start_program()
+        self.wait_endpoint(lambda: self.at(.2, 0), 'first linear endpoint', 10)
+        # Request hold at the first dwell, before the circular move.
+        self.put('halt', 1)
+        try:
+            self.assert_stable(lambda: self.at(.2, 0) and self.plugin_enabled() == 1,
+                               'feed hold must prevent advance into arc', duration=1.2)
+        finally:
+            # Resume even after an assertion failure so the parser can drain.
+            self.put('halt', 0)
+            self.put('resume', 1)
+            self.wait_endpoint(lambda: not self.get('busy'),
+                               'program drains after resume', 15)
+            self.put('resume', 0)
+        self.assertTrue(self.at(0, .2), 'resume must reach the final endpoint')
+        self.assertEqual(self.get('result'), 0)
