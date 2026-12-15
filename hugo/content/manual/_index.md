@@ -35,6 +35,7 @@ For terminology such as `axis`, `axis PLC`, `component`, `plugin`, and
 | PLC logic and EPICS variable exposure | [PLC configuration]({{< relref "/manual/plc_cfg/_index.md" >}}) and [PLC best practice]({{< relref "/manual/plc_cfg/best_practice.md" >}}) |
 | Plugins | [Plugins]({{< relref "/manual/plugins/_index.md" >}}) |
 | Buffered data, utilities, or command lookup | [Utilities and reference]({{< relref "/manual/general_cfg/utilities/_index.md" >}}) |
+| Regression tests and simulation fixtures | [Testing and validation]({{< relref "/manual/testing.md" >}}) |
 | Runtime problems or device-specific notes | [Knowledge base]({{< relref "/manual/knowledgebase/_index.md" >}}) |
 
 ## Recommended workflow
