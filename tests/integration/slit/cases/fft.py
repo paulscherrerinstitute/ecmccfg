@@ -41,10 +41,21 @@ class FFTTests(unittest.TestCase):
         self.assertTrue(all(math.isfinite(v) for v in spectrum))
         self.assertAlmostEqual(spectrum[8], .5, delta=.02)
         self.assertLess(max(v for k, v in enumerate(spectrum) if k != 8), .03)
-        axis = self.client.get(self.prefix + 'Spectrum-X-Axis-Act')
+        # Client.get() validates scalar PVs only; read the waveform directly.
         rate = self.client.get(self.prefix + 'SampleRate-Act')
-        self.assertEqual(len(axis), 129)
-        self.assertAlmostEqual(float(axis[8]), rate * 8 / 256, delta=.001)
+        pv = self.client.pv(self.prefix + 'Spectrum-X-Axis-Act')
+        axis = None
+
+        def axis_ready():
+            nonlocal axis
+            axis = pv.get(use_monitor=False, timeout=self.client.timeout)
+            return (axis is not None and len(axis) == 129
+                    and all(math.isfinite(float(v)) for v in axis)
+                    and abs(float(axis[8]) - rate * 8 / 256) <= .001)
+
+        self.rig.wait(axis_ready, 'FFT frequency axis published', 5)
+        for k, frequency in enumerate(axis):
+            self.assertAlmostEqual(float(frequency), rate * k / 256, delta=.001)
 
     def test_repeated_trigger(self):
         self.acquire()
