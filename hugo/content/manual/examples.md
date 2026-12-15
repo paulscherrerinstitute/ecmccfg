@@ -4,85 +4,30 @@ weight = 50
 chapter = false
 +++
 
-## How to use this page
+<a id="how-to-use-this-page"></a>
+<a id="start-from-these-first"></a>
+<a id="motion-examples"></a>
+<a id="synchronization-examples"></a>
+<a id="plc-and-general-examples"></a>
+<a id="simulation-and-hardware-acceptance-fixtures"></a>
+<a id="legacy-ess-examples"></a>
+<a id="notes"></a>
 
-Prefer `examples/PSI/best_practice/` as the public, reusable starting point for
-new configurations. Pick the example that is closest to your hardware or use
-case, copy it into your IOC area, and then adapt the macros, component
-selection, and YAML files.
+Start from the public best-practice examples rather than mutable laboratory
+or test configurations. Copy an example and adapt it to your actual rack,
+motor, feedback and mechanics.
 
-## Start from these first
-
-- I want a minimal axis example:
-  [Quickstart]({{< relref "/manual/quickstart.md" >}})
-- I want stepper motion with common Beckhoff terminals:
-  [Stepper BiSS-C](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_bissc)
-- I want incremental stepper examples:
-  [EL7047 + EL5102](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_incremental/el7047_el5102) or
-  [EX7062 CSV](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_incremental/ex7062_CSV) or
-  [EL7062 CSP](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_incremental/ex7062_CSP)
-- I want PLC examples:
-  [basic PLCs](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/plcs/basic) or
-  [master-less PLC](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/plcs/masterless)
-- I want data storage:
-  [data storage buffer](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/general/data_storage)
-
-## Motion examples
-
-- [Stepper BiSS-C](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_bissc)
-  EL7041/EL5042 and EL7062/EL5042 examples
-- [Stepper incremental, EL7047 + EL5102](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_incremental/el7047_el5102)
-- [Stepper incremental, EX7062 CSV](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_incremental/ex7062_CSV)
-- [Stepper incremental, EL7062 CSP](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_incremental/ex7062_CSP)
-- [SmarAct MCS2](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/smaract/mcs2)
-- [PVT profile move, EL7041-0052](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/pvt/el7041_0052)
-- [Stepper open loop + autosave restore](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_openloop_asr)
-- [Stepper open loop + retries](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_openloop_mr_rtry_bissc)
-- [Stepper without motor record](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_bissc_no_mr)
-- [Servo CSV](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/servo/csv)
-- [Hardware substitution template](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/stepper_bissc_hw_subst)
-
-## Synchronization examples
-
-- [Slit synchronization](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/syncs/slit)
-- [Mirror synchronization](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion/syncs/mirror)
-
-## PLC and general examples
-
-- [Basic PLC examples](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/plcs/basic)
-- [Master-less PLC example](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/plcs/masterless)
-- [Motion sequence PLC example](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/plcs/motion/stepper_bissc_forw_back_seq)
-- [Data storage buffer](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/general/data_storage)
-
-## Simulation and hardware acceptance fixtures
-
-The dedicated slit setup lives alongside its runners in this repository:
-
-| Purpose | Repository path |
+| Area | Example collection |
 | --- | --- |
-| Memory-backed slit IOC | `tests/integration/slit/ioc/startup.cmd` |
-| External plant and simulation cases | `tests/integration/slit/run.py` |
-| Real-hardware slit IOC | `tests/integration/slit/ioc_hardware/startup.cmd` |
-| Real-hardware acceptance cases | `tests/integration/slit_hardware/run.py` |
-| Offline simulator/harness checks (no IOC) | `python3 tests/run_simulation_checks.py` |
+| Motion with hardware profiles | [Profile-based examples](https://github.com/anderssandstrom/ecmccfg/tree/v11.2.4_RC1/examples/PSI/best_practice/motion_hw_profiles) |
+| Explicit motion YAML | [Motion examples](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/motion) |
+| PLCs | [PLC examples](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/plcs) |
+| Data storage and general I/O | [General examples](https://github.com/paulscherrerinstitute/ecmccfg/tree/master/examples/PSI/best_practice/general) |
 
-See [Simulation backend]({{< relref "/manual/general_cfg/ethercat/simulation.md" >}})
-and the two runner READMEs for setup and case selection. The simulation runner
-requires a SIM IOC; it injects feedback and faults. The hardware runner checks
-a separate hardware fixture and performs real motion. Hardware homing is an
-explicit separate group, excluded from its default run.
+For a guided selection of stepper, servo, PVT, motor-record and synchronized
+motion examples, see [Motion best practice]({{< relref "/manual/motion_cfg/best_practice/_index.md" >}}).
+For selector syntax and inherited mappings, see [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}).
 
-## Legacy ESS examples
-
-The `examples/ESS/` tree is mainly useful when reading or maintaining older
-classic motion configurations based on `.ax`, `.vax`, and `.sax` files.
-
-See [legacy motion]({{< relref "/manual/motion_cfg/legacy.md" >}}) for the
-corresponding manual page.
-
-## Notes
-
-- Prefer `addSlave.cmd` together with `applyComponent.cmd` for slave and component setup.
-- Prefer `loadYamlAxis.cmd` for axes.
-- Prefer `loadYamlPlc.cmd` or `loadPLCFile.cmd` for PLCs.
-- Keep drive SDO verification enabled, and configure unused channels with `Generic-Ch-Not-Used`.
+Simulation and real-hardware test fixtures are listed in
+[Testing and validation]({{< relref "/manual/testing.md" >}}). Older ESS classic motion examples
+are described in [Legacy motion]({{< relref "/manual/motion_cfg/legacy.md" >}}).
