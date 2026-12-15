@@ -7,6 +7,6 @@ epicsEnvSet("GRBL_CONFIG","X_AXIS=14;Y_AXIS=15;ENABLE=0;AUTO_ENABLE=0;AUTO_START
 require ecmc_plugin_grbl ${GRBL_TEST_VER=}, "PLUGIN_ID=11"
 ecmcGrblLoadConfigFile("./cfg/grbl_settings.cfg",0)
 ecmcGrblLoadGCodeFile("./cfg/grbl_test.nc",0)
-${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/grbl_test.plc,PLC_ID=4,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1"
+${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/grbl_test.plc,PLC_ID=4,SAMPLE_RATE_MS=1,START_AFTER_EPICS=1"
 dbLoadRecords("./grbl-test.db","P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")
 epicsEnvUnset(GRBL_CONFIG)

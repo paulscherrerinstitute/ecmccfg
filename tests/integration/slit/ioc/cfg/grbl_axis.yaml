@@ -24,6 +24,12 @@ input:
     backward: ec0.s-1.ONE.0
   home: ec0.s-1.ONE.0
   interlock: ec0.s-1.ONE.0
+monitoring:
+  lag:
+    enable: yes
+    # Ideal feedback is updated by a cycle-rate PLC; allow scheduling delay.
+    tolerance: 0.01
+    time: 100
 plc:
   enable: false
   externalCommands: true
