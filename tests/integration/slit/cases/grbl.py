@@ -17,6 +17,20 @@ class GRBLTests(unittest.TestCase):
         self.put('halt', 0)
         self.put('resume', 0)
 
+    def diagnostics(self):
+        result = {key: self.get(key) for key in
+                  ('busy', 'parserBusy', 'error', 'enabled', 'row', 'result')}
+        for axis in ('GRBL_X', 'GRBL_Y'):
+            result[axis] = {suffix: self.rig.get(axis, suffix) for suffix in
+                            ('-PosSet', '-PosAct', '-EnaAct', '-ErrId', '-TrjSrcTyp-RB')}
+        return result
+
+    def wait_endpoint(self, predicate, description, timeout=10):
+        try:
+            self.rig.wait(predicate, description, timeout)
+        except AssertionError as exc:
+            raise AssertionError(f'{description}: GRBL snapshot {self.diagnostics()}') from exc
+
     def at(self, x, y):
         self.assertEqual(self.get('error'), 0)
         return all(abs(self.rig.get(axis, '-PosSet') - target) < .015
@@ -35,8 +49,8 @@ class GRBLTests(unittest.TestCase):
             self.assertEqual(self.rig.get(axis, '-TrjSrcTyp-RB'), 1)
         self.put('execute', 1)
         self.rig.wait(lambda: self.get('busy') == 1, 'GRBL program starts', 5)
-        self.rig.wait(lambda: self.at(.2, 0), 'linear endpoint', 10)
-        self.rig.wait(lambda: self.at(.2, .2), 'arc endpoint', 10)
-        self.rig.wait(lambda: not self.get('busy') and self.at(0, .2),
+        self.wait_endpoint(lambda: self.at(.2, 0), 'linear endpoint', 10)
+        self.wait_endpoint(lambda: self.at(.2, .2), 'arc endpoint', 10)
+        self.wait_endpoint(lambda: not self.get('busy') and self.at(0, .2),
                       'program completes at final endpoint', 10)
         self.assertEqual(self.get('result'), 0)
