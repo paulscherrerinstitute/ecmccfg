@@ -1,5 +1,5 @@
 # Synchronized cycle snapshots; each array has one channel per source group.
-require ecmc_plugin_daq ${DAQ_TEST_VER=2.0.4} "PLUGIN_ID=0"
+require ecmc_plugin_daq "PLUGIN_ID=0"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddArray.cmd "NAME=Motion"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd "TYPE=100"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd "PARAM=ax5.setpos"

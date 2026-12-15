@@ -1180,3 +1180,7 @@ The read-only observer also supports `--fixture sim --prefix SIMSLIT:`
 for PROBE events during enable or motion. A simulated drive fault does
 not invalidate the EtherCAT master. For true master loss use the offline
 ecmc drive harness. See the hardware slit README for observation criteria.
+
+### Default plugin regression
+
+Both Safety and DAQ are loaded by default by `startup.cmd` and `startup_profiles.cmd`. The IOC uses unversioned `require` commands (the normal module resolver chooses the installed version). The default `run.py` suite includes Safety, DAQ and coexistence in both loop modes. For a plugin-free run, set `ENABLE_SAFETY_PLUGIN=0` and `ENABLE_DAQ_PLUGIN=0` before IOC startup and pass `--no-safety --no-daq` to `run.py`. To disable just one, use the corresponding environment variable and runner flag. Explicit `--case` selections still work.
