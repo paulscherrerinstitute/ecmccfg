@@ -29,7 +29,7 @@ class GRBLTests(unittest.TestCase):
 
     def diagnostics(self):
         result = {key: self.get(key) for key in
-                  ('busy', 'parserBusy', 'error', 'enabled', 'row', 'result', 'pluginResult')}
+                  ('busy', 'parserBusy', 'error', 'enabled', 'row', 'result')}
         result['pluginEnabled'] = self.plugin_enabled()
         for axis in ('GRBL_X', 'GRBL_Y'):
             result[axis] = {suffix: self.rig.get(axis, suffix) for suffix in
@@ -52,10 +52,11 @@ class GRBLTests(unittest.TestCase):
 
     def test_linear_arc_endpoints(self):
         self.rig.guard()
-        self.addCleanup(self.cleanup)
         self.put('execute', 0)
         self.put('halt', 0)
         self.put('resume', 0)
+        self.plugin_enabled()  # Fail before cleanup if the native PV is missing.
+        self.addCleanup(self.cleanup)
         self.plugin_enable(1)
         self.wait_endpoint(lambda: not self.get('busy'), 'GRBL initialized', 15)
         self.put('enable', 1)

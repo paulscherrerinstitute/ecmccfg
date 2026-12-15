@@ -52,18 +52,3 @@ record(ai,"$(P)SIM:GRBL:result") {
   field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.result?")
   field(SCAN,"I/O Intr")
 }
-
-record(ao,"$(P)Plugin-GRBL0-Enable") {
-  field(DTYP,"asynFloat64")
-  field(OUT,"@asyn($(PORT),0,1)TYPE=asynFloat64/plcs.plc4.static.pluginEnable=")
-}
-record(ai,"$(P)Plugin-GRBL0-Enable-RB") {
-  field(DTYP,"asynFloat64")
-  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.pluginEnabled?")
-  field(SCAN,"I/O Intr")
-}
-record(ai,"$(P)SIM:GRBL:pluginResult") {
-  field(DTYP,"asynFloat64")
-  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.pluginResult?")
-  field(SCAN,"I/O Intr")
-}
