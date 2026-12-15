@@ -1,3 +1,14 @@
+// Request runtime activation before enabling the axes. Retry idle-only
+// deactivation until accepted; never bypass the plugin's busy guard.
+if(static.pluginEnable != grbl_get_enable()) {
+  static.pluginResult := grbl_set_enable(static.pluginEnable);
+};
+static.pluginEnabled := grbl_get_enable();
+// Ideal external encoder feedback for these two virtual test axes only.
+if(static.pluginEnabled) {
+  ax14.enc.actpos := ax14.traj.setpos;
+  ax15.enc.actpos := ax15.traj.setpos;
+};
 // Host requests are level-controlled; execute is triggered on rising edge.
 if(static.enable != static.enableOld) {
   grbl_set_all_enable(static.enable);

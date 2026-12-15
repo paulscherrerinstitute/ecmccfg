@@ -4,7 +4,7 @@ ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/grbl_axis.yaml,AX_ID=14
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd "FILE=./cfg/grbl_axis.yaml,AX_ID=15,AX_NAME=GRBL_Y"
 ecmcConfigOrDie "Cfg.SetAxisTrajSourceType(14,1)"
 ecmcConfigOrDie "Cfg.SetAxisTrajSourceType(15,1)"
-epicsEnvSet("GRBL_CONFIG","X_AXIS=14;Y_AXIS=15;AUTO_ENABLE=0;AUTO_START=0;DBG_PRINT=0;")
+epicsEnvSet("GRBL_CONFIG","X_AXIS=14;Y_AXIS=15;ENABLE=0;AUTO_ENABLE=0;AUTO_START=0;DBG_PRINT=0;")
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPlugin.cmd "PLUGIN_ID=11,FILE=${ecmc_plugin_grbl_DIR}lib/${EPICS_HOST_ARCH}/libecmc_plugin_grbl.so,CONFIG='${GRBL_CONFIG}'"
 ecmcGrblLoadConfigFile("./cfg/grbl_settings.cfg",0)
 ecmcGrblLoadGCodeFile("./cfg/grbl_test.nc",0)

@@ -9,17 +9,28 @@ class GRBLTests(unittest.TestCase):
     def put(self, name, value):
         self.rig.client.put(self.rig.prefix + 'SIM:GRBL:' + name, value)
 
+    def plugin_enabled(self):
+        return self.rig.client.get(self.rig.prefix + 'Plugin-GRBL0-Enable-RB')
+
+    def plugin_enable(self, value):
+        self.rig.client.put(self.rig.prefix + 'Plugin-GRBL0-Enable', value)
+        self.wait_endpoint(lambda: self.plugin_enabled() == value,
+                           f'GRBL plugin enable={value}', 15)
+
     def cleanup(self):
-        self.put('halt', 1)
+        if self.get('busy'):
+            self.put('halt', 1)
         self.put('execute', 0)
         self.put('enable', 0)
         self.rig.wait(lambda: not self.get('enabled'), 'GRBL axes disabled', 5)
         self.put('halt', 0)
         self.put('resume', 0)
+        self.plugin_enable(0)
 
     def diagnostics(self):
         result = {key: self.get(key) for key in
-                  ('busy', 'parserBusy', 'error', 'enabled', 'row', 'result')}
+                  ('busy', 'parserBusy', 'error', 'enabled', 'row', 'result', 'pluginResult')}
+        result['pluginEnabled'] = self.plugin_enabled()
         for axis in ('GRBL_X', 'GRBL_Y'):
             result[axis] = {suffix: self.rig.get(axis, suffix) for suffix in
                             ('-PosSet', '-PosAct', '-EnaAct', '-ErrId', '-TrjSrcTyp-RB')}
@@ -33,7 +44,10 @@ class GRBLTests(unittest.TestCase):
 
     def at(self, x, y):
         self.assertEqual(self.get('error'), 0)
+        for axis in ('GRBL_X', 'GRBL_Y'):
+            self.assertEqual(self.rig.get(axis, '-ErrId'), 0)
         return all(abs(self.rig.get(axis, '-PosSet') - target) < .015
+                   and abs(self.rig.get(axis, '-PosAct') - target) < .015
                    for axis, target in (('GRBL_X', x), ('GRBL_Y', y)))
 
     def test_linear_arc_endpoints(self):
@@ -42,7 +56,8 @@ class GRBLTests(unittest.TestCase):
         self.put('execute', 0)
         self.put('halt', 0)
         self.put('resume', 0)
-        self.rig.wait(lambda: not self.get('busy'), 'GRBL initialized', 15)
+        self.plugin_enable(1)
+        self.wait_endpoint(lambda: not self.get('busy'), 'GRBL initialized', 15)
         self.put('enable', 1)
         self.rig.wait(lambda: self.get('enabled') == 1, 'GRBL axes enabled', 5)
         for axis in ('GRBL_X', 'GRBL_Y'):
