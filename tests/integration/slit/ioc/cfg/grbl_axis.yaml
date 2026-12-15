@@ -10,6 +10,7 @@ epics:
     enable: false
 encoder:
   type: 1
+  source: 1
   numerator: 1
   bits: 32
 trajectory:
