@@ -173,3 +173,19 @@ In those cases, the common pattern is:
 - [ecmc command reference]({{< relref "/manual/general_cfg/utilities/ecmc_command_ref.md" >}})
 - [PLC syntax]({{< relref "/manual/plc_cfg/syntax.md" >}})
 - [Examples]({{< relref "/manual/examples.md" >}})
+
+## Execution profiling (11.2.4)
+
+With matching ECMC/ECMCCFG, ordinary classic plugins have optional
+per-plugin timing through `ecmcRTLog`. For configured plugin ID nn, prepend
+the IOC prefix to these PVs:
+
+- `PLGnn-ProfileEnable`: enable measurement (default disabled).
+- `PLGnn-ProfileReset`: reset statistics.
+- `PLGnn-ProfileCount`: callback count.
+- `PLGnn-ProfileExeAvg` / `PLGnn-ProfileExeMax`: execution time in ns.
+
+Statistics use the thread timing measurement window. A zero count means
+no samples in the reported window. Disable profiling after measurement.
+The dedicated safety plugin uses separate
+[profiling records]({{< relref "/manual/plugins/safety.md" >}}).
