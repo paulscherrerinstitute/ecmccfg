@@ -1,0 +1,4 @@
+# Exactly eight periods per 256 ECMC cycles at the default 1 kHz.
+static.phase := static.phase + 1;
+if(static.phase >= 256) { static.phase := 0; };
+static.sineval := sin(2*pi*8*static.phase/256);

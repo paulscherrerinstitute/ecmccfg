@@ -19,7 +19,7 @@ from slit.rig import Client, Rig
 
 MODULES = ('motion', 'limits', 'enable', 'feedback', 'noise', 'sync', 'brake', 'torque', 'native', 'softlimit_sync', 'softlimit_modes', 'homing', 'interfaces', 'motor', 'isolation', 'target_write', 'encoder_power', 'encoder_handover', 'pvt', 'stall', 'coupled_stop', 'concurrent', 'disturbance', 'backlash', 'filters', 'controller', 'monitoring', 'touch_probe', 'position_compare')
 MODULES += ('ds402_lifecycle', 'no_sm', 'virtual', 'sampler', 'plc_communication', 'randomized', 'motor_compliance', 'enable_ownership')
-PLUGIN_MODULES = ('safety', 'daq', 'plugin_coexistence')
+PLUGIN_MODULES = ('safety', 'daq', 'plugin_coexistence', 'fft')
 DEFAULT_REPORT = ROOT / 'test-results/slit/slit-report.json'
 DEFAULT_CONFIG = Path(__file__).resolve().parent / 'ioc'
 
@@ -117,6 +117,7 @@ def main(argv=None):
     parser.add_argument('--loop', choices=('open', 'closed', 'both'), default='both')
     parser.add_argument('--case', choices=MODULES + PLUGIN_MODULES, action='append', help='select modules; repeatable')
     parser.add_argument('--no-safety', action='store_true', help='exclude safety and coexistence tests (IOC must be configured accordingly)')
+    parser.add_argument('--no-fft', action='store_true', help='exclude FFT tests (IOC must be configured accordingly)')
     parser.add_argument('--no-daq', action='store_true', help='exclude DAQ and coexistence tests (IOC must be configured accordingly)')
     parser.add_argument('--test', action='append', default=[],
                         help='select test ID/name containing this substring; repeatable (OR)')
@@ -136,10 +137,12 @@ def main(argv=None):
     excluded = set()
     if args.no_safety:
         excluded.update(('safety', 'plugin_coexistence'))
+    if args.no_fft:
+        excluded.add('fft')
     if args.no_daq:
         excluded.update(('daq', 'plugin_coexistence'))
     if args.case and excluded.intersection(args.case):
-        parser.error('selected plugin case conflicts with --no-safety or --no-daq')
+        parser.error('selected plugin case conflicts with --no-safety, --no-daq or --no-fft')
     modules = args.case or tuple(m for m in MODULES + PLUGIN_MODULES if m not in excluded)
     if args.plant_only and args.test:
         parser.error('--test cannot be used with --plant-only')

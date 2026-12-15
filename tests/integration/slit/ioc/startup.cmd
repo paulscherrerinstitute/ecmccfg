@@ -79,3 +79,8 @@ ecmcEndIf()
 ecmcIf("${ENABLE_DAQ_PLUGIN=1}=1")
   ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_daq.cmd
 ecmcEndIf()
+
+# Optional FFT acquisition; enabled by default, disabled with ENABLE_FFT_PLUGIN=0.
+ecmcIf("${ENABLE_FFT_PLUGIN=1}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_fft.cmd
+ecmcEndIf()
