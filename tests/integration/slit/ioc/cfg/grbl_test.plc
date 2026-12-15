@@ -1,0 +1,16 @@
+// Host requests are level-controlled; execute is triggered on rising edge.
+if(static.enable != static.enableOld) {
+  grbl_set_all_enable(static.enable);
+  static.enableOld := static.enable;
+};
+if(static.execute != static.executeOld) {
+  static.result := grbl_set_execute(static.execute);
+  static.executeOld := static.execute;
+};
+grbl_mc_halt(static.halt);
+grbl_mc_resume(static.resume);
+static.busy := grbl_get_busy();
+static.parserBusy := grbl_get_parser_busy();
+static.error := grbl_get_error();
+static.enabled := grbl_get_all_enabled();
+static.row := grbl_get_code_row_num();

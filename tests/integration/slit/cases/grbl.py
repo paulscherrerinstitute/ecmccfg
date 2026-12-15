@@ -1,0 +1,42 @@
+"""Experimental GRBL external setpoint regression, dedicated virtual axes."""
+import unittest
+
+
+class GRBLTests(unittest.TestCase):
+    def get(self, name):
+        return self.rig.client.get(self.rig.prefix + 'SIM:GRBL:' + name)
+
+    def put(self, name, value):
+        self.rig.client.put(self.rig.prefix + 'SIM:GRBL:' + name, value)
+
+    def cleanup(self):
+        self.put('halt', 1)
+        self.put('execute', 0)
+        self.put('enable', 0)
+        self.rig.wait(lambda: not self.get('enabled'), 'GRBL axes disabled', 5)
+        self.put('halt', 0)
+        self.put('resume', 0)
+
+    def at(self, x, y):
+        self.assertEqual(self.get('error'), 0)
+        return all(abs(self.rig.get(axis, '-PosSet') - target) < .015
+                   for axis, target in (('GRBL_X', x), ('GRBL_Y', y)))
+
+    def test_linear_arc_endpoints(self):
+        self.rig.guard()
+        self.addCleanup(self.cleanup)
+        self.put('execute', 0)
+        self.put('halt', 0)
+        self.put('resume', 0)
+        self.rig.wait(lambda: not self.get('busy'), 'GRBL initialized', 15)
+        self.put('enable', 1)
+        self.rig.wait(lambda: self.get('enabled') == 1, 'GRBL axes enabled', 5)
+        for axis in ('GRBL_X', 'GRBL_Y'):
+            self.assertEqual(self.rig.get(axis, '-TrjSrcTyp-RB'), 1)
+        self.put('execute', 1)
+        self.rig.wait(lambda: self.get('busy') == 1, 'GRBL program starts', 5)
+        self.rig.wait(lambda: self.at(.2, 0), 'linear endpoint', 10)
+        self.rig.wait(lambda: self.at(.2, .2), 'arc endpoint', 10)
+        self.rig.wait(lambda: not self.get('busy') and self.at(0, .2),
+                      'program completes at final endpoint', 10)
+        self.assertEqual(self.get('result'), 0)

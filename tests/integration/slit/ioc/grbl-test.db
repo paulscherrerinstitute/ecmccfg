@@ -1,0 +1,54 @@
+record(ao,"$(P)SIM:GRBL:enable") {
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),0,1)TYPE=asynFloat64/plcs.plc4.static.enable=")
+}
+
+record(ao,"$(P)SIM:GRBL:execute") {
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),0,1)TYPE=asynFloat64/plcs.plc4.static.execute=")
+}
+
+record(ao,"$(P)SIM:GRBL:halt") {
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),0,1)TYPE=asynFloat64/plcs.plc4.static.halt=")
+}
+
+record(ao,"$(P)SIM:GRBL:resume") {
+  field(DTYP,"asynFloat64")
+  field(OUT,"@asyn($(PORT),0,1)TYPE=asynFloat64/plcs.plc4.static.resume=")
+}
+record(ai,"$(P)SIM:GRBL:busy") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.busy?")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)SIM:GRBL:parserBusy") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.parserBusy?")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)SIM:GRBL:error") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.error?")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)SIM:GRBL:enabled") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.enabled?")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)SIM:GRBL:row") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.row?")
+  field(SCAN,"I/O Intr")
+}
+
+record(ai,"$(P)SIM:GRBL:result") {
+  field(DTYP,"asynFloat64")
+  field(INP,"@asyn($(PORT),0,1)T_SMP_MS=20/TYPE=asynFloat64/plcs.plc4.static.result?")
+  field(SCAN,"I/O Intr")
+}

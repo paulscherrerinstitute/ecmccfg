@@ -1184,3 +1184,16 @@ ecmc drive harness. See the hardware slit README for observation criteria.
 ### Default plugin regression
 
 Both Safety and DAQ are loaded by default by `startup.cmd` and `startup_profiles.cmd`. The IOC uses unversioned `require` commands (the normal module resolver chooses the installed version). The default `run.py` suite includes Safety, DAQ and coexistence in both loop modes. For a plugin-free run, set `ENABLE_SAFETY_PLUGIN=0` and `ENABLE_DAQ_PLUGIN=0` before IOC startup and pass `--no-safety --no-daq` to `run.py`. To disable just one, use the corresponding environment variable and runner flag. Explicit `--case` selections still work.
+
+### Experimental GRBL regression
+
+Set `ENABLE_GRBL_PLUGIN=1` before starting SIMSLIT (either startup file).
+The case uses independent virtual axes 14/15 and checks linear and circular
+G-code endpoints via ECMC external setpoints. It is opt-in until full IOC
+validation is complete. Run from the ecmccfg root:
+
+```sh
+python3 tests/integration/slit/run.py --prefix SIMSLIT: --run --case grbl --loop both
+```
+
+Use `--grbl` to include it in the complete suite. No hardware IOC changes.

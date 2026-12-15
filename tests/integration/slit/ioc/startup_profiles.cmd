@@ -90,3 +90,8 @@ ecmcEndIf()
 ecmcIf("${ENABLE_FFT_PLUGIN=1}=1")
   ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_fft.cmd
 ecmcEndIf()
+
+# Experimental GRBL regression: opt in until full IOC validation is complete.
+ecmcIf("${ENABLE_GRBL_PLUGIN=0}=1")
+  ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_grbl.cmd
+ecmcEndIf()

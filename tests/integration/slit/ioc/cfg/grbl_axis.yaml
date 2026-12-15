@@ -1,0 +1,28 @@
+# Independent simulated trajectory consumer; no slit group or plant links.
+axis:
+  id: ${AX_ID}
+  type: virtual
+epics:
+  name: ${AX_NAME}
+  unit: mm
+  precision: 5
+  motorRecord:
+    enable: false
+encoder:
+  type: 1
+  numerator: 1
+  bits: 32
+trajectory:
+  axis:
+    velocity: 1
+    acceleration: 2
+    deceleration: 2
+input:
+  limit:
+    forward: ec0.s-1.ONE.0
+    backward: ec0.s-1.ONE.0
+  home: ec0.s-1.ONE.0
+  interlock: ec0.s-1.ONE.0
+plc:
+  enable: false
+  externalCommands: true
