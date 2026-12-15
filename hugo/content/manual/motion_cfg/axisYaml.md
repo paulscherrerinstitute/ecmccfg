@@ -7,7 +7,7 @@ chapter = false
 
 ## Start here
 
-For supported EtherCAT hardware, [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) provide a compact alternative to the explicit mappings shown here. Both workflows use YAML; profile defaults are applied before Jinja validation.
+For supported EtherCAT hardware, [Hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) provide a compact alternative to the explicit mappings shown here. Both workflows use YAML; profile defaults are expanded natively before validation by either ECB or Python/Jinja.
 
 Use this page when you want to configure a new motion axis with the current
 preferred workflow.
@@ -199,19 +199,8 @@ axis:
 
 ### Asyn publication group
 
-The optional integer `axis.asynGroup` synchronizes periodic scalar PV
-publication with other axes or EtherCAT slaves in the same group, provided
-their sampling periods match and balanced staggering is enabled.
-
-```yaml
-axis:
-  id: 1
-  asynGroup: 1000
-```
-
-Omit the key or use `-1` for independent automatic balancing. Explicit IDs
-range from 0 to 2147483647 and are unrelated to motion axis groups.
-See [PV processing rate and publication groups]({{< relref "/manual/general_cfg/startup/PVProcessingRate.md" >}}).
+The optional `axis.asynGroup` key assigns a startup-only scalar publication
+group. See [PV processing rate and publication groups]({{< relref "/manual/general_cfg/startup/PVProcessingRate.md" >}}) for configuration, defaults and diagnostics.
 
 ### Auto enable/disable
 
