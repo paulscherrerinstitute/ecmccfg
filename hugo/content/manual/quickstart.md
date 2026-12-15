@@ -12,7 +12,7 @@ startup structure, see [introduction]({{< relref "/manual/introduction.md" >}}).
 For reusable public examples, see [examples]({{< relref "/manual/examples.md" >}}).
 
 ## Prerequisites
-- An EPICS IOC environment with compatible installed `ecmc`, `ecmccfg` and component-library modules; see [Build at PSI]({{< relref "/manual/build.md" >}}) for the PSI workflow.
+- An EPICS IOC environment with compatible installed `ecmc`, `ecmccfg` and component-library modules.
 - A local IOC configuration directory containing the startup script and its YAML files. Copy a complete [example]({{< relref "/manual/examples.md" >}}) that matches your hardware.
 - For hardware operation: a working EtherCAT master, reachable slaves and the actual terminal positions. For a hardware-free start, use [SIM=1]({{< relref "/manual/general_cfg/ethercat/simulation.md" >}}).
 - One YAML parser backend:
@@ -39,6 +39,7 @@ For reusable public examples, see [examples]({{< relref "/manual/examples.md" >}
    ```bash
    ${SCRIPTEXEC} ${ecmccfg_DIR}loadYamlAxis.cmd, "FILE=./cfg/ax1.yaml, DEV=${IOC}, DRV_SLAVE=2, ENC_SLAVE=2, ENC_CHANNEL=01"
    ```
+   For supported hardware, [hardware profiles]({{< relref "/manual/motion_cfg/hardware_profiles.md" >}}) can simplify drive, encoder and input mappings.
    Match the macro names to the YAML: some examples use `DRV_SID`/`ENC_SID`
    instead. Using the drive counter as feedback gives open-loop load control;
    an external encoder needs its own configured terminal and link. The
@@ -62,24 +63,6 @@ For reusable public examples, see [examples]({{< relref "/manual/examples.md" >}
 - See [examples]({{< relref "/manual/examples.md" >}}) for best-practice example trees
 - See [troubleshooting](../knowledgebase/troubleshooting/) for common startup issues
 
-## Try the simulation fixture
+## Try simulation
 
-The dedicated slit fixture keeps the IOC, external plant and integration cases
-in `tests/integration/slit/`. From the repository root, start its IOC in one
-terminal:
-
-```bash
-cd tests/integration/slit/ioc
-iocsh startup.cmd
-```
-
-Then run the plant and tests from the repository root in another terminal:
-
-```bash
-python3 tests/integration/slit/run.py --prefix SIMSLIT: --run
-```
-
-Install the runner's PyEPICS dependency and use compatible installed modules;
-see `tests/integration/slit/README.md` for its full setup. `SIM=1` provides
-memory I/O, while the Python plant supplies drive and encoder dynamics.
-`MASTER_ID=-1` alone does not create that simulated I/O.
+See [Testing and validation]({{< relref "/manual/testing.md" >}}) for dedicated simulation IOC setup and test runners.
