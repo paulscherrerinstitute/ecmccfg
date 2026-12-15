@@ -15,6 +15,7 @@ Use these pages for startup-script authoring, shared data services, and command 
 ## Data and diagnostics
 
 - [Data storage buffer]({{< relref "/manual/general_cfg/utilities/data_storage.md" >}}) — capture and publish buffered data.
+- [Fast sampler]({{< relref "/manual/general_cfg/utilities/fast_sampler.md" >}}) — synchronous scalar streaming for commissioning.
 - [Lookup tables]({{< relref "/manual/general_cfg/utilities/lut.md" >}}) — numeric correction and value tables.
 - [RT logger diagnostics]({{< relref "/manual/general_cfg/utilities/rt_logger_diagnostics.md" >}}) — investigate runtime and configuration behavior.
 
