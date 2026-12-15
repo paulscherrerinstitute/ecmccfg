@@ -46,14 +46,6 @@ This knowledge base is a practical first-line guide for diagnosis and recovery.
 ### Need panel-based diagnosis or operation context
 - [panel]({{< relref "/manual/knowledgebase/panel.md" >}})
 
-<!-- Preserve links to the former overview headings. -->
 <a id="tools"></a>
 <a id="topic-map"></a>
-
-## By Layer
-- [general]({{< relref "/manual/knowledgebase/general.md" >}}) for common IOC startup/runtime failures.
-- [ethercat command line interface]({{< relref "/manual/knowledgebase/ethercatCLI.md" >}}) for host-side EtherCAT verification.
-- [motion]({{< relref "/manual/knowledgebase/motion.md" >}}) for axis behavior, limits, following errors, and manual motion diagnostics.
-- [tuning]({{< relref "/manual/knowledgebase/tuning.md" >}}) for control-loop and motion-quality issues.
-- [host / ecmc server]({{< relref "/manual/knowledgebase/host.md" >}}) for NICs, drivers, latency, and deployment details.
-- [hardware]({{< relref "/manual/knowledgebase/hardware/_index.md" >}}) for device-specific notes.
+<a id="by-layer"></a>
