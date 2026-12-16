@@ -1,5 +1,7 @@
-"""Shared sequence acceptance tests; hardware-safe workflows use only soft triggers and waits."""
+"""Shared sequence acceptance tests with bounded physical-axis motion."""
 import unittest
+from contextlib import nullcontext
+from slit_motion_checks import observe_motion
 
 FIELDS = ("Enable", "Action", "Axis", "Position", "Velocity", "Acceleration",
           "Deceleration", "TimeoutMs", "Name", "Transition", "OnError", "Args")
@@ -16,7 +18,9 @@ def row(action=0, **kw):
 BASE = {i: row(9, Enable=1, TimeoutMs=600, Name="Wait time", Transition="Done", OnError="Abort") for i in (0, 4)}
 NAMES = ("test_sequence_capacity_and_startup", "test_sequence_sparse_readback",
          "test_sequence_runtime_edit_and_revision", "test_sequence_compile_arm_execute",
-         "test_sequence_stop_and_reset", "test_sequence_soft_trigger")
+         "test_sequence_stop_and_reset", "test_sequence_soft_trigger",
+         "test_sequence_lo_round_trip", "test_sequence_hi_round_trip",
+         "test_sequence_lo_position_trigger")
 
 
 class SequenceTests(unittest.TestCase):
@@ -164,3 +168,96 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual(get("ErrorId"), 0)
         self.wait(lambda: (int(get("Trigger0Count"))-int(before)) % (2**32) == 5,
                   "five soft triggers")
+
+
+    def physical_motion(self, axis, triggers=False):
+        r = self.rig
+        hardware = hasattr(r, "validate_target")
+        if not hardware:
+            r.prepare(self.loop)
+        context = r.native_configuration(axis) if hardware else nullcontext()
+        with context:
+            origin = r.get(axis, "-PosAct")
+            distance = min(.4, r.profile.get("step", .4))
+            velocity = min(.2, r.profile.get("velocity", .2))
+            tolerance = r.profile.get("tolerance", .015)
+            self.assertGreater(distance, 4*tolerance)
+            target = origin + distance
+            if hardware:
+                r.healthy()
+                r.validate_target(axis, origin)
+                r.validate_target(axis, target)
+                r.touched.add(axis)
+                r.stop_requested = False
+            else:
+                for position in (origin, target):
+                    self.assertLess(r.get(axis, "-CfgDLLM-RB"), position)
+                    self.assertLess(position, r.get(axis, "-CfgDHLM-RB"))
+            axis_id = r.profile["axes"][axis]
+            def power():
+                return row(2, Enable=1, Axis=axis_id, TimeoutMs=8000, Args="enable=1;wait=1")
+            def move(action, position):
+                return row(action, Enable=1, Axis=axis_id, Position=position,
+                           Velocity=velocity, Acceleration=1, Deceleration=1,
+                           TimeoutMs=15000, Args="wait=1")
+            # A long dwell makes the intermediate endpoint observable via CA.
+            rows = {0: power(), 2: move(4, target),
+                    4: row(9, Enable=1, TimeoutMs=1800),
+                    5: power(), 6: move(5, -distance)}
+            if triggers:
+                # Three thresholds inside the travel, never a physical output.
+                rows[1] = row(11, Enable=1, Axis=axis_id,
+                              Position=origin+distance/4, Velocity=distance/4,
+                              Acceleration=origin+3*distance/4,
+                              Args="id=0;item=soft;value=1")
+                rows[3] = row(12, Enable=1, TimeoutMs=3000, Args="id=0")
+            self.configure(rows)
+            before = int(self.fresh("Trigger0Count")) if triggers else None
+            try:
+                with observe_motion(r, axis) as expectation:
+                    def checked(predicate):
+                        self.assertEqual(self.fresh("ErrorId"), 0, "sequence error")
+                        self.assertEqual(r.get(axis, "-ErrId"), 0, "axis error")
+                        position = r.get(axis, "-PosAct")
+                        self.assertGreaterEqual(position, origin-2*tolerance)
+                        self.assertLessEqual(position, target+2*tolerance)
+                        return predicate()
+                    self.start()
+                    self.wait(lambda: checked(lambda: self.fresh("Running") == 1
+                              and self.fresh("StepIndex") == 2
+                              and abs(r.get(axis, "-PosAct")-origin) > tolerance),
+                              "absolute sequence move observed", 12)
+                    self.wait(lambda: checked(lambda: self.fresh("StepIndex") == 4
+                              and abs(r.get(axis, "-PosAct")-target) <= tolerance),
+                              "absolute endpoint during dwell", 15)
+                    expectation.finish(target)
+                    self.wait(lambda: checked(lambda: self.fresh("State") == 3
+                              and r.get(axis, "-Busy") == 0
+                              and abs(r.get(axis, "-PosAct")-origin) <= tolerance),
+                              "relative move returns to origin", 25)
+                    expectation.finish(origin)
+                    if triggers:
+                        self.assertEqual((int(self.fresh("Trigger0Count"))-before) % (2**32), 3)
+            finally:
+                # Stop the sequence first so that it cannot issue another move.
+                # The current sequence STOP does not itself stop axis motion.
+                try:
+                    self.reset()
+                finally:
+                    errors = r.stop_all()
+                    if errors:
+                        raise RuntimeError("axis cleanup failed: " + str(errors))
+            if hardware:
+                r.sync_motor(axis)
+            else:
+                r.sync_motor_record(axis)
+            r.kinematics()
+
+    def test_sequence_lo_round_trip(self):
+        self.physical_motion("TR_LO")
+
+    def test_sequence_hi_round_trip(self):
+        self.physical_motion("TR_HI")
+
+    def test_sequence_lo_position_trigger(self):
+        self.physical_motion("TR_LO", triggers=True)
