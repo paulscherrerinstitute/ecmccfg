@@ -8,9 +8,9 @@ require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=${TEST_EC_RATE=1000},SI
 #require ecmccomp sandst_a
 #epicsEnvSet(SAFETY_TEST_VER,sandst_a)
 #epicsEnvSet(DAQ_TEST_VER,sandst_a)
-epicsEnvSet(ENABLE_SAFETY_PLUGIN,1)
-epicsEnvSet(ENABLE_DAQ_PLUGIN,1)
-epicsEnvSet(ENABLE_GRBL_PLUGIN,1)
+epicsEnvSet(ENABLE_SAFETY_PLUGIN,"${ENABLE_SAFETY_PLUGIN=1}")
+epicsEnvSet(ENABLE_DAQ_PLUGIN,"${ENABLE_DAQ_PLUGIN=1}")
+epicsEnvSet(ENABLE_GRBL_PLUGIN,"${ENABLE_GRBL_PLUGIN=0}")
 #epicsEnvSet(GRBL_TEST_VER,sandst_a)
 
 on error halt
@@ -74,7 +74,7 @@ dbLoadRecords("./dynamic-limits-plc.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT
 ${SCRIPTEXEC} ${ecmccfg_DIR}loadPLCFile.cmd "FILE=./cfg/communication_test.plc,PLC_ID=2,SAMPLE_RATE_MS=10,START_AFTER_EPICS=1,PLC_DIAG=1"
 dbLoadRecords("./communication-test.db", "P=${ECMC_PREFIX},PORT=${ECMC_ASYN_PORT}")
 
-# Include both simulation plugins by default; set ENABLE_*_PLUGIN=0 to opt out.
+# Include safety and DAQ by default; set ENABLE_*_PLUGIN=0 to opt out.
 ecmcIf("${ENABLE_SAFETY_PLUGIN=1}=1")
   ${IF_TRUE}${SCRIPTEXEC} ./cfg/plugin_safety.cmd
 ecmcEndIf()
