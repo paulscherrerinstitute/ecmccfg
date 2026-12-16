@@ -13,7 +13,7 @@ def row(action=0, **kw):
     return result
 
 # Matches the dedicated startup sequence, no axes or physical outputs.
-BASE = {0: row(9, Enable=1, Position=600), 4: row(9, Enable=1, Position=600)}
+BASE = {i: row(9, Enable=1, TimeoutMs=600, Name="Wait time", Transition="Done", OnError="Abort") for i in (0, 4)}
 NAMES = ("test_sequence_capacity_and_startup", "test_sequence_sparse_readback",
          "test_sequence_runtime_edit_and_revision", "test_sequence_compile_arm_execute",
          "test_sequence_stop_and_reset", "test_sequence_soft_trigger")
@@ -81,9 +81,7 @@ class SequenceTests(unittest.TestCase):
         # Refuse to execute arbitrary pre-existing configuration. Tests only
         # own a sequence with two startup waits and otherwise empty slots.
         for i, data in enumerate(self.original):
-            self.assertEqual(data["Enable"], int(i in BASE))
-            self.assertIn(data["Action"], (0, 9))
-            self.assertEqual(data["Axis"], -1)
+            self.assertEqual(data, BASE.get(i, row()), f"unexpected startup step {i}")
         self.addCleanup(self.restore)
         self.reset()
 
@@ -119,14 +117,14 @@ class SequenceTests(unittest.TestCase):
 
     def test_sequence_runtime_edit_and_revision(self):
         rev = int(self.fresh("CfgRevision"))
-        data = row(9, Position=100, Name="disabled wait", Args="test=1")
+        data = row(9, TimeoutMs=100, Name="disabled wait", Args="test=1")
         self.write_step(7, data)
         self.assertEqual((int(self.fresh("CfgRevision"))-rev) % (2**32), 2)
         self.assertEqual(self.read_step(7), data)
 
     def test_sequence_compile_arm_execute(self):
-        self.configure({0: row(9, Enable=1, Position=900),
-                        4: row(9, Enable=1, Position=900)})
+        self.configure({0: row(9, Enable=1, TimeoutMs=900),
+                        4: row(9, Enable=1, TimeoutMs=900)})
         rev = self.fresh("CfgRevision")
         self.start()
         self.wait(lambda: self.fresh("Running") and self.fresh("StepIndex") == 0, "step zero active")
@@ -136,7 +134,7 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual(self.fresh("CfgRevision"), rev)
 
     def test_sequence_stop_and_reset(self):
-        self.configure({0: row(9, Enable=1, Position=5000)})
+        self.configure({0: row(9, Enable=1, TimeoutMs=5000)})
         self.start()
         self.wait(lambda: self.fresh("Running") == 1, "sequence running")
         self.reset()
@@ -150,7 +148,7 @@ class SequenceTests(unittest.TestCase):
         put = lambda s,v: self.rig.client.put(prefix+s,v)
         self.assertEqual(get("MaxSteps"), 8)
         self.assertEqual(get("Running"), 0)
-        # Verify startup actions before issuing any command.
+        # Verify every slot before issuing any command; never execute an\n        # arbitrary sequence on the hardware fixture.\n        original_pv = self.pv\n        try:\n            self.pv = lambda suffix: prefix + suffix\n            for i in range(8):\n                data = self.read_step(i)\n                if i == 0:\n                    self.assertEqual(data["Action"], 13)\n                    self.assertEqual(data["Enable"], 1)\n                    self.assertIn("item=soft", data["Args"].split(";"))\n                elif i == 1:\n                    self.assertEqual(data["Action"], 12)\n                    self.assertEqual(data["Enable"], 1)\n                else:\n                    self.assertEqual(data, row())\n        finally:\n            self.pv = original_pv
         def cleanup():
             put("Cmd-Stop", 1)
             self.wait(lambda: get("Running") == 0, "trigger sequence stops")
