@@ -306,7 +306,11 @@ class SequenceTests(unittest.TestCase):
                 r.sync_motor(axis)
             else:
                 r.sync_motor_record(axis)
-            r.move(axis, origin)
+            # The sequence may already have returned within position tolerance.
+            # Do not require observable motion for a sub-tolerance correction.
+            if abs(r.get(axis, "-PosAct") - origin) > tolerance:
+                r.move(axis, origin)
+            self.assertAlmostEqual(r.get(axis, "-PosAct"), origin, delta=tolerance)
             r.kinematics()
 
     def motion_rows(self, axis_id, target, velocity, blocking=True, timeout=15000):
