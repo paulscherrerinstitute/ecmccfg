@@ -433,6 +433,20 @@ record(longin, "$(P)$(R)StepCount") {
   field(INP,  "@asyn($(PORT),0,1000)stat.step_count")
 }
 
+record(longin, "$(P)$(R)MaxSteps") {
+  field(DESC, "Allocated sequence capacity")
+  field(DTYP, "asynInt32")
+  field(INP,  "@asyn($(PORT),0,1000)stat.max_steps")
+  field(PINI, "YES")
+}
+
+record(longin, "$(P)$(R)CfgRevision") {
+  field(DESC, "Sequence configuration revision")
+  field(DTYP, "asynInt32")
+  field(SCAN, "$(SCAN=.1 second)")
+  field(INP,  "@asyn($(PORT),0,1000)stat.cfg_revision")
+}
+
 record(ai, "$(P)$(R)ElapsedMs") {
   field(DESC, "Current step elapsed ms")
   field(DTYP, "asynFloat64")

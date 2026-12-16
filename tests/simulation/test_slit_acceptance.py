@@ -71,7 +71,12 @@ assert feedback.position == 11200 and raw == 5656064
 assert DEFAULT_REPORT == ROOT / 'test-results/slit/slit-report.json'
 suite = make_suite(None, ('open', 'closed'), MODULES)
 tests = list(suite)
-assert len(tests) == 674, len(tests)
+assert len(tests) == 702, len(tests)
+sequence = list(make_suite(None, ('open', 'closed'), ('sequence',)))
+assert len(sequence) == 28, len(sequence)
+assert len({test.id() for test in sequence}) == 14
+assert {test.loop for test in sequence} == {'open', 'closed'}
+assert all(test.rig is None for test in sequence)
 assert len([t for t in tests if t.id().endswith('.test_master_hold_and_single_disable')]) == 2
 lifecycle = list(make_suite(None, ('open', 'closed'), ('ds402_lifecycle',)))
 assert len(lifecycle) == 14

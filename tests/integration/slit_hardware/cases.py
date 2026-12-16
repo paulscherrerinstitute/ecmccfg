@@ -490,7 +490,10 @@ class ConcurrentTests(unittest.TestCase):
     def test_hi_moves_while_lo_is_nudged(self): self.exercise('TR_HI', 'TR_LO')
 
 
+from slit_sequence import SequenceTests, NAMES as SEQUENCE_NAMES
+
 GROUPS = {
+    'sequence': (SequenceTests, SEQUENCE_NAMES),
     'lifecycle': (LifecycleTests, LIFECYCLE_NAMES),
     'status': (StatusTests, ('test_ethercat_slave_status', 'test_idle_status_and_kinematics')),
     'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
