@@ -22,6 +22,16 @@ This implementation is experimental. It is intended for workflows such as:
 Existing axis behavior is unchanged unless a sequence is explicitly created,
 compiled, armed, and started.
 
+## Default user sequence
+
+Unless a sequence already exists, startup creates one empty sequence (ID 0,
+32 step slots) with PV prefix `$(IOC):UserSequence-`. It is neither compiled,
+armed nor started automatically. It can be edited in ecmc_cfg_tool. To disable
+this commissioning feature, set `epicsEnvSet("ECMC_DEFAULT_SEQUENCE","0")`
+before switching to application mode. Older cores without the sequence-count
+query skip automatic creation. Explicit sequences, including those created
+through core commands, retain their IDs and configuration.
+
 ## Adding a Sequence
 
 Use `addMotionSequence.cmd` to create an empty sequence and its EPICS interface before defining steps:
