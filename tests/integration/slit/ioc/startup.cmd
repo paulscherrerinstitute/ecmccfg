@@ -10,6 +10,8 @@ require ecmccfg sandst_a "MASTER_ID=0,ENG_MODE=1,EC_RATE=${TEST_EC_RATE=1000},SI
 #epicsEnvSet(DAQ_TEST_VER,sandst_a)
 epicsEnvSet(ENABLE_SAFETY_PLUGIN,1)
 epicsEnvSet(ENABLE_DAQ_PLUGIN,1)
+epicsEnvSet(ENABLE_GRBL_PLUGIN,1)
+epicsEnvSet(GRBL_TEST_VER,sandst_a)
 
 on error halt
 asynSetTraceMask(${ECMC_ASYN_PORT}, -1, 0x01)
