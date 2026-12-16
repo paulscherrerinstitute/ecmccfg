@@ -1,6 +1,7 @@
 """Shared sequence acceptance tests with bounded physical-axis motion."""
 import unittest
-from contextlib import nullcontext
+from contextlib import nullcontext, contextmanager
+import time
 from slit_motion_checks import observe_motion
 
 FIELDS = ("Enable", "Action", "Axis", "Position", "Velocity", "Acceleration",
@@ -20,7 +21,10 @@ NAMES = ("test_sequence_capacity_and_startup", "test_sequence_sparse_readback",
          "test_sequence_runtime_edit_and_revision", "test_sequence_compile_arm_execute",
          "test_sequence_stop_and_reset", "test_sequence_soft_trigger",
          "test_sequence_lo_round_trip", "test_sequence_hi_round_trip",
-         "test_sequence_lo_position_trigger")
+         "test_sequence_lo_position_trigger",
+         "test_sequence_lo_stop_blocking", "test_sequence_lo_stop_nonblocking",
+         "test_sequence_lo_reset_motion", "test_sequence_lo_timeout_motion",
+         "test_sequence_lo_shared_axis")
 
 
 class SequenceTests(unittest.TestCase):
@@ -240,7 +244,7 @@ class SequenceTests(unittest.TestCase):
                         self.assertEqual((int(self.fresh("Trigger0Count"))-before) % (2**32), 3)
             finally:
                 # Stop the sequence first so that it cannot issue another move.
-                # The current sequence STOP does not itself stop axis motion.
+                # Independent axis STOP remains a fallback for failed tests.
                 try:
                     self.reset()
                 finally:
@@ -261,3 +265,177 @@ class SequenceTests(unittest.TestCase):
 
     def test_sequence_lo_position_trigger(self):
         self.physical_motion("TR_LO", triggers=True)
+
+
+    @contextmanager
+    def stop_fixture(self):
+        r, axis = self.rig, "TR_LO"
+        hardware = hasattr(r, "validate_target")
+        if not hardware:
+            r.prepare(self.loop)
+        with (r.native_configuration(axis) if hardware else nullcontext()):
+            origin = r.get(axis, "-PosAct")
+            tolerance = r.profile.get("tolerance", .015)
+            distance = min(.4, r.profile.get("step", .4))
+            velocity = min(.08, r.profile.get("velocity", .08))
+            target = origin + distance
+            self.assertGreater(distance, 8*tolerance)
+            if hardware:
+                r.healthy()
+                for pos in (origin, target):
+                    r.validate_target(axis, pos)
+                r.touched.add(axis)
+                r.stop_requested = False
+            else:
+                for pos in (origin, target):
+                    self.assertLess(r.get(axis, "-CfgDLLM-RB"), pos)
+                    self.assertLess(pos, r.get(axis, "-CfgDHLM-RB"))
+            axis_id = r.profile["axes"][axis]
+            try:
+                with observe_motion(r, axis):
+                    yield axis, axis_id, origin, target, velocity, tolerance
+            finally:
+                try:
+                    self.reset()
+                finally:
+                    errors = r.stop_all()
+                    if errors:
+                        raise RuntimeError("axis fallback cleanup failed: " + str(errors))
+            # Return only after a successful assertion and confirmed stop.
+            if hardware:
+                r.sync_motor(axis)
+            else:
+                r.sync_motor_record(axis)
+            r.move(axis, origin)
+            r.kinematics()
+
+    def motion_rows(self, axis_id, target, velocity, blocking=True, timeout=15000):
+        return {
+            0: row(2, Enable=1, Axis=axis_id, TimeoutMs=8000,
+                   Args="enable=1;wait=1"),
+            2: row(4, Enable=1, Axis=axis_id, Position=target,
+                   Velocity=velocity, Acceleration=.5, Deceleration=.5,
+                   TimeoutMs=timeout, Args="wait=" + str(int(blocking))),
+            4: row(9, Enable=1, TimeoutMs=12000),
+        }
+
+    def wait_moving(self, axis, origin, target, tolerance, blocking):
+        r = self.rig
+        def moving():
+            self.assertEqual(self.fresh("ErrorId"), 0)
+            self.assertEqual(r.get(axis, "-ErrId"), 0)
+            p = r.get(axis, "-PosAct")
+            return (self.fresh("Running") == 1
+                    and self.fresh("StepIndex") == (2 if blocking else 4)
+                    and r.get(axis, "-Busy") == 1
+                    and origin+tolerance < p < target-3*tolerance)
+        self.wait(moving, "sequence owns moving axis", 12)
+
+    def assert_motion_stopped(self, axis, origin, target, tolerance, state):
+        r = self.rig
+        # No independent axis STOP is issued before this assertion.
+        self.wait(lambda: self.fresh("State") == state
+                  and self.fresh("Running") == 0
+                  and r.get(axis, "-Busy") == 0
+                  and abs(r.get(axis, "-VelAct")) < .01,
+                  "sequence abort decelerates axis", 6)
+        stopped = r.get(axis, "-PosAct")
+        self.assertGreater(stopped, origin)
+        self.assertLess(stopped, target-tolerance, "axis reached original destination")
+        deadline = time.monotonic() + .5
+        def stable():
+            self.assertEqual(r.get(axis, "-ErrId"), 0)
+            self.assertEqual(r.get(axis, "-Busy"), 0)
+            self.assertAlmostEqual(r.get(axis, "-PosAct"), stopped, delta=tolerance)
+            return time.monotonic() >= deadline
+        self.wait(stable, "no restart after sequence abort", 2)
+
+    def exercise_abort(self, blocking, command, state):
+        with self.stop_fixture() as (axis, axis_id, origin, target, velocity, tol):
+            timeout = 1500 if command is None else 15000
+            self.configure(self.motion_rows(axis_id, target, velocity, blocking, timeout))
+            self.start()
+            self.wait_moving(axis, origin, target, tol, blocking)
+            if command:
+                self.put("Cmd-" + command, 1)
+            self.assert_motion_stopped(axis, origin, target, tol, state)
+            if state == 4:
+                self.assertNotEqual(self.fresh("ErrorId"), 0)
+
+    def test_sequence_lo_stop_blocking(self):
+        self.exercise_abort(True, "Stop", 5)
+
+    def test_sequence_lo_stop_nonblocking(self):
+        self.exercise_abort(False, "Stop", 5)
+
+    def test_sequence_lo_reset_motion(self):
+        self.exercise_abort(True, "Reset", 0)
+
+    def test_sequence_lo_timeout_motion(self):
+        self.exercise_abort(True, None, 4)
+
+    @contextmanager
+    def secondary_sequence(self):
+        # Reuse the trigger fixture only after reading its full configuration.
+        # Restore every slot regardless of test success.
+        other = SequenceTests("test_sequence_capacity_and_startup")
+        other.rig = self.rig
+        other.pv = lambda suffix: self.rig.prefix + "TestTrig-" + suffix
+        self.assertEqual(other.fresh("MaxSteps"), 8)
+        self.assertEqual(other.fresh("Running"), 0)
+        other.original = [other.read_step(i) for i in range(8)]
+        self.assertEqual(other.original[0]["Action"], 13)
+        self.assertEqual(other.original[1]["Action"], 12)
+        self.assertTrue(all(data == row() for data in other.original[2:]))
+        try:
+            other.reset()
+            yield other
+        finally:
+            other.restore()
+
+    def test_sequence_lo_shared_axis(self):
+        r = self.rig
+        with self.stop_fixture() as (axis, axis_id, origin, target, velocity, tol):
+            with self.secondary_sequence() as other:
+                rows = self.motion_rows(axis_id, target, velocity, False)
+                self.configure(rows)
+                # Both definitions reference the same axis. B's first step
+                # is a wait, allowing STOP of B while A is moving.
+                other.configure({0: row(9, Enable=1, TimeoutMs=12000), 2: rows[2]})
+                other.start()
+                self.start()
+                self.wait_moving(axis, origin, target, tol, False)
+                other.put("Cmd-Stop", 1)
+                other.wait(lambda: other.fresh("State") == 5, "second sequence stopped")
+                before = r.get(axis, "-PosAct")
+                self.wait(lambda: r.get(axis, "-Busy") == 1
+                          and r.get(axis, "-PosAct") > before+tol,
+                          "stopping second sequence does not stop owner", 3)
+                # Restart B with the move selected directly, without editing
+                # the table during the short bounded motion window.
+                other.reset()
+                other.put("Cmd-Arm", 1)
+                other.wait(lambda: other.fresh("Armed") == 1, "second sequence rearmed")
+                other.put("Cmd-StepSet", 2)
+                other.wait(lambda: other.fresh("StepIndex") == 2, "second sequence selected move")
+                other.put("Cmd-Start", 1)
+                other.wait(lambda: other.fresh("State") == 4, "shared-axis conflict rejected")
+                self.assertNotEqual(other.fresh("ErrorId"), 0)
+                self.assertEqual(self.fresh("Running"), 1)
+                self.wait(lambda: r.get(axis, "-Busy") == 0
+                          and abs(r.get(axis, "-PosAct")-target) <= tol,
+                          "owner reaches original target despite conflict", 12)
+                self.put("Cmd-Stop", 1)
+                self.wait(lambda: self.fresh("State") == 5, "first sequence stopped")
+                # Ownership must be reusable after the first motion completes.
+                other.reset()
+                other.configure(self.motion_rows(axis_id, origin, velocity, True))
+                other.start()
+                other.wait(lambda: r.get(axis, "-Busy") == 1
+                           and r.get(axis, "-PosAct") < target-tol,
+                           "second sequence acquires axis", 12)
+                self.put("Cmd-Stop", 1)
+                other.wait(lambda: r.get(axis, "-Busy") == 0
+                           and abs(r.get(axis, "-PosAct")-origin) <= tol,
+                           "old owner STOP cannot interrupt new owner", 15)
+                other.reset()
