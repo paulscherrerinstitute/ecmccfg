@@ -57,9 +57,9 @@ dbLoadRecords("./hardware-test.db", "P=${ECMC_PREFIX}")
 # No motion commands, counter images or fake ready flags are issued.
 
 # Dedicated sequence acceptance fixtures: no automatic start, no hardware outputs.
-${SCRIPTEXEC} ${ecmccfg_DIR}scripts/addMotionSequence.cmd "SEQ_ID=0,MAX_STEPS=8,RECORD_PREFIX=TestSeq-"
+${SCRIPTEXEC} ${ecmccfg_DIR}addMotionSequence.cmd "SEQ_ID=0,MAX_STEPS=8,RECORD_PREFIX=TestSeq-"
 ecmcConfigOrDie "Cfg.SeqWaitTime(0,0,600)"
 ecmcConfigOrDie "Cfg.SeqWaitTime(0,4,600)"
-${SCRIPTEXEC} ${ecmccfg_DIR}scripts/addMotionSequence.cmd "SEQ_ID=3,MAX_STEPS=8,RECORD_PREFIX=TestTrig-"
+${SCRIPTEXEC} ${ecmccfg_DIR}addMotionSequence.cmd "SEQ_ID=3,MAX_STEPS=8,RECORD_PREFIX=TestTrig-"
 ecmcConfigOrDie "Cfg.SeqArmTimeTrigger(3,0,0,soft,100,100,5,1,0)"
 ecmcConfigOrDie "Cfg.SeqWaitTriggerDone(3,1,0,3000)"
