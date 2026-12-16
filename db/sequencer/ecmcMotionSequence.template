@@ -324,6 +324,12 @@ record(bo, "$(P)$(R)Cmd-Arm") {
   field(ONAM, "Arm")
 }
 
+record(longout, "$(P)$(R)Cmd-StepSet") {
+  field(DESC, "Select configured sequence step")
+  field(DTYP, "asynInt32")
+  field(OUT,  "@asyn($(PORT),0,1000)cmd.step_set")
+}
+
 record(bo, "$(P)$(R)Cmd-Start") {
   field(DESC, "Start sequence")
   field(DTYP, "asynInt32")
