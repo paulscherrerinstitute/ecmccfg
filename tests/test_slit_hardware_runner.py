@@ -607,7 +607,13 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 139)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 153)
+        sequence_cases = list(make_suite(None, ('sequence',)))
+        self.assertEqual(len(sequence_cases), 14)
+        for case in sequence_cases:
+            name = case._testMethodName
+            expected = ('TR_LO',) if '_lo_' in name else ('TR_HI',) if '_hi_' in name else ()
+            self.assertEqual(case.motion_axes, expected, name)
         self.assertEqual(make_suite(None, GROUPS, ('motor_stop',)).countTestCases(), 2)
         new_virtual_cases = list(make_suite(None, ('virtual',), ('manual_enable', 'dual_virtual')))
         self.assertEqual(len(new_virtual_cases), 4)
@@ -661,12 +667,14 @@ class HardwareRunnerTests(unittest.TestCase):
         return code, json.loads(report.read_text()), ET.parse(report.with_suffix('.xml')).getroot()
 
     def test_all_cases_reference_zero_restore_velocities_and_use_expected_fields(self):
-        # The legacy fake does not emulate raw motor fields or CNEN/MSTA.
+        # The legacy fake does not emulate raw motor fields, CNEN/MSTA,
+        # or sequence configuration/execution PVs.
         # Keep executing all established cases; check new default selection
         # separately rather than pretending this fake models the new tests.
         self.assertIn('motor_compliance', run.DEFAULT_GROUPS)
-        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 125)
-        groups = tuple(g for g in run.DEFAULT_GROUPS if g not in ('motor_compliance', 'lifecycle'))
+        self.assertIn('sequence', run.DEFAULT_GROUPS)
+        self.assertEqual(make_suite(None, run.DEFAULT_GROUPS).countTestCases(), 139)
+        groups = tuple(g for g in run.DEFAULT_GROUPS if g not in ('motor_compliance', 'lifecycle', 'sequence'))
         code, report, xml = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)
         self.assertEqual(len(report['tests']), 106)
@@ -1568,8 +1576,8 @@ class HardwareRunnerTests(unittest.TestCase):
             return result
         self.client.put = put
         # This fake exercises startup/reference windows, not motor-record
-        # compliance or the delayed auto-enable handshake of a real drive.
-        groups = tuple(g for g in run.DEFAULT_GROUPS if g not in ('motor_compliance', 'lifecycle'))
+        # compliance, sequence PVs or the delayed auto-enable handshake of a real drive.
+        groups = tuple(g for g in run.DEFAULT_GROUPS if g not in ('motor_compliance', 'lifecycle', 'sequence'))
         code, report, _ = self.run_live_boundary(tuple(x for g in groups for x in ('--case', g)))
         self.assertEqual(code, 0, report)
         self.assertEqual(report['origins']['TR_LO'], 35)
