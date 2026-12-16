@@ -15,6 +15,15 @@
 #-d 
 #-d   \file
 #-d */
+#- Default commissioning sequence; probe core support and actual allocation.
+#- Older cores and directly configured sequences must remain unaffected.
+ecmcEpicsEnvSetCalcTernary(ECMC_DEFAULT_SEQ_PROBE,"${ECMC_DEFAULT_SEQUENCE=1}=1 and ${ECMC_MOTION_SEQ_COUNT=0}=0","","#-")
+${ECMC_DEFAULT_SEQ_PROBE}ecmcConfig "GetMotionSeqCount()"
+ecmcEpicsEnvSetCalcTernary(ECMC_DEFAULT_SEQ_CREATE,"${ECMC_DEFAULT_SEQUENCE=1}=1 and ${ECMC_MOTION_SEQ_COUNT=0}=0 and '${ECMC_CONFIG_RETURN_VAL=unsupported}'='0'","","#-")
+${ECMC_DEFAULT_SEQ_CREATE}${SCRIPTEXEC} ${ECMC_CONFIG_ROOT}addMotionSequence.cmd "SEQ_ID=0,MAX_STEPS=32,RECORD_PREFIX=UserSequence-"
+epicsEnvUnset(ECMC_DEFAULT_SEQ_PROBE)
+epicsEnvUnset(ECMC_DEFAULT_SEQ_CREATE)
+
 ecmcFileExist("${ECMC_CONFIG_ROOT}general.cmd",1)
 ${SCRIPTEXEC} ${ECMC_CONFIG_ROOT}general.cmd
 
@@ -67,15 +76,6 @@ ecmcEpicsEnvSetCalcTernary(ECMC_START_ECMC_FIRST_CMD,"${ECMC_START_EPICS_FIRST_E
 ecmcEpicsEnvSetCalcTernary(ECMC_PLC_WRITE_CMD,"${ECMC_PLC_WRITE=0}=1","","#-")
 ${ECMC_PLC_WRITE_CMD}ecmcConfigOrDie "Cfg.SetOnlinePlcWrites(1)"
 epicsEnvUnset(ECMC_PLC_WRITE_CMD)
-
-#- Default commissioning sequence; probe core support and actual allocation.
-#- Older cores and directly configured sequences must remain unaffected.
-ecmcEpicsEnvSetCalcTernary(ECMC_DEFAULT_SEQ_PROBE,"${ECMC_DEFAULT_SEQUENCE=1}=1 and ${ECMC_MOTION_SEQ_COUNT=0}=0","","#-")
-${ECMC_DEFAULT_SEQ_PROBE}ecmcConfig "GetMotionSeqCount()"
-ecmcEpicsEnvSetCalcTernary(ECMC_DEFAULT_SEQ_CREATE,"${ECMC_DEFAULT_SEQUENCE=1}=1 and ${ECMC_MOTION_SEQ_COUNT=0}=0 and '${ECMC_CONFIG_RETURN_VAL=unsupported}'='0'","","#-")
-${ECMC_DEFAULT_SEQ_CREATE}${SCRIPTEXEC} ${ECMC_CONFIG_ROOT}addMotionSequence.cmd "SEQ_ID=0,MAX_STEPS=32,RECORD_PREFIX=UserSequence-"
-epicsEnvUnset(ECMC_DEFAULT_SEQ_PROBE)
-epicsEnvUnset(ECMC_DEFAULT_SEQ_CREATE)
 
 #- Start RT thread
 ecmcConfigOrDie "Cfg.SetStartupGate(${ECMC_STARTUP_GATE=1})"
