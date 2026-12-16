@@ -7,10 +7,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DefaultMotionSequenceTests(unittest.TestCase):
+    def test_inventory_order(self):
+        source = (ROOT / 'scripts/setAppMode.cmd').read_text()
+        general = (ROOT / 'general/general.cmd').read_text()
+        add = (ROOT / 'scripts/addMotionSequence.cmd').read_text()
+        self.assertLess(source.index('addMotionSequence.cmd'),
+                        source.index('${SCRIPTEXEC} ${ECMC_CONFIG_ROOT}general.cmd'))
+        self.assertIn('MOTION_SEQ_COUNT=${ECMC_MOTION_SEQ_COUNT=0}', general)
+        self.assertIn('ecmcEpicsEnvSetCalc(ECMC_MOTION_SEQ_COUNT, "$(ECMC_MOTION_SEQ_COUNT=0)+1")', add)
+
     def test_startup_policy(self):
         source = (ROOT / 'scripts/setAppMode.cmd').read_text()
         block = source.split('#- Default commissioning sequence', 1)[1].split(
-            '#- Start RT thread', 1)[0].splitlines()[1:]
+            'ecmcFileExist("${ECMC_CONFIG_ROOT}general.cmd",1)', 1)[0].splitlines()[1:]
         for enabled in (None, '0', '1'):
             for registered in (0, 1):
                 for core_count in ('0', '1', '16', 'Error: 1'):
