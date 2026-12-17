@@ -7,6 +7,7 @@ from .command_burst import CommandBurstTests
 from .motor_compliance import HardwareMotorTests, MOTOR_NAMES
 from .homing import HomingTests, HOMING_NAMES
 from .softlimits import SoftLimitModeTests, SOFT_LIMIT_NAMES
+from .pv_rates import PVRateTests
 from slit_recovery import concurrent_physical_moves, motor_idle, idle_disable_cycles
 from slit_recovery import StallCases, CoupledStopCases, STALL_NAMES, COUPLED_STOP_NAMES, stall_alarm, stop_blade_during_virtual
 from slit_pvt import PVTInterruptions, PVT_INTERRUPTION_NAMES, run_interrupted_profile
@@ -496,6 +497,7 @@ GROUPS = {
     'sequence': (SequenceTests, SEQUENCE_NAMES),
     'lifecycle': (LifecycleTests, LIFECYCLE_NAMES),
     'status': (StatusTests, ('test_ethercat_slave_status', 'test_idle_status_and_kinematics')),
+    'pv_rates': (PVRateTests, ('test_pv_update_rates_idle', 'test_pv_update_rates_moving_synced_limits')),
     'motor_current': (MotorCurrentTests, ('test_el7031_motor_current_readback',)),
     'command_burst': (CommandBurstTests, ('test_all_axes_command_burst_recovers',)),
     'softlimits': (SoftLimitModeTests, SOFT_LIMIT_NAMES),
@@ -576,6 +578,8 @@ def make_suite(rig, groups, patterns=()):
             if group == 'dmov':
                 test.motion_axes = ((('TR_HI',) if '_hi_' in name else ('TR_LO',)) if name != 'test_motor_and_native_dmov_lifecycle'
                                     else ('TR_LO', 'TR_HI', 'CENTERY'))
+            if name == 'test_pv_update_rates_moving_synced_limits':
+                test.motion_axes = ('TR_LO', 'TR_HI')
             if group == 'homing': test.motion_axes = ('TR_HI',)
             if group == 'coupled_stop':
                 test.motion_axes = ('CENTERY',) if original.startswith('test_center') else ('GAPY',)

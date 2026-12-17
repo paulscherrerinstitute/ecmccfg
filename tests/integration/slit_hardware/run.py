@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT/'tests/integration'))
 from slit_hardware.cases import GROUPS, make_suite
 from slit_hardware.rig import Client, Rig, validate_profile
 
-DEFAULT_GROUPS = tuple(g for g in GROUPS if g not in ('homing', 'softlimits'))
+DEFAULT_GROUPS = tuple(g for g in GROUPS if g not in ('homing', 'softlimits', 'pv_rates'))
 DEFAULT_PROFILE = Path(__file__).with_name('profile.json')
 DEFAULT_REPORT = ROOT/'test-results/slit-hardware/slit-hardware-report.json'
 DOMAIN_FAILURE_COUNTER = 'm0-Dom-FailCntrTot'
@@ -36,8 +36,11 @@ class Result(unittest.TextTestResult):
 
     def record(self, test, status, detail=''):
         if status in ('failed', 'error'): test.rig.stop_all()
-        self.records.append({'test': test.id(), 'status': status, 'detail': detail,
-                             'seconds': time.monotonic()-self.started, 'snapshot': test.rig.snapshot()})
+        record = {'test': test.id(), 'status': status, 'detail': detail,
+                  'seconds': time.monotonic()-self.started, 'snapshot': test.rig.snapshot()}
+        if hasattr(test, 'pv_rates'):
+            record['pv_rates'] = test.pv_rates
+        self.records.append(record)
 
     def addSuccess(self, test):
         self.record(test, 'passed')
@@ -85,7 +88,7 @@ def main(argv=None):
     parser.add_argument('--prefix', help='hardware IOC prefix, normally HWSLIT:')
     parser.add_argument('--profile', type=Path, default=DEFAULT_PROFILE)
     parser.add_argument('--case', choices=GROUPS, action='append',
-                        help='repeat to select groups; homing and softlimits are opt-in')
+                        help='repeat to select groups; homing, softlimits and pv_rates are opt-in')
     parser.add_argument('--test', action='append', default=[], help='test-name substring, repeatable')
     parser.add_argument('--run', action='store_true', help='connect and execute selected hardware tests')
     parser.add_argument('--report', type=Path, default=DEFAULT_REPORT)
@@ -95,6 +98,8 @@ def main(argv=None):
     profile = json.loads(args.profile.read_text())
     validate_profile(profile)
     groups = list(dict.fromkeys(args.case or DEFAULT_GROUPS))
+    if 'pv_rates' in groups and profile['schema'] != 1:
+        parser.error('pv_rates requires the schema 1 HWSLIT record inventory')
     if 'homing' in groups and profile['schema'] == 2:
         parser.error('full-stroke homing is not commissioned for the mixed-drive fixture')
     if 'homing' in groups and len(groups) != 1:
