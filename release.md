@@ -1,4 +1,4 @@
-# 11.2.4 (release candidate)
+# 11.2.4
 
 Changes since 11.2.3:
 
