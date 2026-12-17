@@ -607,7 +607,7 @@ class HardwareRunnerTests(unittest.TestCase):
         with patch.object(run, 'Client', side_effect=AssertionError('connection attempted')):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main([]), 0)
-        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 153)
+        self.assertEqual(make_suite(None, GROUPS).countTestCases(), 155)
         sequence_cases = list(make_suite(None, ('sequence',)))
         self.assertEqual(len(sequence_cases), 14)
         for case in sequence_cases:
