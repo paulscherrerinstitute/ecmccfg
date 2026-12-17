@@ -44,6 +44,33 @@ Start with read-only status checks:
 python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --case status
 ```
 
+The opt-in `pv_rates` group samples the schema 1 HWSLIT record inventory at idle
+and during physical blade moves, with a 10-second subscription warmup for each test.
+The checked-in inventory comes from the fixture's IOC record listing and
+includes its host-level metadata PVs. The group also monitors `.DLLM`,
+`.DHLM`, `.HLM`, `.LLM`, `.RBV`, `.STAT`, and `.VAL` on all four
+profile axes. The idle test is read-only and samples for 15 seconds. The moving
+test uses the profile's bounded round trips on TR_LO and TR_HI and requires
+readback updates on both. It enables soft-limit sync on both physical axes
+after checking that the enabled native and motor limits already match. It
+checks the limit readbacks during and after each move and restores the
+original sync settings.
+
+```sh
+python3 tests/integration/slit_hardware/run.py --prefix HWSLIT: --run --case pv_rates
+```
+
+Select `--test update_rates_idle` for the passive sample only, or
+`--test moving_synced_limits` for the moving sample only.
+
+The limit is 102 delivered notifications per PV in any rolling one-second window.
+The nominal 1 kHz `MCU-Updated` heartbeat must stay between 998 and 1,002.
+The floor is checked over full rolling windows between the first and last
+heartbeat timestamps. The JSON report includes the heartbeat's minimum
+and each PV's peak count, shortest positive timestamp interval, and coverage. Shortest
+intervals are diagnostic. Incomplete monitor coverage and timestamp errors
+fail the case. Idle fields may deliver zero updates.
+
 The default run starts with the SDO readback check. Start the updated hardware
 IOC with both drives stopped and disabled. To run just this check:
 
