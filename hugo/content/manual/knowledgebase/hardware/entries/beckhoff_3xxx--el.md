@@ -60,6 +60,9 @@ for naming, direction and inclusion rules.
 - [ecmcELM3148.cmd](#snippet-ecmcelm3148)
 - [ecmcELM3348.cmd](#snippet-ecmcelm3348)
 - [ecmcELM3348_Channel.cmd](#snippet-ecmcelm3348_channel)
+- [ecmcELM3502-XXXX.cmd](#snippet-ecmcelm3502-xxxx)
+- [ecmcELM3502_F32_Scalar.cmd](#snippet-ecmcelm3502_f32_scalar)
+- [ecmcELM3502_Scalar.cmd](#snippet-ecmcelm3502_scalar)
 - [ecmcELM3504-XXXX.cmd](#snippet-ecmcelm3504-xxxx)
 - [ecmcELM3504_F32_Scalar.cmd](#snippet-ecmcelm3504_f32_scalar)
 - [ecmcELM3504_Scalar.cmd](#snippet-ecmcelm3504_scalar)
@@ -868,6 +871,63 @@ No direct entry declarations; follow the referenced snippets above.
 | `timestamp01_u32` | `U32` | Input (slave → master) | `0x6005:0x02 (PDO 0x1a09, SM 3)` | `${TIMESTAMP_CMD}` | [L9](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L9) |
 | `analogInput${CH_ID}` | `F32` | Input (slave → master) | `${VALUE_ENTRY}:0x01 (PDO ${VALUE_PDO}, SM 3)` | `—` | [L11](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L11) |
 | `AI${CH_ID}` | `—` | — | `Alias of analogInput${CH_ID}` | `—` | [L12](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3348_Channel.cmd#L12) |
+
+<a id="snippet-ecmcelm3502-xxxx"></a>
+
+## ecmcELM3502-XXXX.cmd
+
+[Source: hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd)
+
+| Entry identifier | Type | Direction | Object / data source | Condition prefix | Source |
+| --- | --- | --- | --- | --- | --- |
+| `control${ECMC_CH}` | `16 bits (legacy)` | Output (master → slave) | `0x7000:0x01 (PDO 0x1600, SM 2)` | `—` | [L96](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L96) |
+| `status${ECMC_CH}` | `U16` | Input (slave → master) | `0x6000:0x1 (PDO 0x1a00, SM 3)` | `—` | [L99](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L99) |
+| `gap${ECMC_CH}` | `U16; update=0` | Input (slave → master) | `0x6000:0x10 (PDO 0x1a00, SM 3)` | `—` | [L100](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L100) |
+| `ec$(ECMC_EC_MASTER_ID).s${ECMC_EC_SLAVE_NUM}.mm.analogInputArray${ECMC_CH}` | `S32` | Input (slave → master) | `ec$(ECMC_EC_MASTER_ID).s${ECMC_EC_SLAVE_NUM}.analogInputArray${ECMC_CH}_1; bytes $(ECMC_EC_ARRAY_BYTE_SIZE)` | `—` | [L106](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L106) |
+| `timestamp${ECMC_CH}_l32` | `U32` | Input (slave → master) | `0x6005:0x1 (PDO 0x1a10, SM 3)` | `—` | [L108](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L108) |
+| `timestamp${ECMC_CH}_u32` | `U32` | Input (slave → master) | `0x6005:0x2 (PDO 0x1a10, SM 3)` | `—` | [L109](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L109) |
+| `control${ECMC_CH}` | `16 bits (legacy)` | Output (master → slave) | `0x7010:0x01 (PDO 0x1601, SM 2)` | `—` | [L115](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L115) |
+| `status${ECMC_CH}` | `U16` | Input (slave → master) | `0x6010:0x1 (PDO 0x1a30, SM 3)` | `—` | [L117](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L117) |
+| `gap${ECMC_CH}` | `U16; update=0` | Input (slave → master) | `0x6010:0x10 (PDO 0x1a30, SM 3)` | `—` | [L118](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L118) |
+| `ec$(ECMC_EC_MASTER_ID).s${ECMC_EC_SLAVE_NUM}.mm.analogInputArray${ECMC_CH}` | `S32` | Input (slave → master) | `ec$(ECMC_EC_MASTER_ID).s${ECMC_EC_SLAVE_NUM}.analogInputArray${ECMC_CH}_1; bytes $(ECMC_EC_ARRAY_BYTE_SIZE)` | `—` | [L130](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502-XXXX.cmd#L130) |
+
+<a id="snippet-ecmcelm3502_f32_scalar"></a>
+
+## ecmcELM3502_F32_Scalar.cmd
+
+[Source: hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd)
+
+| Entry identifier | Type | Direction | Object / data source | Condition prefix | Source |
+| --- | --- | --- | --- | --- | --- |
+| `control${ECMC_CH}` | `16 bits (legacy)` | Output (master → slave) | `0x7000:0x01 (PDO 0x1600, SM 2)` | `—` | [L10](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L10) |
+| `status${ECMC_CH}` | `U16` | Input (slave → master) | `0x6000:0x9 (PDO 0x1a00, SM 3)` | `—` | [L11](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L11) |
+| `gap${ECMC_CH}` | `U16; update=0` | Input (slave → master) | `0x6000:0x10 (PDO 0x1a00, SM 3)` | `—` | [L12](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L12) |
+| `timestamp${ECMC_CH}_l32` | `U32` | Input (slave → master) | `0x6005:0x1 (PDO 0x1a10, SM 3)` | `—` | [L13](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L13) |
+| `timestamp${ECMC_CH}_u32` | `U32` | Input (slave → master) | `0x6005:0x2 (PDO 0x1a10, SM 3)` | `—` | [L14](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L14) |
+| `analogInput${ECMC_CH}` | `F32` | Input (slave → master) | `0x6003:0x1 (PDO 0x1a21, SM 3)` | `—` | [L15](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L15) |
+| `control${ECMC_CH}` | `16 bits (legacy)` | Output (master → slave) | `0x7010:0x01 (PDO 0x1601, SM 2)` | `—` | [L19](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L19) |
+| `status${ECMC_CH}` | `U16` | Input (slave → master) | `0x6010:0x9 (PDO 0x1a30, SM 3)` | `—` | [L20](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L20) |
+| `gap${ECMC_CH}` | `U16; update=0` | Input (slave → master) | `0x6010:0x10 (PDO 0x1a30, SM 3)` | `—` | [L21](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L21) |
+| `analogInput${ECMC_CH}` | `F32` | Input (slave → master) | `0x6013:0x1 (PDO 0x1a51, SM 3)` | `—` | [L22](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_F32_Scalar.cmd#L22) |
+
+<a id="snippet-ecmcelm3502_scalar"></a>
+
+## ecmcELM3502_Scalar.cmd
+
+[Source: hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd)
+
+| Entry identifier | Type | Direction | Object / data source | Condition prefix | Source |
+| --- | --- | --- | --- | --- | --- |
+| `control${ECMC_CH}` | `16 bits (legacy)` | Output (master → slave) | `0x7000:0x01 (PDO 0x1600, SM 2)` | `—` | [L24](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L24) |
+| `status${ECMC_CH}` | `U16` | Input (slave → master) | `0x6000:0x1 (PDO 0x1a00, SM 3)` | `—` | [L25](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L25) |
+| `gap${ECMC_CH}` | `U16; update=0` | Input (slave → master) | `0x6000:0x10 (PDO 0x1a00, SM 3)` | `—` | [L26](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L26) |
+| `analogInput${ECMC_CH}` | `S32` | Input (slave → master) | `0x6001:0x01 (PDO 0x1A01, SM 3)` | `—` | [L27](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L27) |
+| `timestamp${ECMC_CH}_l32` | `U32` | Input (slave → master) | `0x6005:0x1 (PDO 0x1a10, SM 3)` | `—` | [L28](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L28) |
+| `timestamp${ECMC_CH}_u32` | `U32` | Input (slave → master) | `0x6005:0x2 (PDO 0x1a10, SM 3)` | `—` | [L29](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L29) |
+| `control${ECMC_CH}` | `16 bits (legacy)` | Output (master → slave) | `0x7010:0x01 (PDO 0x1601, SM 2)` | `—` | [L33](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L33) |
+| `status${ECMC_CH}` | `U16` | Input (slave → master) | `0x6010:0x1 (PDO 0x1a30, SM 3)` | `—` | [L34](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L34) |
+| `gap${ECMC_CH}` | `U16; update=0` | Input (slave → master) | `0x6010:0x10 (PDO 0x1a30, SM 3)` | `—` | [L35](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L35) |
+| `analogInput${ECMC_CH}` | `S32` | Input (slave → master) | `0x6011:0x01 (PDO 0x1A31, SM 3)` | `—` | [L36](https://github.com/paulscherrerinstitute/ecmccfg/blob/master/hardware/Beckhoff_3XXX/EL/ecmcELM3502_Scalar.cmd#L36) |
 
 <a id="snippet-ecmcelm3504-xxxx"></a>
 
